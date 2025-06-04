@@ -1,7 +1,3 @@
-To do list:
-1. Brainstorm regarding approach and collaboration
-2. Milestone 1: Statespace
-
 Milestones:
 * Case kiezen (maandag 2 juni 17:00)
 * State space (woensdag 4 juni 13:00) (lever een berekening van de state space van je case in)
@@ -13,4 +9,11 @@ Milestones:
 * Oplevering (woensdag 25 juni 23:59) (lever het project in)
 Doel: presenteren jullie hoe je de case hebt opgelost en wat de oplossing goed maakt.
 
+To do list:
+1. Brainstorm regarding approach and collaboration
+2. UML maken: beschrijving classes (zonder code)
+3. dan Jakob kletsen
+4. programmeren classes
+5. programmeren main program zodanig dat output vast ligt
+6. visualisatie obv output: visuele representatie van de state van het netwerk zoals op dat moment ontworpen.
 
