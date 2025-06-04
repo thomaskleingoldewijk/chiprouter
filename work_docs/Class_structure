@@ -1,0 +1,40 @@
+Class chip: 
+Thomas
+Init: x,y,8
+	Gatelist        [[Nr,x,y] ... ]
+	Netlist         [[G0,G1]...] 			        Lengte=len(netlist)
+	Networks        [[lijst van coordinaten]...] 	Lengte=len(netlist)
+	Occupied_edges  set(Pos1,Pos2)
+	Cost            [...] 					        Lengte=len(netlist)
+
+    Functies
+
+Niek
+	Cost_berekening
+	Visualization
+	Edge_occupied
+	Networks en Edge_occupied vullen
+	Check_step (is er een gate collision of crossing)
+
+Camille
+Netlist afgaan (Rem: andere volgorde}
+	Net trekken (10,000 x proberen)
+        Step: 
+            1. choose randomly x or y-direction
+			2. recursively:
+                Checkpoint A
+                 {Check_step: is er een gate/collision?
+					yes:    take other direction
+						    Check_step: is er een gate/collision?
+							    yes: 
+                                    check: are you already at top level?
+                                        yes: stop this solution
+                                        no: start anew at step on this level
+                                no: goto checkpoint B
+                    no: goto checkpoint B
+                    Checkpoint B
+                    save net
+					{remark: here possibility to go steps back or "walk around"}
+					{remark: for now go to gate on high level and descend. But probably better to descend gradually}
+					{check: whether gates have more connections}
+					{dan stop je gewoon met deze volgorde}
