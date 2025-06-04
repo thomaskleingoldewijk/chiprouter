@@ -11,9 +11,9 @@ Doel: presenteren jullie hoe je de case hebt opgelost en wat de oplossing goed m
 
 To do list:
 1. Brainstorm regarding approach and collaboration
-2. UML maken: beschrijving classes (zonder code)
+2. UML maken: beschrijving classes (zonder code) 
 3. dan Jakob kletsen
-4. programmeren classes
+4. programmeren classes - taken verdelen
 5. programmeren main program zodanig dat output vast ligt
 6. visualisatie obv output: visuele representatie van de state van het netwerk zoals op dat moment ontworpen.
 
