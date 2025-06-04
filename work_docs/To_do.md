@@ -1,6 +1,4 @@
 Milestones:
-* Case kiezen (maandag 2 juni 17:00)
-* State space (woensdag 4 juni 13:00) (lever een berekening van de state space van je case in)
 * Representatie (vrijdag 6 juni 17:00) (lever een programma in met een representatie van je case)
 * Baseline (vrijdag 13 juni 17:00) (lever een programma in dat een valide oplossing genereerd)
 * Plan individueel onderdeel (vrijdag 13 juni 17:00) 
@@ -16,4 +14,4 @@ To do list:
 4. programmeren classes
 5. programmeren main program zodanig dat output vast ligt
 6. visualisatie obv output: visuele representatie van de state van het netwerk zoals op dat moment ontworpen.
-
+7. Representatie maken: Concreet moet je voor deze milestone een programma inleveren dat een input van de case kan inlezen, dit vervolgens intern representeert, en daarvandaan een output kan wegschrijven. Deze output hoeft zeker nog geen geldige oplossing te zijn, maar moet wel kloppen met het voorgeschreven format.
