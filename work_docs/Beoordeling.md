@@ -8,7 +8,7 @@
 2. Significante individuele bijdrage geleverd, inclusief complete technische beschrijving. Codebase en documentatie is van dusdanige kwaliteit dat het direct bruikbaar is voor anderen.
 3. Alle overlappende delen tussen projectonderdelen worden design-technisch goed gedeeld gerepresenteerd en zijn efficient geimplementeerd.De implementatie van meerdere overlappende projectonderdelen wordt gedeeld in een representatie. Dit gebeurt dmv import, niet door copy-paste en is goed gedocumenteerd.
 Code that is used in multiple places (e.g., functions, classes, constants, configuration parameters) is written once in a central location such as a module, script, or library file. This avoids redundancy and makes maintenance easier.
-Other parts of the project access that shared code by using import statements (in Python, JavaScript, etc.), instead of copying and pasting it into each place where it�s needed.
+Other parts of the project access that shared code by using import statements (in Python, JavaScript, etc.), instead of copying and pasting it into each place where it's needed.
 Note: functionele decompositie: 
 - hierarchische verzameling van verschillende functie en deelfuncties. 
 - soortgelijke bewerkingen transparant onder te brengen in een algemeen bruikbare functie. Binnen deze algemeen bruikbare functie kan men de bewerkingen weer opdelen in verschillende deelfuncties.
