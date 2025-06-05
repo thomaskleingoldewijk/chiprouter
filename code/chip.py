@@ -9,14 +9,18 @@ class Chip:
     "A class representing a chip."
 
     def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatelist: Dict[int, Coordinate]):
-        "Initializes a Chip instance with specified dimensions."
-        "Gates are stored in a dictionary with gate IDs as keys and coordinates as values."
-        "The netlist is a list of tuples, each containing two gate IDs representing a connection."
+        """
+        Initializes a Chip instance with specified dimensions.
+        Gates are stored in a dictionary with gate IDs as keys and coordinates as values.
+        The netlist is a list of tuples, each containing two gate IDs representing a connection.
+        """
         width,height,layers = dimensions
 
         self.width = width
         self.height = height
         self.layers = layers
+        self.gatelist = gatelist
+        self.netlist = netlist
 
         # Initialize the networks as an empty list
         # Networks will be used to hold routes between gates
@@ -34,36 +38,17 @@ class Chip:
         self.cost = []
 
 
-
-# --------------------------------------------------------------------
-## Comments of Thomas
-# --------------------------------------------------------------------
-
-#1. We should have another class for reading in the data, so that we don't
-#have to work with the unstructured data in the chip class.
-#One that reads in the data and creates the chip object.
-
-#2. In the end, we should not implement the routing algorithm in the chip class, as we did 
-# now, but in a separate class, so that we can easily change the routing algorithm. 
-
-#3. For checking the cost, it might be better (computationally) to check the intersections
-# in a different way, for example by using a dictionary to store the line segments, or by storing
-# the line segments as a separate class, which stores the coordinates of the endpoints. 
-
-#4. Here is my idea for how we could implement the cost function, but feel free to change it:
-
-   def count_coordinate_occupancy(self, netlist: list) -> dict:
+   def count_coordinate_occupancy(self) -> dict:
         """
         Returns a dictionary with coordinates as keys and the number of times
         each coordinate is occupied by a line segment as values.
-        Input: netlist - list of lists, where each sublist is a route (list of coordinates).
         """
         occupancy = {}
-        for route in netlist:
+        for route in self.networks:
             for coord in route:
                 occupancy[coord] = occupancy.get(coord, 0) + 1
         return occupancy
-
+    
     def check_cost(self) -> int:
         "Calculates the total cost of routing all nets in the netlist. "
         "Use this method to check the cost after routing between two gates in the netlist."
@@ -74,12 +59,13 @@ class Chip:
         # Each network represents a route between gates in the netlist
         for net in self.networks:
             # The cost is the number of edges in the route
-            total_cost += len(net)
+            total_cost += max(len(net) - 1, 0)
+
 
         # Check how many times a coordinate is occupied
         # If it's occupied more than once, it means there is an intersection
         # This means the total cost will increase
-        occupancy = self.count_coordinate_occupancy(self.networks)
+        occupancy = self.count_coordinate_occupancy()
         for count in occupancy.values():
             if count > 1:
                 total_cost += 300 * (count - 1)
