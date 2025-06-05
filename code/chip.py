@@ -12,6 +12,7 @@ class Chip:
         self.width = width
         self.height = height
         self.layers = layers
+        self.dimensions = (width, height, layers)
 
         # Store the gates in a dictionary with gate IDs as keys and gate coordinates as values
         self.gatelist: Dict[int, Coordinate] = {}
