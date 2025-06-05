@@ -2,14 +2,17 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 import itertools
 
-# grid dimensions
-grid_dimensions = (7,7,8)
+def main():
+	# grid dimensions (gridsizes 7x7, 18x13 and 18x17)
+	grid_dimensions = (7,7,8)
 
-# Directory: gate_number → (x, y) coordinate
-gate_dict = {0: (1, 2),1: (2, 3),2: (0, 0),3: (3, 1)}
+	# Directory: gate_number → (x, y) coordinate
+	gate_dict = {0: (1, 2),1: (2, 3),2: (0, 0),3: (3, 1)}
 
-# custom light blue edges between gate nodes (by number)
-networks = [[(0,1,1),(0,1,2),(1,1,2),(1,2,2),(1,3,2),(1,4,2)],[(0,2,0),(0,3,0),(0,4,0),(0,5,0),(1,5,0),(1,6,0)]]
+	# custom light blue edges between gate nodes (by number)
+	networks = [[(0,1,1),(0,1,2),(1,1,2),(1,2,2),(1,3,2),(1,4,2)],[(0,2,0),(0,3,0),(0,4,0),(0,5,0),(1,5,0),(1,6,0)]]
+
+	Visualize(grid_dimensions, gate_dict, networks)
 
 def Visualize(grid_dimensions, gate_dict, networks):
 	''' This function visualizes a 3D grid, shoiwing the position of gates and nets
@@ -83,4 +86,5 @@ def Visualize(grid_dimensions, gate_dict, networks):
 
 	return
 
-Visualize(grid_dimensions, gate_dict, networks)
+if __name__ == "__main__":
+    main()
