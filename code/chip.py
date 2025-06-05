@@ -104,13 +104,13 @@ class Chip:
         for i in self.netlist: 
 
             # Saves the coords of the start and end gate for this netline in a tuple
-            coords_both_gates = self.netlist[i]
-            start, end = coords_both_gates
+            tuple_both_gates = self.netlist[i]
+            start, end = tuple_both_gates
 
             # Uses the function to make the netline between these specfiic gates 
             netline = make_netline(start, end)
             # Saves the netline in the network list
-            self.network.append(netline)
+            self.networks.append(netline)
 
             # Checks the cost function after making this netline 
             new_cost = check_cost()
@@ -188,7 +188,8 @@ class Chip:
             dimension = 2 
             # make the direction go down  
             direction = -1 
-            step = current_coord[dimension] += direction
+            step = current_coord.copy()
+            step[dimension] += direction
 
             # check if we can make this step with the current constraints 
             if check_step(current_coord, step): 
@@ -205,7 +206,8 @@ class Chip:
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
         if direction != 0: 
             # If the direction is not zero, try to make a step
-            step = current_coord[dimension] += direction
+            step = current_coord.copy()
+            step[dimension] += direction
 
             # check if we can make this step with the current constraints 
             if check_step(current_coord, step): 
@@ -223,7 +225,8 @@ class Chip:
             # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
             if direction != 0: 
             # If the direction is not zero, try to make a step
-                step = current_coord[dimension] += direction
+                step = current_coord.copy()
+                step[dimension] += direction
 
                 # check if we can make this step with the current constraints 
                 if check_step(current_coord, step): 
@@ -240,11 +243,13 @@ class Chip:
 
             # check if we can make this step with the current constraints
             if current_coord[dimension] <=  6:
-                step = current_coord[dimension] += direction
-                if check_step(scurrent_coord, step): 
+                step = current_coord.copy()
+                step[dimension] += direction
+                
+                if check_step(current_coord, step): 
                     return step 
-            else: 
-                step = None
+            else:
+                step = None 
                 return step 
 
 
