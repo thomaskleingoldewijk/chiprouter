@@ -10,8 +10,8 @@
 # sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_2"))
 # sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
-from code.classes import visualization.py
-from code.algorithms import chip
+from code.classes import visualization
+from code import chip
 from code.classes import ChipParser
 
 if __name__ == "__main__":
