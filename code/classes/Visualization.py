@@ -12,9 +12,11 @@ def main():
 	# custom light blue edges between gate nodes (by number)
 	networks = [[(0,1,1),(0,1,2),(1,1,2),(1,2,2),(1,3,2),(1,4,2)],[(0,2,0),(0,3,0),(0,4,0),(0,5,0),(1,5,0),(1,6,0)]]
 
-	Visualize(grid_dimensions, gate_dict, networks)
+	visualize(grid_dimensions, gate_dict, networks)
 
-def Visualize(grid_dimensions, gate_dict, networks):
+	return
+
+def visualize(grid_dimensions, gate_dict, networks):
 	''' This function visualizes a 3D grid, shoiwing the position of gates and nets
 	# grid_dimensions	tuple (x,y,z)					number of nodes in the dimensions
 	# gate_dict       	directory {Nr : (x,y), ... }	directory show position of gates in base layer (2D)

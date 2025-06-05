@@ -1,5 +1,4 @@
 ''' voeg de huidige structuur toe aan path'''
-print('1')
 # import os, sys
 
 # directory = os.path.dirname(os.path.realpath(__file__))
@@ -11,9 +10,9 @@ print('1')
 # sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_2"))
 # sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
-from code.classes import visualization
-from code import chip
-from code import ChipParser
+from code.classes import visualization.py
+from code.algorithms import chip
+from code.classes import ChipParser
 
 if __name__ == "__main__":
 
