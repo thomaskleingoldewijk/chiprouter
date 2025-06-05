@@ -84,7 +84,7 @@ class ChipParser:
         - width (int)
         - height (int)
 
-        The number of layers (z-dimension) is hardcoded to 8,
+        The number of layers (z-dimension) is hardcoded to 7,
         but can be adjusted depending on your use case.
 
         Parameters:
@@ -101,6 +101,6 @@ class ChipParser:
             row = next(reader_object)  # Read first data row
             x_dim = int(row[0])
             y_dim = int(row[1])
-            z_dim = 8  # Default to 8 layers unless otherwise specified
+            z_dim = 7  # Default to 7 layers unless otherwise specified
 
         return (x_dim, y_dim, z_dim)
