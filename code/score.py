@@ -27,7 +27,7 @@ def loop_over_netlist(self):
         self.cost.append(new_cost)
 
 
-def make_netline(self, start, end):
+def make_netline(self, start, end, n = 10000):
     """
     This function makes a netline by repeating taking a step using the step function, untill the start position is the same as the 
     end position. 
@@ -38,17 +38,15 @@ def make_netline(self, start, end):
 
     # Sets a parameter to check if the end goal is reached 
     goal_reached = False
-    n = 10000
-    counter = 0  
+    counter = 0 
+    step = None
     current_coord = start
 
     while not goal_reached: 
         # Repeats a step untill the end goal is reached
-        step = step(current_coord, end)
-
-        while step == None and counter < n: 
+        while step == None and counter < n:  
             step = step(current_coord, end)
-
+       
         # Saves step in the netline list
         netline.append(step)
         # Updates to new current location after a step was made 
@@ -109,10 +107,8 @@ def step(self, current_coord, end):
     # last try to make a step in z dimension 
     if step == None: 
 
-    
-    return 
 
-
+    return
 
 
 def get_direction(self, current_coord, end, dimension):
