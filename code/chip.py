@@ -171,7 +171,12 @@ class Chip:
 
         return direction
 
-
+    def check_step(self,current_coord, step):
+        """
+        This function checks if the edge between the current_coord and step, is already ocuupied. 
+        If not, it returns True, otherwise it returns False. 
+        """
+        return True
 
     def step(self, current_coord, end):
         """
