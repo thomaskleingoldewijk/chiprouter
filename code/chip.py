@@ -8,8 +8,10 @@ Edge = Tuple[Coordinate, Coordinate]
 class Chip: 
     "A class representing a chip."
 
-    def __init__(self, width: int, height: int, layers: int):
-        "Initializes a Chip instance with specified dimensions and layers."
+    def __init__(self, dimensions):
+        "Initializes a Chip instance with specified dimensions."
+        width,height,layers = dimensions
+
         self.width = width
         self.height = height
         self.layers = layers
