@@ -63,23 +63,34 @@ def step(self, current_coord, end):
     """
     Returns the coords of the next step. 
     """
+    # Check if the line only has to move down in z dimension 
+    if current_coord[0] == end[0] and current_coord[1] == end[0]:
+        # Set dimension to z dimension 
+        dimension = 2 
+        # make the direction go down  
+        direction = 1 
+        step = current_coord[dimension] += direction
+
+        # check if we can make this step with the current constraints 
+        if check_step: 
+            return step 
+        else: 
+            step = None 
+
+
     # Decide randomly to either move in x or y dimension with an equal probability 
     dimension = random.choice([0, 1])
     # Get direction to move in for this dimension
     direction = get_direction(current_coord, end, dimension) 
 
     # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
-    if direction == 0: 
-        step = None 
-
-    else:
+    if direction != 0: 
         # If the direction is not zero, try to make a step
         step = current_coord[dimension] += direction
 
         # check if we can make this step with the current constraints 
         if check_step: 
             return step 
-
         else: 
             step = None 
 
@@ -91,25 +102,30 @@ def step(self, current_coord, end):
         direction = get_direction(current_coord, end, dimension) 
 
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
-        if direction == 0: 
-            step = None 
-
-        else:
+        if direction != 0: 
         # If the direction is not zero, try to make a step
             step = current_coord[dimension] += direction
 
             # check if we can make this step with the current constraints 
             if check_step: 
                 return step 
-
             else: 
                 step = None 
 
     # last try to make a step in z dimension 
-    if step == None: 
+    if step == None:
+        # Set dimension to z dimension 
+        dimension = 2 
+        # make the direction go up  
+        direction = 1 
+        step = current_coord[dimension] += direction
 
+        # check if we can make this step with the current constraints 
+            if check_step: 
+                return step 
+            else: 
+                step = None 
 
-    return
 
 
 def get_direction(self, current_coord, end, dimension):
