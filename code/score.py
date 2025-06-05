@@ -79,7 +79,7 @@ def step(self, current_coord, end):
         step = current_coord[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if check_step: 
+        if check_step(current_coord, step): 
             return step 
         else: 
             step = None 
@@ -96,7 +96,7 @@ def step(self, current_coord, end):
         step = current_coord[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if check_step: 
+        if check_step(current_coord, step): 
             return step 
         else: 
             step = None 
@@ -114,7 +114,7 @@ def step(self, current_coord, end):
             step = current_coord[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if check_step: 
+            if check_step(current_coord, step): 
                 return step 
             else: 
                 step = None 
@@ -125,13 +125,15 @@ def step(self, current_coord, end):
         dimension = 2 
         # make the direction go up  
         direction = 1 
-        step = current_coord[dimension] += direction
 
-        # check if we can make this step with the current constraints 
-            if check_step: 
+        # check if we can make this step with the current constraints
+        if current_coord[dimension] <=  6:
+            step = current_coord[dimension] += direction
+            if check_step(scurrent_coord, step): 
                 return step 
-            else: 
-                step = None 
+        else: 
+            step = None
+            return step 
 
 
 
