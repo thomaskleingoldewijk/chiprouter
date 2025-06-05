@@ -46,6 +46,7 @@ def make_netline(self, start, end, n = 10000):
         # Repeats a step untill the end goal is reached
         while step == None and counter < n:  
             step = step(current_coord, end)
+            counter += 1 
        
         # Saves step in the netline list
         netline.append(step)
