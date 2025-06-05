@@ -30,10 +30,10 @@ def loop_over_netlist(self):
 def make_netline(self, start, end, n = 10000):
     """
     This function makes a netline by repeating taking a step using the step function, untill the start position is the same as the 
-    end position. 
+    end position. n is set by default, and decides how many times we try to make this step, untill we find a step that is valid and not None. 
     Returns every step as a complete netline from start to end, with the coords of each step in a list. 
     """
-    # Sets a empy list to save al the steps 
+    # Sets a empy list to save al the steps as a list containing list with coords [x, y, z]
     netline = []
 
     # Sets a parameter to check if the end goal is reached 
@@ -42,33 +42,40 @@ def make_netline(self, start, end, n = 10000):
     step = None
     current_coord = start
 
+    # Repeats a step untill the end goal is reached
     while not goal_reached: 
-        # Repeats a step untill the end goal is reached
+        # Repeats a step untill a valid step is found and counter is not reached 
         while step == None and counter < n:  
             step = step(current_coord, end)
             counter += 1 
        
         # Saves step in the netline list
         netline.append(step)
+        # Append the new step to the occupied_edges
+        set_edge = set(current, step)
+        self.occupied_edges.add(set_edge)  
+
         # Updates to new current location after a step was made 
         current_coord = step 
 
         # End goal is reached when start has the same coords as end
-        if start == end:
+        if current_coord == end:
             goal_reached = True 
 
     return netline
 
 def step(self, current_coord, end):
     """
-    Returns the coords of the next step. 
+    First it checks if the step already has the correct end x and y coords, then it only has to move down to the gate. if this is not the case, 
+    it will try to make a step in the x or y dimension, if that is not posible it tries to move up in the z dimension. if no there is no possible step in 
+    all of the 3 dimensions, the function will return None for the step. Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
     """
     # Check if the line only has to move down in z dimension 
-    if current_coord[0] == end[0] and current_coord[1] == end[0]:
+    if current_coord[0] == end[0] and current_coord[1] == end[1]:
         # Set dimension to z dimension 
         dimension = 2 
         # make the direction go down  
-        direction = 1 
+        direction = -1 
         step = current_coord[dimension] += direction
 
         # check if we can make this step with the current constraints 
@@ -129,6 +136,10 @@ def step(self, current_coord, end):
 
 
 def get_direction(self, current_coord, end, dimension):
+    """
+    This fucntion gets the correct direction the current_coord has to move in to go to the end gate. 
+    Returns the direction. 
+    """
     if current_coord[dimension] < end[dimension]: 
         direction = 1 
     elif current_coord[dimension] > end[dimension]: 
