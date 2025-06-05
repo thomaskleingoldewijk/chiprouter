@@ -8,22 +8,15 @@ Edge = Tuple[Coordinate, Coordinate]
 class Chip: 
     "A class representing a chip."
 
-    def __init__(self, dimensions):
+    def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatelist: Dict[int, Coordinate]):
         "Initializes a Chip instance with specified dimensions."
+        "Gates are stored in a dictionary with gate IDs as keys and coordinates as values."
+        "The netlist is a list of tuples, each containing two gate IDs representing a connection."
         width,height,layers = dimensions
 
         self.width = width
         self.height = height
         self.layers = layers
-        self.dimensions = (width, height, layers)
-
-        # Store the gates in a dictionary with gate IDs as keys and gate coordinates as values
-        self.gatelist: Dict[int, Coordinate] = {}
-
-        # Initialize the netlist as an empty list
-        # The net list will contain tuples of (gate_id_start, gate_id_end)
-        # representing connections between gates
-        self.netlist: List[Tuple[int, int]] = []
 
         # Initialize the networks as an empty list
         # Networks will be used to hold routes between gates
