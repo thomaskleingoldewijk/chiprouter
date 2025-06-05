@@ -7,7 +7,7 @@ Coordinate = Tuple[int, int, int]
 
 class ChipParser:
     """
-    ChipParser is a utility class responsible for reading chip-related data from CSV files.
+    ChipParser is a class responsible for reading chip-related data from CSV files.
     It provides static methods to read gate locations, netlists (connections between gates),
     and chip dimensions. These are typically used to initialize a Chip object.
     """
