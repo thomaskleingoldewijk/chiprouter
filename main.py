@@ -4,37 +4,21 @@ directory = os.path.dirname(os.path.realpath(__file__))
 sys.path.append(os.path.join(directory, "code"))
 sys.path.append(os.path.join(directory, "code", "classes"))
 sys.path.append(os.path.join(directory, "code", "algoritmes"))
+sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_0"))
+sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_1"))
+sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_2"))
+sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
-# importeer de gebruikte structuur
-from datastructuur import DataStructuur
-from bruteforce import randomize
-from hillclimber import hill_climber
-from breadthfirst import breadth_first
-from genetic import genetic
-from score import score
+from code.classes import visualization
+from code import chip
+from code import ChipParser
+
+if __name__ == "__main__":
 
 def main():
-    A = DataStructuur("voorbeeld.csv")
-
-    # probeer verschillende algoritmes
-    # brute force
-    B = randomize(A)
-
-    # iteratief
-    C = hill_climber(A)
-
-    # constructief
-    D = breadth_first(A)
-
-    # evolutionair
-    E = genetic(A)
-
-    print("score van random:                {}\n"
-          "score van hill_climber:          {}\n"
-          "score van breadth_first:         {}\n"
-          "score van genetisch algoritme1:  {}\n".format(
-        score(B), score(C), score(D), score(E)
-    ))
+    my_PARSE=ChipParser(Chip_0,net_list1)
+    my_chip = Chip(width: int, height: int, layers: int)
+    visualize(ChipParser.grid_dimensions, gate_dict, networks)
 
 if __name__ == "__main__":
     main()
