@@ -100,6 +100,7 @@ class Chip:
             # Appends new cost to the cost list 
             self.cost.append(new_cost)
 
+
     
     def make_netline(self, start, end, n = 10000):
         """

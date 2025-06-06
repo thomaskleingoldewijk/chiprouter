@@ -8,10 +8,8 @@ Milestones:
 Doel: presenteren jullie hoe je de case hebt opgelost en wat de oplossing goed maakt.
 
 To do list:
-1. Brainstorm regarding approach and collaboration
-2. UML maken: beschrijving classes (zonder code) 
-3. dan Jakob kletsen
-4. programmeren classes - taken verdelen
+2. UML maken: beschrijving classes (zonder code)
+4. programmeren classes
 5. programmeren main program zodanig dat output vast ligt
 6. visualisatie obv output: visuele representatie van de state van het netwerk zoals op dat moment ontworpen.
 7. Representatie maken: Concreet moet je voor deze milestone een programma inleveren dat een input van de case kan inlezen, dit vervolgens intern representeert, en daarvandaan een output kan wegschrijven. Deze output hoeft zeker nog geen geldige oplossing te zijn, maar moet wel kloppen met het voorgeschreven format.
