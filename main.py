@@ -12,18 +12,20 @@ import os, sys
 
 
 from code.classes.Visualization import visualize
-from code.chip import Chip
+from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
+from code.algorithms.random_1 import Random_1
 
 def main():
     my_parse = ChipParser()
-    gatelist = ChipParser.read_gates('data/gates&netlists/chip_test_0/print_test_0.csv')
-    netlist = ChipParser.read_netlist('data/gates&netlists/chip_test_0/netlist_test_0.csv')
-    dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_test_0/chip_test_0_size.csv')
+    gatelist = ChipParser.read_gates('data/gates&netlists/chip_2/print_2.csv')
+    netlist = ChipParser.read_netlist('data/gates&netlists/chip_2/netlist_7.csv')
+    dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_2/chip_2_size.csv')
 
     mychip = Chip(dimensions, netlist, gatelist) 
- 
-    mychip.loop_over_netlist()
+    algoritm = Random_1(mychip)
+    algoritm.loop_over_netlist()
+
     print(f"The netlist is {mychip.netlist}")
     print(f"The gatelist is {mychip.gatelist}")
     print(f"The size is {mychip.dimensions}")
