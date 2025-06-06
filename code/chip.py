@@ -84,7 +84,7 @@ class Chip:
         cost function after each new line that is made and append this cost to cost list. 
         """
 
-        for i in self.netlist: 
+        for i in range(len(self.netlist)): 
 
             # Saves the coords of the start and end gate for this netline in a tuple
             tuple_both_gates = self.netlist[i]
