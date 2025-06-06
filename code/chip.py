@@ -15,14 +15,23 @@ class Chip:
         The netlist is a list of tuples, each containing two gate IDs representing a connection.
         """
         width,height,layers = dimensions
+        self.dimensions = dimensions
 
         self.width = width
         self.height = height
         self.layers = layers
         self.gatelist = gatelist
-        self.netlist = netlist
+        self.netlist = []
 
-        
+        for net in netlist:
+            new_net = [] 
+            
+            for gate in net: 
+                id_value = self.gatelist[gate]
+                new_net.append(id_value)
+
+        self.netlist.append(new_net)
+
 
         # Initialize the networks as an empty list
         # Networks will be used to hold routes between gates
@@ -124,14 +133,18 @@ class Chip:
         while not goal_reached: 
             # Repeats a step untill a valid step is found and counter is not reached 
             while step == None and counter < n:  
-                step = self.step(current_coord, end)
+                step = self.make_step(current_coord, end)
                 counter += 1 
        
             # Saves step in the netline list
             netline.append(step)
             # Append the new step to the occupied_edges
-            set_edge = set(current_coord, step)
-            self.occupied_edges.add(set_edge)  
+        
+            list_edge = []
+            list_edge.append(current_coord)
+            list_edge.append(tuple(step))
+
+            self.occupied_edges.union(current_coord) # we saved this only one way 
 
             # Updates to new current location after a step was made 
             current_coord = step 
@@ -164,7 +177,7 @@ class Chip:
         """
         return True
 
-    def step(self, current_coord, end):
+    def make_step(self, current_coord, end):
         """
         First it checks if the step already has the correct end x and y coords, then it only 
         has to move down to the gate. if this is not the case, it will try to make a step in 
@@ -179,7 +192,7 @@ class Chip:
             dimension = 2 
             # make the direction go down  
             direction = -1 
-            step = current_coord.copy()
+            step = list(current_coord)
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
@@ -197,7 +210,7 @@ class Chip:
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
         if direction != 0: 
             # If the direction is not zero, try to make a step
-            step = current_coord.copy()
+            step = list(current_coord)
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
@@ -216,7 +229,7 @@ class Chip:
             # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
             if direction != 0: 
             # If the direction is not zero, try to make a step
-                step = current_coord.copy()
+                step = list(current_coord)
                 step[dimension] += direction
 
                 # check if we can make this step with the current constraints 
@@ -234,7 +247,7 @@ class Chip:
 
             # check if we can make this step with the current constraints
             if current_coord[dimension] <=  6:
-                step = current_coord.copy()
+                step = list(current_coord)
                 step[dimension] += direction
                 
                 if self.check_step(current_coord, step): 

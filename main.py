@@ -20,14 +20,14 @@ def main():
     gatelist = ChipParser.read_gates('data/gates&netlists/chip_test_0/print_test_0.csv')
     netlist = ChipParser.read_netlist('data/gates&netlists/chip_test_0/netlist_test_0.csv')
     dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_test_0/chip_test_0_size.csv')
-    print(netlist)
 
-    #mychip = Chip(dimensions, netlist, gatelist)    
-    # mychip.loop_over_netlist()
-    # print(f"The netlist is {mychip.netlist}")
-    # print(f"The gatelist is {mychip.netlist}")
-    # print(f"The size is {mychip.dimensions}")
-    # print(f"The networks are {mychip.networks}")
+    mychip = Chip(dimensions, netlist, gatelist) 
+ 
+    mychip.loop_over_netlist()
+    print(f"The netlist is {mychip.netlist}")
+    print(f"The gatelist is {mychip.gatelist}")
+    print(f"The size is {mychip.dimensions}")
+    print(f"The networks are {mychip.networks}")
 
     #visualize(dimensions, gatelist, mychip.networks)
 
