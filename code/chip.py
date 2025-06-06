@@ -1,4 +1,3 @@
-
 from typing import List, Dict, Tuple
 import random 
 
@@ -57,7 +56,7 @@ class Chip:
         occupancy = {}
         for route in self.networks:
             for coord in route:
-                occupancy[coord] = occupancy.get(coord, 0) + 1
+                occupancy[tuple(coord)] = occupancy.get(tuple(coord), 0) + 1
         return occupancy
     
     def check_cost(self) -> int:
@@ -253,7 +252,6 @@ class Chip:
                     return step 
             else:
                 step = None 
-                return step 
+                return step
 
 
-    
