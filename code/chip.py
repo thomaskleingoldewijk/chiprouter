@@ -38,7 +38,7 @@ class Chip:
         self.cost = []
 
 
-   def count_coordinate_occupancy(self) -> dict:
+    def count_coordinate_occupancy(self):
         """
         Returns a dictionary with coordinates as keys and the number of times
         each coordinate is occupied by a line segment as values.
