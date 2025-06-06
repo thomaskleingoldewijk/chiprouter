@@ -30,7 +30,7 @@ class Chip:
                 id_value = self.gatelist[gate]
                 new_net.append(id_value)
 
-        self.netlist.append(new_net)
+            self.netlist.append(new_net)
 
 
         # Initialize the networks as an empty list
@@ -42,7 +42,7 @@ class Chip:
         # This set will be used to track edges that are already occupied by routes    
         # Edges are represented as pairs of coordinates (x1, y1, x2, y2)
         # where (x1, y1) and (x2, y2) are the coordinates of the endpoints of the edge
-        self.occupied_edges = set()
+        self.occupied_edges = []
 
         # Initialize the cost as an empty list
         # This list will be used to track the cost of routing each net in the netlist
@@ -131,6 +131,7 @@ class Chip:
 
         # Repeats a step untill the end goal is reached
         while not goal_reached: 
+            step = None
             # Repeats a step untill a valid step is found and counter is not reached 
             while step == None and counter < n:  
                 step = self.make_step(current_coord, end)
@@ -140,17 +141,14 @@ class Chip:
             netline.append(step)
             # Append the new step to the occupied_edges
         
-            list_edge = []
-            list_edge.append(current_coord)
-            list_edge.append(tuple(step))
-
-            self.occupied_edges.union(current_coord) # we saved this only one way 
+            tuple_edge = (current_coord, tuple(step))
+            self.occupied_edges.append(tuple_edge) # we saved this only one way 
 
             # Updates to new current location after a step was made 
-            current_coord = step 
+            current_coord = tuple(step) 
 
             # End goal is reached when start has the same coords as end
-            if current_coord == end:
+            if tuple(current_coord) == tuple(end):
                 goal_reached = True 
 
         return netline
@@ -185,6 +183,7 @@ class Chip:
         if no there is no possible step in all of the 3 dimensions, the function will return step = None 
         Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
         """
+        step = None
     
         # Check if the line only has to move down in z dimension 
         if current_coord[0] == end[0] and current_coord[1] == end[1]:
