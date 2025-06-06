@@ -27,9 +27,11 @@ def main():
     print(f"The netlist is {mychip.netlist}")
     print(f"The gatelist is {mychip.gatelist}")
     print(f"The size is {mychip.dimensions}")
-    print(f"The networks are {mychip.networks}")
+    print(f"The networks are {mychip.networks}\n")
+    print(f"The cost is {mychip.cost}")
 
     visualize(dimensions, gatelist, mychip.networks)
+    
 
 if __name__ == "__main__":
     main()
