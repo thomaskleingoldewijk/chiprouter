@@ -96,11 +96,11 @@ class ChipParser:
 
         with open(filepath, 'r') as csvfile:
             reader_object = csv.reader(csvfile)
-            next(reader_object)  # Skip header
+            next(reader_object)  
 
-            row = next(reader_object)  # Read first data row
+            row = next(reader_object)  
             x_dim = int(row[0])
             y_dim = int(row[1])
-            z_dim = 7  # Default to 7 layers unless otherwise specified
+            z_dim = 7  
 
         return (x_dim, y_dim, z_dim)
