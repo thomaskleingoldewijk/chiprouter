@@ -22,6 +22,8 @@ class Chip:
         self.gatelist = gatelist
         self.netlist = netlist
 
+        
+
         # Initialize the networks as an empty list
         # Networks will be used to hold routes between gates
         # Networks contain lists of coordinates, representing the path between gates in the netlist
@@ -91,12 +93,12 @@ class Chip:
             start, end = tuple_both_gates
 
             # Uses the function to make the netline between these specfiic gates 
-            netline = make_netline(start, end)
+            netline = self.make_netline(start, end)
             # Saves the netline in the network list
             self.networks.append(netline)
 
             # Checks the cost function after making this netline 
-            new_cost = check_cost()
+            new_cost = self.check_cost()
             # Appends new cost to the cost list 
             self.cost.append(new_cost)
 
@@ -122,13 +124,13 @@ class Chip:
         while not goal_reached: 
             # Repeats a step untill a valid step is found and counter is not reached 
             while step == None and counter < n:  
-                step = step(current_coord, end)
+                step = self.step(current_coord, end)
                 counter += 1 
        
             # Saves step in the netline list
             netline.append(step)
             # Append the new step to the occupied_edges
-            set_edge = set(current, step)
+            set_edge = set(current_coord, step)
             self.occupied_edges.add(set_edge)  
 
             # Updates to new current location after a step was made 
@@ -181,7 +183,7 @@ class Chip:
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if check_step(current_coord, step): 
+            if self.check_step(current_coord, step): 
                 return step 
             else: 
                 step = None 
@@ -190,7 +192,7 @@ class Chip:
         # Decide randomly to either move in x or y dimension with an equal probability 
         dimension = random.choice([0, 1])
         # Get direction to move in for this dimension
-        direction = get_direction(current_coord, end, dimension) 
+        direction = self.get_direction(current_coord, end, dimension) 
 
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
         if direction != 0: 
@@ -199,7 +201,7 @@ class Chip:
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if check_step(current_coord, step): 
+            if self.check_step(current_coord, step): 
                 return step 
             else: 
                 step = None 
@@ -209,7 +211,7 @@ class Chip:
             # Change dimension
             dimension = (dimension - 1)**2 
             # Get direction for new dimension
-            direction = get_direction(current_coord, end, dimension) 
+            direction = self.get_direction(current_coord, end, dimension) 
 
             # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
             if direction != 0: 
@@ -218,7 +220,7 @@ class Chip:
                 step[dimension] += direction
 
                 # check if we can make this step with the current constraints 
-                if check_step(current_coord, step): 
+                if self.check_step(current_coord, step): 
                     return step 
                 else: 
                     step = None 
@@ -235,7 +237,7 @@ class Chip:
                 step = current_coord.copy()
                 step[dimension] += direction
                 
-                if check_step(current_coord, step): 
+                if self.check_step(current_coord, step): 
                     return step 
             else:
                 step = None 
