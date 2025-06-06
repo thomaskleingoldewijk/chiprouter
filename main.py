@@ -29,7 +29,7 @@ def main():
     print(f"The size is {mychip.dimensions}")
     print(f"The networks are {mychip.networks}")
 
-    #visualize(dimensions, gatelist, mychip.networks)
+    visualize(dimensions, gatelist, mychip.networks)
 
 if __name__ == "__main__":
     main()

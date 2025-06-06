@@ -27,7 +27,7 @@ def visualize(grid_dimensions, gate_dict, networks):
 	maxdim = max(x_dim, y_dim, z_dim)
 
 	# Convert gates to 3D coordinates
-	gate_points = {k: (x, y, 0) for k, (x, y) in gate_dict.items()}
+	# gate_points = {k: (x, y, 0) for k, (x, y) in gate_dict.items()}
 
 	# Constructs all 3D grid points using itertools
 	points = list(itertools.product(range(x_dim), range(y_dim), range(z_dim)))
@@ -52,7 +52,7 @@ def visualize(grid_dimensions, gate_dict, networks):
 				ax.plot([x, nx], [y, ny], [z, nz], color='gray', linewidth=0.5)
 
 	# Plot yellow gate nodes and label with gate number
-	for node_id, (x, y, z) in gate_points.items():
+	for node_id, (x, y, z) in gate_dict.items():
 		ax.scatter(x, y, z, color='yellow', s=60)
 		ax.text(x, y, z, f"{node_id}", color='white', fontsize=8)
 
