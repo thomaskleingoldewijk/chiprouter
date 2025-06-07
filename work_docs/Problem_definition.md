@@ -22,7 +22,7 @@ a good arrangement of logical gates and short nets between them is of vital impo
 
 # Needed
 - een criterium dat aangeeft of een oplossing correct is, of rangschikt dat de ene oplossing beter is dan de andere.
-- een hill climber: Je probeert een aantal aanpassingen en kijkt welke daarvan de score in de juiste richting beweegt. Je hebt immers geen afgeleidenn dus kunt geen gradient descent gebruiken.
+- een hill climber: Je probeert een aantal aanpassingen en kijkt welke daarvan de score in de juiste richting beweegt. Je hebt immers geen afgeleidenn dus kunt geen gradient descent gebruiken .
 
 # Cost calculation
 Cost = n + 300 * k + 600 * k2
