@@ -10,14 +10,19 @@ a good arrangement of logical gates and short nets between them is of vital impo
 
 # Constraints & Cost
 - Wires can go: North, South, East and West, and up and down (distance between levels = distance between grid points). 
-- Maximum is 7 layers erop
-- Gates in the base layer
+- Gates are located in the base layer (layer = 0)
+- Maximum on top of base layer is 7 layers 
+- Nets cannot go through another gate
+- No collision, i.e. no sharing of an edge
+
+# Costs
 - one step costs 1 unit length of wire.
-- penalty per crossing
+- penalty per crossing 300
+- crossing of 3 nets in a gtidpoint costs 600
 
 # Needed
-- een criterium dat aangeeft of een oplossing correct is, of rankschikt dat de ene oplossing beter is dan de andere.
-een hill climber. Hierbij probeer je simpelweg een aantal aanpassingen en kijkt welke daarvan de score in de juiste richting beweegt. Je hebt immers geen afgeleiden.
+- een criterium dat aangeeft of een oplossing correct is, of rangschikt dat de ene oplossing beter is dan de andere.
+- een hill climber: Je probeert een aantal aanpassingen en kijkt welke daarvan de score in de juiste richting beweegt. Je hebt immers geen afgeleidenn dus kunt geen gradient descent gebruiken.
 
 # Cost calculation
 Cost = n + 300 * k + 600 * k2
