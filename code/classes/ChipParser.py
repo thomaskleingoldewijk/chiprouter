@@ -84,7 +84,7 @@ class ChipParser:
         - width (int)
         - height (int)
 
-        The number of layers (z-dimension) is hardcoded to 7,
+        The number of layers (z-dimension) is hardcoded to 7 on top of the base layer,
         but can be adjusted depending on your use case.
 
         Parameters:
@@ -101,6 +101,6 @@ class ChipParser:
             row = next(reader_object)  
             x_dim = int(row[0])
             y_dim = int(row[1])
-            z_dim = 7  
+            z_dim = 8  
 
         return (x_dim, y_dim, z_dim)
