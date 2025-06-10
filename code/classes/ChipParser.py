@@ -69,6 +69,7 @@ class ChipParser:
 
             netlist = []
             for row in reader_object:
+                print(row)
                 gate_id_1 = int(row[0])
                 gate_id_2 = int(row[1])
                 netlist.append((gate_id_1, gate_id_2))
