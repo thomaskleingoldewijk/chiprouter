@@ -18,19 +18,20 @@ from code.classes.chip_class import Chip
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
 
-def get_input(chip,netlist):
-        
+def get_input(netlist_number):
+    chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+    chip = chiplist[netlist_number]
     gatedict = ChipParser.read_gates('data/gates&netlists/'+chip+'/print_'+chip[5:]+'.csv')
-    netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/'+netlist+'.csv')
+    netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
     dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
 
     return gatedict,netlist,dimensions
 
 def main():
 
-    # this call generates gatedict,netlist,dimensions based on name of chip and netlist 
-    # possible chip_x[netlist_y] configurations are chip_0,netlist_y [where y=0,1,2,3], chip_1,netlist_y [y=4,5,6] and chip_2,netlist_y [y=7,8,9]
-    gatedict,netlist,dimensions = get_input('chip_0','netlist_3')
+    # this call generates gatedict,netlist,dimensions based on number of the netlist
+    # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
+    gatedict,netlist,dimensions = get_input(3)
 
     mychip = Chip(dimensions, netlist, gatedict)
     algoritm = Random(mychip)
