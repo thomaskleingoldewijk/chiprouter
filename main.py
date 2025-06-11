@@ -18,19 +18,18 @@ from code.classes.chip_class import Chip
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random_1 import Random_1
 
-
 def main():
-    if False: # chip_0, netlist 0, 1, 2 of 3
+    if False: # chip_0, netlist 0, 1, 2 or 3
         my_parse = ChipParser()
         gatedict = ChipParser.read_gates('data/gates&netlists/chip_0/print_0.csv')
         netlist = ChipParser.read_netlist('data/gates&netlists/chip_0/netlist_3.csv')
         dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_0/chip_0_size.csv')
-    elif False: #chip_1 netlist 4, 5 of 6
+    elif False: #chip_1 netlist 4, 5 or 6
         my_parse = ChipParser()
         gatedict = ChipParser.read_gates('data/gates&netlists/chip_1/print_1.csv')
         netlist = ChipParser.read_netlist('data/gates&netlists/chip_1/netlist_6.csv')
         dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_1/chip_1_size.csv')
-    else:    # chip_2   netlist 7, 8 of 9
+    else:    # chip_2   netlist 7, 8 or 9
         my_parse = ChipParser()
         gatedict = ChipParser.read_gates('data/gates&netlists/chip_2/print_2.csv')
         netlist = ChipParser.read_netlist('data/gates&netlists/chip_2/netlist_7.csv')
@@ -47,9 +46,7 @@ def main():
     print(f"The cost is {mychip.cost}")
     
     myPlot = ShowChip(dimensions, gatedict, mychip.networks)
-    myPlot.plotchip(dimensions, gatedict, mychip.networks)
-
-    # visualize(dimensions, gatedict, mychip.networks)
+    myPlot.display()
 
 if __name__ == "__main__":
     main()
