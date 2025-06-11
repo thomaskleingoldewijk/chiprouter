@@ -30,7 +30,7 @@ def main():
 
     # this call generates gatedict,netlist,dimensions based on name of chip and netlist 
     # possible chip_x[netlist_y] configurations are chip_0,netlist_y [where y=0,1,2,3], chip_1,netlist_y [y=4,5,6] and chip_2,netlist_y [y=7,8,9]
-    gatedict,netlist,dimensions = get_input('chip_2','netlist_7')
+    gatedict,netlist,dimensions = get_input('chip_0','netlist_3')
 
     mychip = Chip(dimensions, netlist, gatedict)
     algoritm = Random(mychip)

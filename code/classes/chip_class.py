@@ -31,7 +31,6 @@ class Chip:
 
             self.netlist.append(new_net)
 
-
         # Initialize the networks as an empty list
         # Networks will be used to hold routes between gates
         # Networks contain lists of coordinates, representing the path between gates in the netlist
@@ -46,7 +45,6 @@ class Chip:
         # Initialize the cost as an empty list
         # This list will be used to track the cost of routing each net in the netlist
         self.cost = []
-
 
     def count_coordinate_occupancy(self):
         """

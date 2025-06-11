@@ -40,15 +40,17 @@ class ShowChip():
 		
 		self.fig = plt.figure()
 		self.ax = self.fig.add_subplot(111, projection='3d', facecolor='black')
+		self.title = "3D Grid with Numbered Gates (H for help)"
 		self.ax.set_box_aspect([1, 1, 1])  
 		self.fig.patch.set_facecolor('black')
 		self.ax.set_facecolor('black')
+		self.help_box = None 
 
 		self.build_base_visuals()
 		self.fig.canvas.mpl_connect('key_press_event', self.on_key)
 
 	def display(self):
-		plt.title("3D Grid with Numbered Gates (Base Layer)", color='white')
+		plt.title(self.title, color='white')
 		plt.tight_layout()
 		plt.show()
 
@@ -58,14 +60,37 @@ class ShowChip():
 		self.plot_nets()
 		
 	def on_key(self, event):
-		if event.key.isdigit():
+		if 	event.key.isdigit():
 			self.top_visible_layer = min(7, int(event.key))	
-		elif event.key == 'Q':
+		elif event.key.upper() == 'H':
+			self.toggle_help_box()
+		elif event.key.upper() == 'Q':
 			self.top_visible_layer = 0
-		elif event.key == 'R':
+		elif event.key.upper() == 'R':
 			self.top_visible_layer = 7
 
 		self.update_view()
+	
+	def toggle_help_box(self):
+		if self.help_box is None:
+			help_text = (
+				"Key Controls:\n"
+				"  0   : Show Base layer only\n"
+				"  1–7: Show up to indicated layer\n"
+				"  R   : Reset to full grid\n"
+				"  H   : Toggle this help\n"
+				"  Q   : Quit\n"
+			)
+			self.help_box = self.fig.text(
+			0.02, 0.02, help_text,
+			fontsize=9, color='white', backgroundcolor='black',
+			verticalalignment='bottom', horizontalalignment='left'
+			)
+		else:
+			visible = self.help_box.get_visible()
+			self.help_box.set_visible(not visible)
+
+		self.fig.canvas.draw_idle()
 	
 	def plot_grid(self):
 		''' Construct the 3D grid: 
@@ -144,7 +169,7 @@ class ShowChip():
 		self.ax.zaxis.pane.set_visible(False)
 		self.ax.grid(False)
 
-		self.ax.set_title("3D Grid with Numbered Gates (Base Layer)", color='white')
+		self.ax.set_title(self.title, color='white')
 
 	def plot_gates(self):
 		# Plot yellow gate nodes and label with gate number
