@@ -40,7 +40,14 @@ def main():
     # print(f"The gatelist is {mychip.gatelist}")
     # print(f"The size is {mychip.dimensions}")
     # print(f"The networks are {mychip.networks}\n")
-    # print(f"The cost is {mychip.cost}")
+    print()
+    print(f"The increasing cost after every new netline: {mychip.cost}")
+    print(f"The total cost after all netlines: {mychip.check_cost()}")
+    print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
+    
+    if len(mychip.networks) != len(mychip.netlist): 
+        print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
+
     # print(f"The occupied edges are {mychip.occupied_edges}")
     
     myPlot = ShowChip(dimensions, gatedict, mychip.networks)
