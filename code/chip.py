@@ -250,8 +250,9 @@ class Chip:
                 
                 if self.check_step(current_coord, step): 
                     return step 
-            else:
-                step = None 
-                return step
+        
+        # If non of this is possible 
+
+    def step_and_check(self, )
 
 

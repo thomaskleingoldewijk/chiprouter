@@ -41,9 +41,11 @@ def main():
     algoritm.loop_over_netlist()
 
     print(f"The netlist is {mychip.netlist}")
+    print(len(mychip.netlist))
     print(f"The gatelist is {mychip.gatelist}")
     print(f"The size is {mychip.dimensions}")
-    print(f"The networks are {mychip.networks}\n")
+    print(f"The networks are {mychip.networks}")
+    print(len(mychip.networks))
     print(f"The cost is {mychip.cost}")
     print(f"The occupied edges are {mychip.occupied_edges}")
     
