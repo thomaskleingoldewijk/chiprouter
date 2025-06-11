@@ -30,7 +30,7 @@ def main():
 
     # this call generates gatedict,netlist,dimensions based on name of chip and netlist 
     # possible chip_x[netlist_y] configurations are chip_0,netlist_y [where y=0,1,2,3], chip_1,netlist_y [y=4,5,6] and chip_2,netlist_y [y=7,8,9]
-    gatedict,netlist,dimensions = get_input('chip_1','netlist_4')
+    gatedict,netlist,dimensions = get_input('chip_0','netlist_3')
 
     mychip = Chip(dimensions, netlist, gatedict)
     algoritm = Random(mychip)
@@ -44,7 +44,10 @@ def main():
     print(f"The increasing cost after every new netline: {mychip.cost}")
     print(f"The total cost after all netlines: {mychip.check_cost()}")
     print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
-    print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
+    
+    if len(mychip.networks) != len(mychip.netlist): 
+        print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
+
     # print(f"The occupied edges are {mychip.occupied_edges}")
     
     myPlot = ShowChip(dimensions, gatedict, mychip.networks)
