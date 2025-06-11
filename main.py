@@ -16,7 +16,7 @@ from visualization.visualization2 import ShowChip
 
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
-from code.algorithms.random_1 import Random_1
+from code.algorithms.random import Random
 
 
 def main():
@@ -37,7 +37,7 @@ def main():
         dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_2/chip_2_size.csv')
 
     mychip = Chip(dimensions, netlist, gatedict) 
-    algoritm = Random_1(mychip)
+    algoritm = Random(mychip)
     algoritm.loop_over_netlist()
 
     print(f"The netlist is {mychip.netlist}")
