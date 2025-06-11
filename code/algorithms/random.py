@@ -8,53 +8,57 @@ class Random(Chip):
     def __init__(self, chip: Chip):
         self.chip = chip
 
-    def loop_over_netlist(self):
+    def loop_over_netlist(self, max_attempts=100):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
         cost function after each new line that is made and append this cost to cost list. 
         """
+        attempt = 0
 
-        i = 0 
-        while i < len(self.chip.netlist):
+        while attempt < max_attempts:
+            self.chip.networks.clear()
+            self.chip.cost.clear()
+            self.chip.occupied_edges.clear()
 
-            # Saves the coords of the start and end gate for this netline in a tuple
-            tuple_both_gates = self.chip.netlist[i]
-            start, end = tuple_both_gates
+            i = 0
+            success = True
 
-            # Uses the function to make the netline between these specfiic gates 
-            netline = self.make_netline(start, end)
+            while i < len(self.chip.netlist):
+
+                # Saves the coords of the start and end gate for this netline in a tuple
+                tuple_both_gates = self.chip.netlist[i]
+                start, end = tuple_both_gates
+
+                # Uses the function to make the netline between these specfiic gates 
+                netline = self.make_netline(start, end)
             
-            if netline == None: 
+                if netline == None: 
                 
-                #print()
-                #print(self.chip.netlist)
-                #print(len(self.chip.netlist))
-                #print(self.chip.networks) 
-                #print()
-                #print(self.chip.occupied_edges) 
-                #print()
-                
-                random.shuffle(self.chip.netlist)
-                self.chip.networks.clear() 
-                self.chip.cost.clear() 
-                self.chip.occupied_edges.clear()
+                    random.shuffle(self.chip.netlist)
+                    attempt += 1
+                    success = False
+                    break 
 
-                i = 0  
-                continue 
+                # Saves the netline in the network list
+                self.chip.networks.append(netline)
 
-            # Saves the netline in the network list
-            self.chip.networks.append(netline)
+                # Checks the cost function after making this netline 
+                new_cost = self.chip.check_cost()
+                # Appends new cost to the cost list 
+                self.chip.cost.append(new_cost)
 
-            # Checks the cost function after making this netline 
-            new_cost = self.chip.check_cost()
-            # Appends new cost to the cost list 
-            self.chip.cost.append(new_cost)
+                i += 1
 
-            i += 1
+            if success:
+                print(f"Routing completed in {attempt + 1} attempt(s).")
+                return True
+
+        print(f"Failed to route all netlines after {max_attempts} attempts.")
+        return False
 
     
-    def make_netline(self, start, end, n = 10):
+    def make_netline(self, start, end, n = 10000):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -77,6 +81,9 @@ class Random(Chip):
             # Repeats making the netline n times 
             if step == None: 
                 print("could not find an appropiate path")
+                #print(self.chip.networks)
+                #print(len(self.chip.networks))
+                #print(h)
                 step = start
                 current_coord = start
                 counter += 1
@@ -178,7 +185,7 @@ class Random(Chip):
         # Get direction for new dimension
         direction = self.get_direction(current_coord, end, dimension) 
 
-        # If the direction is not zero, try to make a step
+        # try to make a step
         step = list(current_coord)
         step[dimension] += direction
 
@@ -192,7 +199,7 @@ class Random(Chip):
         direction = 1 
 
         # check if we can make this step with the current constraints
-        if current_coord[dimension] <=  6:
+        if current_coord[dimension] < self.chip.dimensions[dimension]:
             step = list(current_coord)
             step[dimension] += direction
                 
@@ -216,7 +223,7 @@ class Random(Chip):
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 <= current_coord[dimension] <= self.chip.dimensions[dimension]:
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension]:
             step = list(current_coord)
             step[dimension] += direction
 
@@ -230,7 +237,7 @@ class Random(Chip):
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 <= current_coord[dimension] <= self.chip.dimensions[dimension]:
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension]:
             step = list(current_coord)
             step[dimension] += direction
 
