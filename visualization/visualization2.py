@@ -122,7 +122,7 @@ class ShowChip():
 
 		self.ax.set_xticks(range(self.x_dim))
 		self.ax.set_yticks(range(self.y_dim))
-		self.ax.set_zticks(range(self.z_dim+1))
+		self.ax.set_zticks(range(self.top_visible_layer + 1))
 
 		self.ax.set_xlabel('X', color='white')
 		self.ax.set_ylabel('Y', color='white')
@@ -134,10 +134,10 @@ class ShowChip():
 
 		self.ax.set_xlim([0, self.x_dim - 1])
 		self.ax.set_ylim([0, self.y_dim - 1])
-		zmax = self.top_visible_layer
-		if zmax == 0:
-			zmax = 0.1  # or 0.01, just to prevent singular transform
-		self.ax.set_zlim([0, zmax])
+		zmax = self.top_visible_layer + 1
+		# if zmax == 0:
+		# 	zmax = 0.1  # or 0.01, just to prevent singular transform
+		self.ax.set_zlim([0, self.top_visible_layer + 1])
 
 		self.ax.xaxis.pane.set_visible(False)
 		self.ax.yaxis.pane.set_visible(False)
