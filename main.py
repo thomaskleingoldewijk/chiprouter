@@ -16,7 +16,7 @@ from visualization.visualization2 import ShowChip
 
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
-from code.algorithms.random_1 import Random_1
+from code.algorithms.random import Random
 
 def main():
     if False: # chip_0, netlist 0, 1, 2 or 3
@@ -36,7 +36,7 @@ def main():
         dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/chip_2/chip_2_size.csv')
 
     mychip = Chip(dimensions, netlist, gatedict) 
-    algoritm = Random_1(mychip)
+    algoritm = Random(mychip)
     algoritm.loop_over_netlist()
 
     print(f"The netlist is {mychip.netlist}")
@@ -44,6 +44,7 @@ def main():
     print(f"The size is {mychip.dimensions}")
     print(f"The networks are {mychip.networks}\n")
     print(f"The cost is {mychip.cost}")
+    print(f"The occupied edges are {mychip.occupied_edges}")
     
     myPlot = ShowChip(dimensions, gatedict, mychip.networks)
     myPlot.display()

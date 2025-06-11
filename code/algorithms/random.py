@@ -2,7 +2,7 @@ from typing import List, Dict, Tuple
 import random 
 from code.classes.chip_class import Chip 
 
-class Random_1(Chip):
+class Random(Chip):
     "A class implementing a random algorithm on a Chip instance."
 
     def __init__(self, chip: Chip):
@@ -44,24 +44,29 @@ class Random_1(Chip):
 
         # Sets a parameter to check if the end goal is reached 
         goal_reached = False
-        counter = 0 
-        step = None
         current_coord = start
 
         # Repeats a step untill the end goal is reached
         while not goal_reached: 
             step = None
+            counter = 0 
             # Repeats a step untill a valid step is found and counter is not reached 
             while step == None and counter < n:  
                 step = self.make_step(current_coord, end)
                 counter += 1 
+            
+            if step == None: 
+                print("could not find an appropiate path")
+                break 
        
             # Saves step in the netline list
             netline.append(step)
             # Append the new step to the occupied_edges
         
-            tuple_edge = (current_coord, tuple(step))
-            self.chip.occupied_edges.append(tuple_edge) # we saved this only one way 
+            tuple_edge_1 = (current_coord, tuple(step))
+            tuple_edge_2 = (tuple(step), current_coord)
+            self.chip.occupied_edges.append(tuple_edge_1)
+            self.chip.occupied_edges.append(tuple_edge_2) 
 
             # Updates to new current location after a step was made 
             current_coord = tuple(step) 
@@ -92,6 +97,12 @@ class Random_1(Chip):
         This function checks if the edge between the current_coord and step, is already ocuupied. 
         If not, it returns True, otherwise it returns False. 
         """
+
+        step_tuple = (current_coord, tuple(step))
+        
+        if step_tuple in self.chip.occupied_edges: 
+            return False
+
         return True
 
     def make_step(self, current_coord, end):
