@@ -7,7 +7,7 @@ def main():
 	grid_dimensions = (7,7,8)
 
 	# Directory: gate_number → (x, y) coordinate
-	gate_dict = {0: (1, 2),1: (2, 3),2: (0, 0),3: (3, 1)}
+	gate_dict = {0: (1, 2, 0),1: (2, 3, 0),2: (0, 0, 0),3: (3, 1, 0)}
 
 	# custom light blue edges between gate nodes (by number)
 	networks = [[(0,1,1),(0,1,2),(1,1,2),(1,2,2),(1,3,2),(1,4,2)],[(0,2,0),(0,3,0),(0,4,0),(0,5,0),(1,5,0),(1,6,0)]]
