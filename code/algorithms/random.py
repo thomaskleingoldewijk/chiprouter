@@ -87,7 +87,7 @@ class Random():
             if step == None: 
                 print("could not find an appropiate path")
                 step = start
-                counter += 1
+                counter += 1    
                 netline = []
             else: 
                 # Append the new step to the netline_egdes
@@ -188,7 +188,7 @@ class Random():
         step = list(current_coord)
         step[dimension] += direction
 
-            # check if we can make this step with the current constraints 
+        # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end): 
             print('print 2')
             return step 

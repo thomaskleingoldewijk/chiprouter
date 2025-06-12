@@ -1,6 +1,6 @@
 ''' voeg de huidige structuur toe aan path'''
 import os, sys
-import random
+import datetime
 
 # directory = os.path.dirname(os.path.realpath(__file__))
 # sys.path.append(os.path.join(directory, "code"))
@@ -52,8 +52,8 @@ def main():
 
         # create new filename to save the results of each algorithm
         # adding random subscipt to avoid overwriting files for chips with same algorithm and dimensions
-        random_variable = random.randint(0, 9999)  
-        filename = f"results_{algo_name}_on_{mychip.dimensions}_{random_variable}"
+        ct = datetime.datetime.now()
+        filename = f"results_{algo_name}_on_{mychip.dimensions}_{ct}"
 
         # ensure it saves the results in the proper directory
         output_path = os.path.join("results", filename)
