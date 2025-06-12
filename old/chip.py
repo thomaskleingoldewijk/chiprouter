@@ -87,7 +87,7 @@ class Chip:
 # --------------------------------------------------------------------
 
 
-    def loop_over_netlist(self):
+    def run(self):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
