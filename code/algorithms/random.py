@@ -9,7 +9,7 @@ class Random():
         self.chip = chip
         self.name = "Random"
 
-    def run(self, max_attempts=500):
+    def run(self, max_attempts=1):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
@@ -59,7 +59,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 1000):
+    def make_netline(self, start, end, n = 1000000):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -74,28 +74,27 @@ class Random():
         current_coord = start
         counter = 0
         #tellen = 0 
-        self.netline_egdes = [] 
+        netline_edges = [] 
 
         # Repeats a step untill the end goal is reached
         while not goal_reached and counter < n:
             
-            step = self.make_step(current_coord, end)
+            step = self.make_step(current_coord, end, netline_edges)
             
             # Repeats making the netline n times 
             if step == None: 
                 print("could not find an appropiate path")
                 step = start
                 counter += 1
-                netline = []
-                self.netline_egdes.clear() 
+                netline = [start]
+                netline_edges = []
             else: 
                 netline.append(step)
-                # Append the new step to the netline_egdes
+                # Append the new step to the netline_edges
                 tuple_edge = (current_coord, tuple(step))
                 tuple_edge_reversed = (tuple(step), current_coord)
-                self.netline_egdes.append(tuple_edge)
-                self.netline_egdes.append(tuple_edge_reversed) 
-                #print(self.netline_egdes)
+                netline_edges.append(tuple_edge)
+                netline_edges.append(tuple_edge_reversed) 
 
             if counter == n: 
                 print("no possible path for this netlist")
@@ -109,10 +108,10 @@ class Random():
                 goal_reached = True
                 print('goal reached')
 
-        # occupy egdes of whole netline
-        for edge in self.netline_egdes: 
+        # occupy edges of whole netline
+        for edge in netline_edges: 
             self.chip.occupied_edges.append(edge)
-
+    
         return netline
 
 
@@ -130,7 +129,7 @@ class Random():
 
         return direction
 
-    def check_step(self,current_coord, step, end):
+    def check_step(self,current_coord, step, end, netline_edges):
         """
         This function checks if the edge between the current_coord and step, is already ocuupied. 
         If not, it returns True, otherwise it returns False. 
@@ -138,7 +137,7 @@ class Random():
 
         step_tuple = (current_coord, tuple(step))
         
-        if step_tuple in self.chip.occupied_edges or step_tuple in self.netline_egdes: 
+        if step_tuple in self.chip.occupied_edges or step_tuple in netline_edges: 
             return False
 
         if tuple(step) in self.chip.gatelist.values() and tuple(step) != tuple(end): 
@@ -146,12 +145,12 @@ class Random():
 
         width,height,layers = self.chip.dimensions
 
-        if not (0 <= step[0] < width and 0 <= step[1] < height and 0 <= step[2] < layers):
+        if not (0 <= step[0] <= width and 0 <= step[1] <= height and 0 <= step[2] <= layers):
             return False
 
         return True
 
-    def make_step(self, current_coord, end):
+    def make_step(self, current_coord, end, netline_edges):
         """
         First it checks if the step already has the correct end x and y coords, then it only 
         has to move down to the gate. if this is not the case, it will try to make a step in 
@@ -160,6 +159,7 @@ class Random():
         Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
         """
         step = None
+        
     
         # Check if the line only has to move down in z dimension 
         if current_coord[0] == end[0] and current_coord[1] == end[1]:
@@ -171,12 +171,12 @@ class Random():
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end):
+            if self.check_step(current_coord, step, end, netline_edges):
                 return step 
 
         # Decide randomly to either move in x or y dimension with an equal probability 
         dimension = random.choice([0, 1])
-        # Get direction to move in for this dimension
+        # Get direction to move in this dimension
         direction = self.get_direction(current_coord, end, dimension) 
 
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
@@ -186,7 +186,7 @@ class Random():
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end): 
+            if self.check_step(current_coord, step, end, netline_edges): 
                 return step 
     
         # Change dimension
@@ -199,7 +199,7 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end):
+        if self.check_step(current_coord, step, end, netline_edges):
             return step 
 
         # Set dimension to z dimension 
@@ -211,7 +211,7 @@ class Random():
         step = list(current_coord)
         step[dimension] += direction
                 
-        if self.check_step(current_coord, step, end): 
+        if self.check_step(current_coord, step, end, netline_edges): 
             return step 
         
         # try to go down
@@ -219,7 +219,7 @@ class Random():
         step = list(current_coord)
         step[dimension] += direction
 
-        if self.check_step(current_coord, step, end):
+        if self.check_step(current_coord, step, end, netline_edges):
             return step 
 
         # try to move in opposite direction 
@@ -234,7 +234,7 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end): 
+        if self.check_step(current_coord, step, end, netline_edges): 
             return step 
     
         # Change dimension
@@ -247,7 +247,7 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end):
+        if self.check_step(current_coord, step, end, netline_edges):
             return step 
 
         step = None 

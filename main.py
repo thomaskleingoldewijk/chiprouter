@@ -67,7 +67,7 @@ def main():
             f.write(f"The cost is {mychip.cost}\n")
             f.write(f"The final cost is {mychip.check_cost()}\n")
             if len(mychip.networks) != len(mychip.netlist): 
-                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
+                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
             # Note to self: we should check whether this is the right way to save the occupied edges:
             # f.write(f"There are {len(mychip.occupied_edges)} occupied edges.\n")
 
