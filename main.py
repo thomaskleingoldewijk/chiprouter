@@ -18,6 +18,7 @@ from visualization.visualization2 import ShowChip
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
+from code.algorithms.boxesalgorithm import BoxesAlgorithm
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -34,31 +35,10 @@ def main():
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     gatedict,netlist,dimensions = get_input(3)
 
-    mychip = Chip(dimensions, netlist, gatedict)
-    algoritm = Random(mychip)
-    algoritm.loop_over_netlist()
-
-    # print(f"The netlist is {mychip.netlist}")
-    # print(f"The gatelist is {mychip.gatelist}")
-    # print(f"The size is {mychip.dimensions}")
-    # print(f"The networks are {mychip.networks}\n")
-    print()
-    print(f"The increasing cost after every new netline: {mychip.cost}")
-    print(f"The total cost after all netlines: {mychip.check_cost()}")
-    print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
-    
-    if len(mychip.networks) != len(mychip.netlist): 
-        print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
-
-    # print(f"The occupied edges are {mychip.occupied_edges}")
-    
-    myPlot = ShowChip(dimensions, gatedict, mychip.networks)
-    myPlot.display()
-
     # allowing calling multiple algorithms
-    algorithms = [Random_1, BoxesAlgorithm]
+    algorithms = [BoxesAlgorithm]
     for algo in algorithms: 
-        mychip = Chip(dimensions, netlist, gatelist) 
+        mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
         algo_name = working_algo.name
         
@@ -82,25 +62,27 @@ def main():
         # save the results of each algorithm to a file 
         with open(output_path, "w") as f: 
             f.write(f"The netlist is {mychip.netlist}\n")
-            f.write(f"The total length of the netlist is {len(mychip.netlist)}\n")
+            f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             f.write(f"The gatelist is {mychip.gatelist}\n")
             f.write(f"The size is {mychip.dimensions}\n")
             f.write(f"The networks are {mychip.networks}\n")
             f.write(f"The cost is {mychip.cost}\n")
             f.write(f"The final cost is {mychip.check_cost()}\n")
+            if len(mychip.networks) != len(mychip.netlist): 
+                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
             # Note to self: we should check whether this is the right way to save the occupied edges:
             # f.write(f"There are {len(mychip.occupied_edges)} occupied edges.\n")
 
         # Visualize the results per algorithm (can later be changed to a single visualization function)
-        visualize(dimensions, gatelist, mychip.networks)
+        myPlot = ShowChip(dimensions, gatedict, mychip.networks)
+        myPlot.display()
     
 if __name__ == "__main__":
     main()
 
 
+    
+    
 
-# comments TkG
-# - Camille, ik heb jouw final method aangepast naar run() ipv loop_over_netlist(), zodat we een uniforme call hebben over alle algoritmen. 
-# - resultaten results genoemd, omdat dat de standaard naam is voor f.write()
-# - moeten nog de output in het goede format wegschrijven, maar wel fijn om het iig nu wat informatiever te hebben, met cost enzo ook erbij 
-# - we moeten nog even bijhouden hoeveel collisions er zijn
+    
+    

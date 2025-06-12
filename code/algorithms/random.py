@@ -7,8 +7,9 @@ class Random(Chip):
 
     def __init__(self, chip: Chip):
         self.chip = chip
+        self.name = "Random"
 
-    def loop_over_netlist(self, max_attempts=100):
+    def run(self, max_attempts=100):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
