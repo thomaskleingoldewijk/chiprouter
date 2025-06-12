@@ -34,6 +34,7 @@ def main():
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     gatedict,netlist,dimensions = get_input(4)
+    gatedict,netlist,dimensions = get_input(4)
     # allowing calling multiple algorithms
     algorithms = [Random, BoxesAlgorithm]
     for algo in algorithms: 
@@ -71,7 +72,7 @@ def main():
             f.write(f"The cost is {mychip.cost}\n")
             f.write(f"The final cost is {mychip.check_cost()}\n")
             if len(mychip.networks) != len(mychip.netlist): 
-                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
+                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
             # Note to self: we should check whether this is the right way to save the occupied edges:
             # f.write(f"There are {len(mychip.occupied_edges)} occupied edges.\n")
 
