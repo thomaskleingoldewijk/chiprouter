@@ -9,7 +9,7 @@ class Random():
         self.chip = chip
         self.name = "Random"
 
-    def run(self, max_attempts=1):
+    def run(self, max_attempts=500):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
@@ -59,7 +59,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 50):
+    def make_netline(self, start, end, n = 1000):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -80,8 +80,6 @@ class Random():
         while not goal_reached and counter < n:
             
             step = self.make_step(current_coord, end)
-            #print(step)
-            netline.append(step)
             
             # Repeats making the netline n times 
             if step == None: 
@@ -89,7 +87,9 @@ class Random():
                 step = start
                 counter += 1
                 netline = []
+                self.netline_egdes.clear() 
             else: 
+                netline.append(step)
                 # Append the new step to the netline_egdes
                 tuple_edge = (current_coord, tuple(step))
                 tuple_edge_reversed = (tuple(step), current_coord)
@@ -112,8 +112,6 @@ class Random():
         # occupy egdes of whole netline
         for edge in self.netline_egdes: 
             self.chip.occupied_edges.append(edge)
-
-        self.netline_egdes.clear() 
 
         return netline
 
@@ -174,7 +172,6 @@ class Random():
 
             # check if we can make this step with the current constraints 
             if self.check_step(current_coord, step, end):
-                print('print 1') 
                 return step 
 
         # Decide randomly to either move in x or y dimension with an equal probability 
@@ -183,15 +180,14 @@ class Random():
         direction = self.get_direction(current_coord, end, dimension) 
 
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
-        #if direction != 0: 
+        if direction != 0: 
             # If the direction is not zero, try to make a step
-        step = list(current_coord)
-        step[dimension] += direction
+            step = list(current_coord)
+            step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end): 
-            print('print 2')
-            return step 
+            if self.check_step(current_coord, step, end): 
+                return step 
     
         # Change dimension
         dimension = (dimension - 1)**2 
@@ -204,7 +200,6 @@ class Random():
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end):
-            print('print 3') 
             return step 
 
         # Set dimension to z dimension 
@@ -217,7 +212,6 @@ class Random():
         step[dimension] += direction
                 
         if self.check_step(current_coord, step, end): 
-            print('print 4')
             return step 
         
         # try to go down
@@ -226,7 +220,6 @@ class Random():
         step[dimension] += direction
 
         if self.check_step(current_coord, step, end):
-            print('print 5') 
             return step 
 
         # try to move in opposite direction 
@@ -242,7 +235,6 @@ class Random():
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end): 
-            print('print 6')
             return step 
     
         # Change dimension
@@ -255,8 +247,7 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end): 
-            print('print 7')
+        if self.check_step(current_coord, step, end):
             return step 
 
         step = None 
