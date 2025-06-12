@@ -66,7 +66,7 @@ class Random():
         how many times we try to make this step, untill we find a step that is valid and not None. 
         Returns every step as a complete netline from start to end, with the coords of each step in a list. 
         """
-        # Sets a empy list to save al the steps as a list containing list with coords [x, y, z]
+        # Sets an empy list to save all the steps as a list containing list with coords [x, y, z]
         netline = [start]
 
         # Sets a parameter to check if the end goal is reached 

@@ -34,33 +34,8 @@ def main():
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     gatedict,netlist,dimensions = get_input(3)
-
-    mychip = Chip(dimensions, netlist, gatedict)
-    algoritm = Random(mychip)
-    algoritm.loop_over_netlist()
-
-    # print(f"The netlist is {mychip.netlist}")
-    # print(f"The gatelist is {mychip.gatelist}")
-    # print(f"The size is {mychip.dimensions}")
-    # print(f"The networks are {mychip.networks}\n")
-    print()
-    print(f"The increasing cost after every new netline: {mychip.cost}")
-    print(f"The total cost after all netlines: {mychip.check_cost()}")
-    print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
-    
-    if len(mychip.networks) != len(mychip.netlist): 
-        print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
-
-    print(f" edges: {mychip.occupied_edges}")
-    print(f" netlines: {mychip.networks}")
-
-    # print(f"The occupied edges are {mychip.occupied_edges}")
-    
-    myPlot = ShowChip(dimensions, gatedict, mychip.networks)
-    myPlot.display()
-
     # allowing calling multiple algorithms
-    algorithms = [BoxesAlgorithm]
+    algorithms = [Random, BoxesAlgorithm]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
