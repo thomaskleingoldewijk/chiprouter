@@ -143,7 +143,12 @@ class Random():
         if step_tuple in self.chip.occupied_edges or step_tuple in self.netline_egdes: 
             return False
 
-        if step in self.chip.gatelist.values() and step != end: 
+        if tuple(step) in self.chip.gatelist.values() and tuple(step) != tuple(end): 
+            return False
+
+        width,height,layers = self.chip.dimensions
+
+        if not (0 <= step[0] < width and 0 <= step[1] < height and 0 <= step[2] < layers):
             return False
 
         return True
@@ -208,23 +213,21 @@ class Random():
         direction = 1 
 
         # check if we can make this step with the current constraints
-        if current_coord[dimension] < self.chip.dimensions[dimension] -1:
-            step = list(current_coord)
-            step[dimension] += direction
+        step = list(current_coord)
+        step[dimension] += direction
                 
-            if self.check_step(current_coord, step, end): 
-                print('print 4')
-                return step 
+        if self.check_step(current_coord, step, end): 
+            print('print 4')
+            return step 
         
         # try to go down
         direction = -1 
-        if current_coord[dimension] >=  1:
-            step = list(current_coord)
-            step[dimension] += direction
+        step = list(current_coord)
+        step[dimension] += direction
 
-            if self.check_step(current_coord, step, end):
-                print('print 5') 
-                return step 
+        if self.check_step(current_coord, step, end):
+            print('print 5') 
+            return step 
 
         # try to move in opposite direction 
 
@@ -234,14 +237,13 @@ class Random():
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
-            step = list(current_coord)
-            step[dimension] += direction
+        step = list(current_coord)
+        step[dimension] += direction
 
-            # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end): 
-                print('print 6')
-                return step 
+        # check if we can make this step with the current constraints 
+        if self.check_step(current_coord, step, end): 
+            print('print 6')
+            return step 
     
         # Change dimension
         dimension = (dimension - 1)**2 
@@ -249,14 +251,13 @@ class Random():
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
-            step = list(current_coord)
-            step[dimension] += direction
+        step = list(current_coord)
+        step[dimension] += direction
 
-            # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end): 
-                print('print 7')
-                return step 
+        # check if we can make this step with the current constraints 
+        if self.check_step(current_coord, step, end): 
+            print('print 7')
+            return step 
 
         step = None 
         return step
