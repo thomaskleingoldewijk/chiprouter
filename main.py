@@ -52,7 +52,9 @@ def main():
 
         # create new filename to save the results of each algorithm
         # adding random subscipt to avoid overwriting files for chips with same algorithm and dimensions
-        ct = datetime.datetime.now()
+        ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
+        filename = f"results_{algo_name}_on_{mychip.dimensions}_{ct}.txt"
+
         filename = f"results_{algo_name}_on_{mychip.dimensions}_{ct}"
 
         # ensure it saves the results in the proper directory
