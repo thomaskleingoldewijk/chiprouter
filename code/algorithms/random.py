@@ -58,7 +58,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 1):
+    def make_netline(self, start, end, n = 100):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -72,26 +72,29 @@ class Random():
         goal_reached = False
         current_coord = start
         counter = 0
+        #tellen = 0 
+        self.netline_egdes = [] 
 
         # Repeats a step untill the end goal is reached
         while not goal_reached and counter < n:
-            self.netline_egdes = [] 
             
             step = self.make_step(current_coord, end)
+            #print(step)
             netline.append(step)
-            
-            # Append the new step to the netline_egdes
-            tuple_edge = (current_coord, tuple(step))
-            tuple_edge_reversed = (tuple(step), current_coord)
-            self.netline_egdes.append(tuple_edge)
-            self.netline_egdes.append(tuple_edge_reversed) 
             
             # Repeats making the netline n times 
             if step == None: 
                 print("could not find an appropiate path")
                 step = start
                 counter += 1
-                netline = [] 
+                netline = []
+            else: 
+                # Append the new step to the netline_egdes
+                tuple_edge = (current_coord, tuple(step))
+                tuple_edge_reversed = (tuple(step), current_coord)
+                self.netline_egdes.append(tuple_edge)
+                self.netline_egdes.append(tuple_edge_reversed) 
+                #print(self.netline_egdes)
 
             if counter == n: 
                 print("no possible path for this netlist")
@@ -164,7 +167,8 @@ class Random():
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end): 
+            if self.check_step(current_coord, step, end):
+                print('print 1') 
                 return step 
 
         # Decide randomly to either move in x or y dimension with an equal probability 
@@ -173,14 +177,15 @@ class Random():
         direction = self.get_direction(current_coord, end, dimension) 
 
         # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
-        if direction != 0: 
+        #if direction != 0: 
             # If the direction is not zero, try to make a step
-            step = list(current_coord)
-            step[dimension] += direction
+        step = list(current_coord)
+        step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end): 
-                return step 
+        if self.check_step(current_coord, step, end): 
+            print('print 2')
+            return step 
     
         # Change dimension
         dimension = (dimension - 1)**2 
@@ -192,7 +197,8 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end): 
+        if self.check_step(current_coord, step, end):
+            print('print 3') 
             return step 
 
         # Set dimension to z dimension 
@@ -201,11 +207,12 @@ class Random():
         direction = 1 
 
         # check if we can make this step with the current constraints
-        if current_coord[dimension] < self.chip.dimensions[dimension]:
+        if current_coord[dimension] < self.chip.dimensions[dimension] -1:
             step = list(current_coord)
             step[dimension] += direction
                 
             if self.check_step(current_coord, step, end): 
+                print('print 4')
                 return step 
         
         # try to go down
@@ -214,7 +221,8 @@ class Random():
             step = list(current_coord)
             step[dimension] += direction
 
-            if self.check_step(current_coord, step, end): 
+            if self.check_step(current_coord, step, end):
+                print('print 5') 
                 return step 
 
         # try to move in opposite direction 
@@ -231,6 +239,7 @@ class Random():
 
             # check if we can make this step with the current constraints 
             if self.check_step(current_coord, step, end): 
+                print('print 6')
                 return step 
     
         # Change dimension
@@ -245,6 +254,7 @@ class Random():
 
             # check if we can make this step with the current constraints 
             if self.check_step(current_coord, step, end): 
+                print('print 7')
                 return step 
 
         step = None 

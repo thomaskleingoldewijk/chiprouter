@@ -51,6 +51,7 @@ def main():
         print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
 
     print(f" edges: {mychip.occupied_edges}")
+    print(f" netlines: {mychip.networks}")
 
     # print(f"The occupied edges are {mychip.occupied_edges}")
     
