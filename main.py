@@ -36,7 +36,7 @@ def main():
     gatedict,netlist,dimensions = get_input(3)
 
     # allowing calling multiple algorithms
-    algorithms = [BoxesAlgorithm]
+    algorithms = [Random, BoxesAlgorithm]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
