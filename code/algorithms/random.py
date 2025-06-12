@@ -223,7 +223,7 @@ class Random(Chip):
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 < current_coord[dimension] < self.chip.dimensions[dimension]:
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
             step = list(current_coord)
             step[dimension] += direction
 
@@ -237,7 +237,7 @@ class Random(Chip):
         direction = - (self.get_direction(current_coord, end, dimension)) 
 
         # try to make a step
-        if 0 < current_coord[dimension] < self.chip.dimensions[dimension]:
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
             step = list(current_coord)
             step[dimension] += direction
 
