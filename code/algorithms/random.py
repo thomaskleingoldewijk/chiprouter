@@ -9,7 +9,7 @@ class Random():
         self.chip = chip
         self.name = "Random"
 
-    def run(self, max_attempts=100):
+    def run(self, max_attempts=1):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
@@ -59,7 +59,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 100):
+    def make_netline(self, start, end, n = 50):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
