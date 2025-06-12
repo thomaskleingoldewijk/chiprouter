@@ -49,6 +49,8 @@ def main():
     if len(mychip.networks) != len(mychip.netlist): 
         print(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)-1]}")
 
+    print(f" edges: {mychip.occupied_edges}")
+
     # print(f"The occupied edges are {mychip.occupied_edges}")
     
     myPlot = ShowChip(dimensions, gatedict, mychip.networks)

@@ -2,13 +2,13 @@ from typing import List, Dict, Tuple
 import random 
 from code.classes.chip_class import Chip 
 
-class Random(Chip):
+class Random():
     "A class implementing a random algorithm on a Chip instance."
 
     def __init__(self, chip: Chip):
         self.chip = chip
 
-    def loop_over_netlist(self, max_attempts=100):
+    def loop_over_netlist(self, max_attempts=1):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
@@ -58,7 +58,7 @@ class Random(Chip):
         return False
 
     
-    def make_netline(self, start, end, n = 10000):
+    def make_netline(self, start, end, n = 1):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -74,40 +74,42 @@ class Random(Chip):
         counter = 0
 
         # Repeats a step untill the end goal is reached
-        while not goal_reached and counter < n: 
+        while not goal_reached and counter < n:
+            self.netline_egdes = [] 
             
             step = self.make_step(current_coord, end)
+            netline.append(step)
+            
+            # Append the new step to the netline_egdes
+            tuple_edge = (current_coord, tuple(step))
+            tuple_edge_reversed = (tuple(step), current_coord)
+            self.netline_egdes.append(tuple_edge)
+            self.netline_egdes.append(tuple_edge_reversed) 
             
             # Repeats making the netline n times 
             if step == None: 
                 print("could not find an appropiate path")
-                #print(self.chip.networks)
-                #print(len(self.chip.networks))
-                #print(h)
                 step = start
-                current_coord = start
                 counter += 1
                 netline = [] 
 
             if counter == n: 
                 print("no possible path for this netlist")
                 return None
-       
-            # Saves step in the netline list
-            netline.append(step)
-            # Append the new step to the occupied_edges
-        
-            tuple_edge_1 = (current_coord, tuple(step))
-            tuple_edge_2 = (tuple(step), current_coord)
-            self.chip.occupied_edges.append(tuple_edge_1)
-            self.chip.occupied_edges.append(tuple_edge_2) 
 
             # Updates to new current location after a step was made 
             current_coord = tuple(step) 
 
             # End goal is reached when start has the same coords as end
             if tuple(current_coord) == tuple(end):
-                goal_reached = True 
+                goal_reached = True
+                print('goal reached')
+
+        # occupy egdes of whole netline
+        for edge in self.netline_egdes: 
+            self.chip.occupied_edges.append(edge)
+
+        self.netline_egdes.clear() 
 
         return netline
 
@@ -134,7 +136,7 @@ class Random(Chip):
 
         step_tuple = (current_coord, tuple(step))
         
-        if step_tuple in self.chip.occupied_edges: 
+        if step_tuple in self.chip.occupied_edges or step_tuple in self.netline_egdes: 
             return False
 
         if step in self.chip.gatelist.values() and step != end: 
