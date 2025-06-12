@@ -1,0 +1,249 @@
+from typing import List, Dict, Tuple
+import random 
+from code.classes.chip_class import Chip 
+
+class Random(Chip):
+    "A class implementing a random algorithm on a Chip instance."
+
+    def __init__(self, chip: Chip):
+        self.chip = chip
+
+    def loop_over_netlist(self, max_attempts=100):
+        """
+        Function that loops over al the netlines that have to be made. It applies the make_netline 
+        function to make the line and saves the netline in the network list. Next, it calculates the 
+        cost function after each new line that is made and append this cost to cost list. 
+        """
+        attempt = 0
+
+        while attempt < max_attempts:
+            self.chip.networks.clear()
+            self.chip.cost.clear()
+            self.chip.occupied_edges.clear()
+
+            i = 0
+            success = True
+
+            while i < len(self.chip.netlist):
+
+                # Saves the coords of the start and end gate for this netline in a tuple
+                tuple_both_gates = self.chip.netlist[i]
+                start, end = tuple_both_gates
+
+                # Uses the function to make the netline between these specfiic gates 
+                netline = self.make_netline(start, end)
+            
+                if netline == None: 
+                
+                    random.shuffle(self.chip.netlist)
+                    attempt += 1
+                    success = False
+                    break 
+
+                # Saves the netline in the network list
+                self.chip.networks.append(netline)
+
+                # Checks the cost function after making this netline 
+                new_cost = self.chip.check_cost()
+                # Appends new cost to the cost list 
+                self.chip.cost.append(new_cost)
+
+                i += 1
+
+            if success:
+                print(f"Routing completed in {attempt + 1} attempt(s).")
+                return True
+
+        print(f"Failed to route all netlines after {max_attempts} attempts.")
+        return False
+
+    
+    def make_netline(self, start, end, n = 10000):
+        """
+        This function makes a netline by repeating taking a step using the step function, 
+        untill the start position is the same as the end position. n is set by default, and decides 
+        how many times we try to make this step, untill we find a step that is valid and not None. 
+        Returns every step as a complete netline from start to end, with the coords of each step in a list. 
+        """
+        # Sets a empy list to save al the steps as a list containing list with coords [x, y, z]
+        netline = [start]
+
+        # Sets a parameter to check if the end goal is reached 
+        goal_reached = False
+        current_coord = start
+        counter = 0
+
+        # Repeats a step untill the end goal is reached
+        while not goal_reached and counter < n: 
+            
+            step = self.make_step(current_coord, end)
+            
+            # Repeats making the netline n times 
+            if step == None: 
+                print("could not find an appropiate path")
+                #print(self.chip.networks)
+                #print(len(self.chip.networks))
+                #print(h)
+                step = start
+                current_coord = start
+                counter += 1
+                netline = [] 
+
+            if counter == n: 
+                print("no possible path for this netlist")
+                return None
+       
+            # Saves step in the netline list
+            netline.append(step)
+            # Append the new step to the occupied_edges
+        
+            tuple_edge_1 = (current_coord, tuple(step))
+            tuple_edge_2 = (tuple(step), current_coord)
+            self.chip.occupied_edges.append(tuple_edge_1)
+            self.chip.occupied_edges.append(tuple_edge_2) 
+
+            # Updates to new current location after a step was made 
+            current_coord = tuple(step) 
+
+            # End goal is reached when start has the same coords as end
+            if tuple(current_coord) == tuple(end):
+                goal_reached = True 
+
+        return netline
+
+
+    def get_direction(self, current_coord, end, dimension):
+        """
+        This fucntion gets the correct direction the current_coord has to move in to go to the 
+        end gate. Returns the direction. 
+        """
+        if current_coord[dimension] < end[dimension]: 
+            direction = 1 
+        elif current_coord[dimension] > end[dimension]: 
+            direction = -1 
+        else: 
+            direction = 0 
+
+        return direction
+
+    def check_step(self,current_coord, step, end):
+        """
+        This function checks if the edge between the current_coord and step, is already ocuupied. 
+        If not, it returns True, otherwise it returns False. 
+        """
+
+        step_tuple = (current_coord, tuple(step))
+        
+        if step_tuple in self.chip.occupied_edges: 
+            return False
+
+        if step in self.chip.gatelist.values() and step != end: 
+            return False
+
+        return True
+
+    def make_step(self, current_coord, end):
+        """
+        First it checks if the step already has the correct end x and y coords, then it only 
+        has to move down to the gate. if this is not the case, it will try to make a step in 
+        the x or y dimension, if that is not posible it tries to move up in the z dimension. 
+        if no there is no possible step in all of the 3 dimensions, the function will return step = None 
+        Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
+        """
+        step = None
+    
+        # Check if the line only has to move down in z dimension 
+        if current_coord[0] == end[0] and current_coord[1] == end[1]:
+            # Set dimension to z dimension 
+            dimension = 2 
+            # make the direction go down  
+            direction = -1 
+            step = list(current_coord)
+            step[dimension] += direction
+
+            # check if we can make this step with the current constraints 
+            if self.check_step(current_coord, step, end): 
+                return step 
+
+        # Decide randomly to either move in x or y dimension with an equal probability 
+        dimension = random.choice([0, 1])
+        # Get direction to move in for this dimension
+        direction = self.get_direction(current_coord, end, dimension) 
+
+        # Makes sure that the step is only taken if it has to move in this direction. If the direction is zero, try to move on other dimension 
+        if direction != 0: 
+            # If the direction is not zero, try to make a step
+            step = list(current_coord)
+            step[dimension] += direction
+
+            # check if we can make this step with the current constraints 
+            if self.check_step(current_coord, step, end): 
+                return step 
+    
+        # Change dimension
+        dimension = (dimension - 1)**2 
+        # Get direction for new dimension
+        direction = self.get_direction(current_coord, end, dimension) 
+
+        # try to make a step
+        step = list(current_coord)
+        step[dimension] += direction
+
+        # check if we can make this step with the current constraints 
+        if self.check_step(current_coord, step, end): 
+            return step 
+
+        # Set dimension to z dimension 
+        dimension = 2 
+        # make the direction go up  
+        direction = 1 
+
+        # check if we can make this step with the current constraints
+        if current_coord[dimension] < self.chip.dimensions[dimension]:
+            step = list(current_coord)
+            step[dimension] += direction
+                
+            if self.check_step(current_coord, step, end): 
+                return step 
+        
+        # try to go down
+        direction = -1 
+        if current_coord[dimension] >=  1:
+            step = list(current_coord)
+            step[dimension] += direction
+
+            if self.check_step(current_coord, step, end): 
+                return step 
+
+        # try to move in opposite direction 
+
+        # Decide randomly to either move in x or y dimension with an equal probability 
+        dimension = random.choice([0, 1])
+        # Get direction to move in for this dimension
+        direction = - (self.get_direction(current_coord, end, dimension)) 
+
+        # try to make a step
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
+            step = list(current_coord)
+            step[dimension] += direction
+
+            # check if we can make this step with the current constraints 
+            if self.check_step(current_coord, step, end): 
+                return step 
+    
+        # Change dimension
+        dimension = (dimension - 1)**2 
+        # Get direction for new dimension
+        direction = - (self.get_direction(current_coord, end, dimension)) 
+
+        # try to make a step
+        if 0 < current_coord[dimension] < self.chip.dimensions[dimension] -1:
+            step = list(current_coord)
+            step[dimension] += direction
+
+            # check if we can make this step with the current constraints 
+            if self.check_step(current_coord, step, end): 
+                return step 
+
+        step = None 
+        return step
