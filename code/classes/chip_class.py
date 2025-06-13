@@ -41,6 +41,7 @@ class Chip:
         # Edges are represented as pairs of coordinates (x1, y1, x2, y2)
         # where (x1, y1) and (x2, y2) are the coordinates of the endpoints of the edge
         self.occupied_edges = []
+        self.non_occupied_edges = []
 
         # Initialize the cost as an empty list
         # This list will be used to track the cost of routing each net in the netlist

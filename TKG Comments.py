@@ -1,8 +1,4 @@
 # TKG Comments
-# - Camille, ik heb jouw final method aangepast naar run() ipv loop_over_netlist(), zodat we een uniforme call hebben over alle algoritmen. 
-# - resultaten results genoemd, omdat dat de standaard naam is voor f.write()
-# - moeten nog de output in het goede format wegschrijven, maar wel fijn om het iig nu wat informatiever te hebben, met cost enzo ook erbij 
-# - we moeten nog even bijhouden hoeveel collisions er zijn
-
-# loop over netlist functie aanpassen naar run()
-# algo's moeten een naam hebben, zodat we ze kunnen onderscheiden in de output. self.name
+# we moeten nog een bruggetje bouwen via de csv. dat is veel makkelijker. dus van algo outputten naar csv. En dat dan direct in de visualization. 
+# want anders is er overlap en kun je niet het een aanpassen zonder het ander aan te passen. dat moet dan anders. 
+# occupied edges moet een set worden ipv list, want daarin willen we nog veel gaan zoeken en dat moet snel zijn. 

@@ -11,14 +11,15 @@ import datetime
 # path = sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_2"))
 # test_chip_path = sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
-
 # from code.classes.Visualization import visualize
 from visualization.visualization2 import ShowChip
 
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
-from code.algorithms.boxesalgorithm import BoxesAlgorithm
+from code.algorithms.boxes2 import BoxesAlgorithm2
+from code.algorithms.full_random_illegal import full_random_illegal
+from code.algorithms.full_random_legal import full_random_legal
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -34,22 +35,23 @@ def main():
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     gatedict,netlist,dimensions = get_input(4)
-    gatedict,netlist,dimensions = get_input(4)
     # allowing calling multiple algorithms
-    algorithms = [Random, BoxesAlgorithm]
+    algorithms = [full_random_legal, full_random_illegal, Random]
     for algo in algorithms: 
+        print(netlist)
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
         algo_name = working_algo.name
         
         # run the algorithm, and catch any errors if the algorithm is not implemented correctly
         print(f"Running the algorithm {algo_name} now...")
-        try: 
-            # note that each algorithm must have 'run()' as final method 
-            working_algo.run()
-        except AttributeError: 
-            print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
-            continue
+        working_algo.run()
+        # try: 
+        #     # note that each algorithm must have 'run()' as final method 
+        #     working_algo.run()
+        # except AttributeError: 
+        #     print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
+        #     continue
 
         # create new filename to save the results of each algorithm
         # adding random subscipt to avoid overwriting files for chips with same algorithm and dimensions
@@ -73,8 +75,6 @@ def main():
             f.write(f"The final cost is {mychip.check_cost()}\n")
             if len(mychip.networks) != len(mychip.netlist): 
                 f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
-            # Note to self: we should check whether this is the right way to save the occupied edges:
-            # f.write(f"There are {len(mychip.occupied_edges)} occupied edges.\n")
 
         # Visualize the results per algorithm (can later be changed to a single visualization function)
         myPlot = ShowChip(dimensions, gatedict, mychip.networks)

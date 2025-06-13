@@ -60,7 +60,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 1000000):
+    def make_netline(self, start, end, n = 100):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -81,9 +81,11 @@ class Random():
         while not goal_reached and counter < n:
             
             step = self.make_step(current_coord, end, netline_edges)
-            
+            print(f"Stepping from {current_coord} to {step}, heading to {end}.")
+
+
             # Repeats making the netline n times 
-            if step == None: 
+            if step == None: # step == None means our pathfinder got stuck
                 print("could not find an appropiate path")
                 step = start
                 counter += 1
@@ -105,8 +107,8 @@ class Random():
             current_coord = tuple(step) 
 
             # End goal is reached when start has the same coords as end
-            if tuple(current_coord) == tuple(end):
-                goal_reached = True
+            if current_coord == tuple(end): # current_coord should not be packed, since it is already a tuple
+                goal_reached = True 
                 print('goal reached')
 
         # occupy edges of whole netline
@@ -164,6 +166,7 @@ class Random():
     
         # Check if the line only has to move down in z dimension 
         if current_coord[0] == end[0] and current_coord[1] == end[1]:
+            print(f"Hovering over gate...")
             # Set dimension to z dimension 
             dimension = 2 
             # make the direction go down  
@@ -172,8 +175,18 @@ class Random():
             step[dimension] += direction
 
             # check if we can make this step with the current constraints 
-            if self.check_step(current_coord, step, end, netline_edges):
-                return step 
+            # if self.check_step(current_coord, step, end, netline_edges):
+            print(f"I can go down!")
+            return step 
+
+            print(f"I cannot go down...")
+            for dim in (0,1):
+                for dir in (-1,1):
+                    candidate = [*current_coord]
+                    candidate[dim] += dir
+                    if self.check_step(current_coord, candidate, end, netline_edges):
+                        print(f"fallback horiz move on dim {dim} dir {dir}")
+                        return candidate
 
         # Decide randomly to either move in x or y dimension with an equal probability 
         dimension = random.choice([0, 1])
@@ -188,6 +201,7 @@ class Random():
 
             # check if we can make this step with the current constraints 
             if self.check_step(current_coord, step, end, netline_edges): 
+                print(f"Try x or y randomly")
                 return step 
     
         # Change dimension
@@ -201,6 +215,7 @@ class Random():
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end, netline_edges):
+            print(f"Try the other (from x or y)")
             return step 
 
         # Set dimension to z dimension 
@@ -213,6 +228,7 @@ class Random():
         step[dimension] += direction
                 
         if self.check_step(current_coord, step, end, netline_edges): 
+            print(f"Try up")
             return step 
         
         # try to go down
@@ -221,6 +237,7 @@ class Random():
         step[dimension] += direction
 
         if self.check_step(current_coord, step, end, netline_edges):
+            print(f"Try down")
             return step 
 
         # try to move in opposite direction 
@@ -235,7 +252,8 @@ class Random():
         step[dimension] += direction
 
         # check if we can make this step with the current constraints 
-        if self.check_step(current_coord, step, end, netline_edges): 
+        if self.check_step(current_coord, step, end, netline_edges):
+            print(f"Try wrong way") 
             return step 
     
         # Change dimension
@@ -249,6 +267,7 @@ class Random():
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end, netline_edges):
+            print(f"Try wrong way") 
             return step 
 
         step = None 
