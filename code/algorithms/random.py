@@ -117,7 +117,8 @@ class Random():
         for edge in netline_edges: 
             self.chip.occupied_edges.append(edge)
     
-        return netline
+        return [tuple(coord) for coord in netline]
+
 
 
     def get_direction(self, current_coord, end, dimension):

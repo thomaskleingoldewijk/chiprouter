@@ -47,9 +47,7 @@ def main():
         # run the algorithm, and catch any errors if the algorithm is not implemented correctly
         print(f"Running the algorithm {algo_name} now...")
         working_algo.run()
-        # try: 
-        #     # note that each algorithm must have 'run()' as final method 
-        #     working_algo.run()
+
         # except AttributeError: 
         #     print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
         #     continue
@@ -58,7 +56,7 @@ def main():
         ct = datetime.datetime.now()
         ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
 
-        filename = f"results_{algo_name}_on_netlist_number:{netlist_number}_{ct}.csv"
+        filename = f"results_{algo_name}_on_netlist_number_{netlist_number}_{ct}.csv"
 
         # ensure it saves the results in the proper directory
         output_path = os.path.join("results", filename)
@@ -81,7 +79,6 @@ def main():
             #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
         # Visualize the results per algorithm (can later be changed to a single visualization function)
-        print(f"networks are {mychip.networks}")
         # myPlot = ShowChip(dimensions, gatedict, mychip.networks)
         # myPlot.display()
     

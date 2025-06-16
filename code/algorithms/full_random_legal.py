@@ -30,7 +30,7 @@ class full_random_legal():
             gateB_id = self.chip.gatelist_reversed[coordB]
 
             if netline is not None:
-                self.chip.networks[tuple(gateA_id, gateB_id)] = netline
+                self.chip.networks[(gateA_id, gateB_id)] = netline
         
     def make_netline(self, coordA: Tuple[int, int, int], coordB: Tuple[int, int, int]) -> List[Tuple[int, int, int]]:
         """
