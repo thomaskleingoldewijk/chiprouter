@@ -58,7 +58,7 @@ def main():
         ct = datetime.datetime.now()
         ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
 
-        filename = f"results_{algo_name}_on_{netlist_number}_{ct}.csv"
+        filename = f"results_{algo_name}_on_netlist_number:{netlist_number}_{ct}.csv"
 
         # ensure it saves the results in the proper directory
         output_path = os.path.join("results", filename)
