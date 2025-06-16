@@ -28,14 +28,14 @@ def get_input(netlist_number):
     netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
     dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
 
-    return gatedict,netlist,dimensions
+    return gatedict,netlist,dimensions,chip
 
 def main():
 
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     netlist_number = 9
-    gatedict,netlist,dimensions = get_input(netlist_number)
+    gatedict,netlist,dimensions,chip = get_input(netlist_number)
     # allowing calling multiple algorithms
     algorithms = [Random]
     for algo in algorithms: 
@@ -65,19 +65,20 @@ def main():
 
         # save the results of each algorithm to a file 
         with open(output_path, "w") as f: 
-            f.write("net,wires")
-        
+            f.write("net,wires\n")
+            # outputing gate ID's and the netlines
+            for k, v in mychip.networks.items():
+                f.write(f"\"{k}\", \"{v}\"\n")
+            f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
 
-            
-            f.write(f"The netlist is {mychip.netlist}\n")
-            f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
-            f.write(f"The gatelist is {mychip.gatelist}\n")
-            f.write(f"The size is {mychip.dimensions}\n")
-            f.write(f"The networks are {mychip.networks}\n")
-            f.write(f"The cost is {mychip.cost}\n")
-            f.write(f"The final cost is {mychip.check_cost()}\n")
-            if len(mychip.networks) != len(mychip.netlist): 
-                f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
+            # optional additional prints:  
+            # f.write(f"The netlist is {mychip.netlist}\n")
+            # f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
+            # f.write(f"The gatelist is {mychip.gatelist}\n")
+            # f.write(f"The size is {mychip.dimensions}\n")
+            # f.write(f"The cost is {mychip.cost}\n")
+            # if len(mychip.networks) != len(mychip.netlist): 
+            #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
         # Visualize the results per algorithm (can later be changed to a single visualization function)
         print(f"networks are {mychip.networks}")
