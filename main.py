@@ -20,6 +20,9 @@ from code.algorithms.random import Random
 from code.algorithms.boxes2 import BoxesAlgorithm2
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
+from code.algorithms.random_within_manhattan import random_within_manhattan
+from code.algorithms.heuristics import heuristics
+
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -37,9 +40,8 @@ def main():
     netlist_number = 9
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
     # allowing calling multiple algorithms
-    algorithms = [Random]
+    algorithms = [random_within_manhattan]
     for algo in algorithms: 
-        print(netlist)
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
         algo_name = working_algo.name
@@ -78,9 +80,17 @@ def main():
             # if len(mychip.networks) != len(mychip.netlist): 
             #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
-        # Visualize the results per algorithm (can later be changed to a single visualization function)
-        # myPlot = ShowChip(dimensions, gatedict, mychip.networks)
-        # myPlot.display()
+        # Visualize the results per algorithm
+        myPlot = ShowChip(dimensions, gatedict, list(mychip.networks.values()))
+        myPlot.display()
+
+        # Visualize heuristic congestion heatmap
+        print(f"Computing heuristic heatmap for {algo_name}...")
+        h = heuristics(mychip)
+        h.define_boxes()
+        h.compute_overlaps()
+        h.plot_heatmap()
+
     
 if __name__ == "__main__":
     main()

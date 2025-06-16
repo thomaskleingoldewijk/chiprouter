@@ -1,0 +1,33 @@
+from dataclasses import dataclass, field
+from typing import List, Tuple
+from code.classes.chip_class import Chip, Coordinate
+
+@dataclass
+class Box:
+    start: Coordinate
+    end: Coordinate
+    z: int = 0
+    overlap_count: int = 0
+
+    def __post_init__(self):
+        x0, y0, _ = self.start
+        x1, y1, _ = self.end
+        self.x_min = min(x0, x1)
+        self.x_max = max(x0, x1)
+        self.y_min = min(y0, y1)
+        self.y_max = max(y0, y1)
+
+    def overlaps(self, other: 'Box'):
+        # Returns area of overlap, else False. 
+        if self.z != other.z:
+            return False
+        
+        x_maxmin = max(self.x_min, other.x_min)
+        x_minmax = min(self.x_max, other.x_max)
+        y_maxmin = max(self.y_min, other.y_min)
+        y_minmax = min(self.y_max, other.y_max)
+        
+        area = [(x,y) for x in range(x_maxmin, x_minmax)
+                for y in range(y_maxmin, y_minmax)]
+        
+        return area 

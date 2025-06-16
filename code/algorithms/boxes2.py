@@ -2,32 +2,7 @@ from dataclasses import dataclass, field
 from typing import List, Tuple
 
 from code.classes.chip_class import Chip, Coordinate
-
-@dataclass
-class Box:
-    start: Coordinate
-    end: Coordinate
-    z: int = 0
-    overlap_count: int = 0
-
-    def __post_init__(self):
-        x0, y0, _ = self.start
-        x1, y1, _ = self.end
-        self.x_min = min(x0, x1)
-        self.x_max = max(x0, x1)
-        self.y_min = min(y0, y1)
-        self.y_max = max(y0, y1)
-
-    def overlaps(self, other: 'Box') -> bool:
-        # True if projections on both x and y overlap (inclusive)
-        if self.z != other.z:
-            return False
-        return not (
-            self.x_max < other.x_min or
-            self.x_min > other.x_max or
-            self.y_max < other.y_min or
-            self.y_min > other.y_max
-        )
+from code.classes.boxes import Box
 
 class BoxesAlgorithm2:
     """Route nets by boxing: assign each net a bounding box, promote boxes to avoid overlaps per layer,
