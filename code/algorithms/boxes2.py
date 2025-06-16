@@ -115,10 +115,10 @@ class BoxesAlgorithm2:
 
         for box in self.boxes:
             net_path = self.route_within_box(box)
-            gateA_id = self.chip.gatelist_reversed[self.boxes.start]
-            gateB_id = self.chip.gatelist_reversed[self.boxes.end]
+            gateA_id = self.chip.gatelist_reversed[box.start]
+            gateB_id = self.chip.gatelist_reversed[box.end]
 
-            self.chip.networks[tuple(gateA_id, gateB_id)] = net_path
+            self.chip.networks[(gateA_id, gateB_id)] = net_path
 
             # record edges
             for a, b in zip(net_path, net_path[1:]):
