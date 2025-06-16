@@ -34,9 +34,10 @@ def main():
 
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
-    gatedict,netlist,dimensions = get_input(4)
+    netlist_number = 9
+    gatedict,netlist,dimensions = get_input(netlist_number)
     # allowing calling multiple algorithms
-    algorithms = [full_random_legal, full_random_illegal, Random]
+    algorithms = [Random]
     for algo in algorithms: 
         print(netlist)
         mychip = Chip(dimensions, netlist, gatedict) 
@@ -54,18 +55,20 @@ def main():
         #     continue
 
         # create new filename to save the results of each algorithm
-        # adding random subscipt to avoid overwriting files for chips with same algorithm and dimensions
         ct = datetime.datetime.now()
         ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
-        filename = f"results_{algo_name}_on_{mychip.dimensions}_{ct}.txt"
 
-        filename = f"results_{algo_name}_on_{mychip.dimensions}_{ct}"
+        filename = f"results_{algo_name}_on_{netlist_number}_{ct}.csv"
 
         # ensure it saves the results in the proper directory
         output_path = os.path.join("results", filename)
 
         # save the results of each algorithm to a file 
         with open(output_path, "w") as f: 
+            f.write("net,wires")
+        
+
+            
             f.write(f"The netlist is {mychip.netlist}\n")
             f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             f.write(f"The gatelist is {mychip.gatelist}\n")
@@ -77,8 +80,9 @@ def main():
                 f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
         # Visualize the results per algorithm (can later be changed to a single visualization function)
-        myPlot = ShowChip(dimensions, gatedict, mychip.networks)
-        myPlot.display()
+        print(f"networks are {mychip.networks}")
+        # myPlot = ShowChip(dimensions, gatedict, mychip.networks)
+        # myPlot.display()
     
 if __name__ == "__main__":
     main()

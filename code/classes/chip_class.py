@@ -20,6 +20,9 @@ class Chip:
         self.height = height
         self.layers = layers
         self.gatelist = gatelist
+
+        # dict with key: coordinates and values: ID's (for later look-up)
+        self.gatelist_reversed = {v: k for k, v in self.gatelist.items()}
         self.netlist = []
 
         for net in netlist:
@@ -31,10 +34,10 @@ class Chip:
 
             self.netlist.append(new_net)
 
-        # Initialize the networks as an empty list
+        # Initialize the networks as an empty dictionary
         # Networks will be used to hold routes between gates
-        # Networks contain lists of coordinates, representing the path between gates in the netlist
-        self.networks = []
+        # Is a dictionary with key: gate-ID's and value: lists of coordinates. 
+        self.networks = {}
 
         # Initialize the occupied edges as an empty set
         # This set will be used to track edges that are already occupied by routes    
@@ -53,7 +56,7 @@ class Chip:
         each coordinate is occupied by a line segment as values.
         """
         occupancy = {}
-        for route in self.networks:
+        for route in self.networks.values():
             for coord in route:
                 occupancy[tuple(coord)] = occupancy.get(tuple(coord), 0) + 1
         return occupancy
@@ -66,7 +69,7 @@ class Chip:
         total_cost = 0
         # Iterate through each network in the networks list
         # Each network represents a route between gates in the netlist
-        for net in self.networks:
+        for net in self.networks.values():
             # The cost is the number of edges in the route
             total_cost += max(len(net) - 1, 0)
 

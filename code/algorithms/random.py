@@ -43,7 +43,9 @@ class Random():
                     break 
 
                 # Saves the netline in the network list
-                self.chip.networks.append(netline)
+                gateA_id = self.chip.gatelist_reversed[start]
+                gateB_id = self.chip.gatelist_reversed[end]
+                self.chip.networks[(gateA_id, gateB_id)] = netline
 
                 # Checks the cost function after making this netline 
                 new_cost = self.chip.check_cost()

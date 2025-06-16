@@ -24,8 +24,10 @@ class full_random_illegal():
         """
         for coordA, coordB in self.chip.netlist:
             netline = self.make_netline(coordA, coordB)
-            self.chip.networks.append(netline)
-    
+            gateA_id = self.chip.gatelist_reversed[coordA]
+            gateB_id = self.chip.gatelist_reversed[coordB]
+            self.chip.networks[tuple(gateA_id, gateB_id)] = netline
+
     def make_netline(self, coordA: Tuple[int, int, int], coordB: Tuple[int, int, int]) -> List[Tuple[int, int, int]]:
         """
         Build a random path between two gate coordinates, ignoring existing edges.
