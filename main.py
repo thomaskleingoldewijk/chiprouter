@@ -11,18 +11,17 @@ import datetime
 # path = sys.path.append(os.path.join(directory, "data", "gates&netlists", "chip_2"))
 # test_chip_path = sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
-# from code.classes.Visualization import visualize
 from visualization.visualization2 import ShowChip
-
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
-from code.algorithms.boxes2 import BoxesAlgorithm2
+from old.boxes2 import BoxesAlgorithm2
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
-from code.algorithms.heuristics import heuristics
-
+from code.algorithms.density import density
+from code.algorithms.random_with_landingzones import random_with_landingzones
+from code.algorithms.breadth_first_search import BreadthFirstSearch
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -39,8 +38,15 @@ def main():
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     netlist_number = 9
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
-    # allowing calling multiple algorithms
-    algorithms = [random_within_manhattan]
+
+    # ------------------------------
+    # Insert your algorithms here: 
+    # ------------------------------
+
+    algorithms = [BreadthFirstSearch]
+
+    # ------------------------------
+
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
@@ -50,14 +56,9 @@ def main():
         print(f"Running the algorithm {algo_name} now...")
         working_algo.run()
 
-        # except AttributeError: 
-        #     print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
-        #     continue
-
         # create new filename to save the results of each algorithm
         ct = datetime.datetime.now()
         ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
-
         filename = f"results_{algo_name}_on_netlist_number_{netlist_number}_{ct}.csv"
 
         # ensure it saves the results in the proper directory
@@ -86,10 +87,10 @@ def main():
 
         # Visualize heuristic congestion heatmap
         print(f"Computing heuristic heatmap for {algo_name}...")
-        h = heuristics(mychip)
-        h.define_boxes()
-        h.compute_overlaps()
-        h.plot_heatmap()
+        d = density(mychip)
+        d.define_boxes()
+        d.compute_overlaps()
+        d.plot_heatmap()
 
     
 if __name__ == "__main__":
