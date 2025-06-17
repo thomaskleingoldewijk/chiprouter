@@ -2,7 +2,7 @@ from typing import List, Dict, Tuple
 import random 
 from code.classes.chip_class import Chip 
 
-class Random():
+class Random:
     "A class implementing a random algorithm on a Chip instance."
 
     def __init__(self, chip: Chip):
@@ -62,7 +62,7 @@ class Random():
         return False
 
     
-    def make_netline(self, start, end, n = 100):
+    def make_netline(self, start, end, n = 10):
         """
         This function makes a netline by repeating taking a step using the step function, 
         untill the start position is the same as the end position. n is set by default, and decides 
@@ -135,6 +135,11 @@ class Random():
 
         return direction
 
+    def is_within_bounds(self, coord):
+        x, y, z = coord
+        width, height, layers = self.chip.dimensions
+        return 0 <= x < width and 0 <= y < height and 0 <= z < layers
+
     def check_step(self,current_coord, step, end, netline_edges):
         """
         This function checks if the edge between the current_coord and step, is already ocuupied. 
@@ -149,9 +154,7 @@ class Random():
         if tuple(step) in self.chip.gatelist.values() and tuple(step) != tuple(end): 
             return False
 
-        width,height,layers = self.chip.dimensions
-
-        if not (0 <= step[0] <= width and 0 <= step[1] <= height and 0 <= step[2] <= layers):
+        if not self.is_within_bounds(step): 
             return False
 
         return True
