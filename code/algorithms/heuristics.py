@@ -6,21 +6,8 @@ from code.classes.boxes import Box
 import matplotlib.pyplot as plt
 import numpy as np
 from collections import defaultdict
-
-
 from matplotlib import cbook, cm
 from matplotlib.colors import LightSource
-
-"""
-Thomas' comments for next steps: 
-- now I'm counting overlap double, one for each box that overlaps. We could change this later. 
-- the visualization is based on a dictionary which stores per coordinate (on the base layer) how 'busy' it is. 
-- we should also look towards other notions of 'buziness' than the one I'm using now. 
-e.g. we could do a beam search, or we could draw a straight line between gates and look at the intersections of these lines. 
-- Buziness becomes a useful heuristic only if we couple it to the ordering of the gatelist. 
-So we order our netlist based on their scores on this heuristic. E.g. wire the very buzy gates first, or last. 
-"""
-
 
 
 class heuristics:

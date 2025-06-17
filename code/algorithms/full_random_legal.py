@@ -14,7 +14,14 @@ class full_random_legal():
             chip (Chip): the chip containing dimensions, gates, and netlist.
         """
         self.chip = chip
+        self.chip.netlist = self.order_netlist()
         self.name = "RandomLegal"
+
+    def order_netlist(self):
+        """ 
+        in this "simple" version of random, we do not order the netlist! 
+        """
+        return self.chip.netlist
     
     def run(self):
         """
@@ -50,14 +57,18 @@ class full_random_legal():
             neighbours = self.get_neighbours(coords[-1])
             if not neighbours:
                 return None
-            e = random.choice(neighbours)
+            
+            e = self.choose_neighbour(neighbours)
 
             # mark edge as occupied and advance
             self.chip.occupied_edges.append(e)
             coords.append(e.end)
             n += 1
         return coords
-   
+    
+    def choose_neighbour(self, neighbours):
+        return random.choice(neighbours)
+    
     def get_neighbours(self, coordA: Tuple[int, int, int]) -> List[Edge]:
         """
         Compute all legal next edges from a given coordinate.
@@ -87,8 +98,11 @@ class full_random_legal():
             if end in self.chip.gatelist.values():
                 continue
             # 3) not already occupied?
-            if edge in self.chip.occupied_edges:
+            if not self.is_valid(edge):
                 continue
 
             neighbours.append(edge)
         return neighbours
+
+    def is_valid(self, edge):
+        return edge in self.chip.occupied_edges
