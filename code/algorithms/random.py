@@ -9,12 +9,19 @@ class Random():
         self.chip = chip
         self.name = "Random"
 
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
+
     def run(self, max_attempts=1):
         """
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
         cost function after each new line that is made and append this cost to cost list. 
         """
+        # optional preprocessing 
+        self.preprocessing()
+
         attempt = 0
 
         while attempt < max_attempts:
