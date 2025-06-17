@@ -67,8 +67,10 @@ def main():
         with open(output_path, "w") as f: 
             f.write("net,wires\n")
             # outputing gate ID's and the netlines
+            list_of_nets = []
             for k, v in mychip.networks.items():
                 f.write(f"\"{k}\", \"{v}\"\n")
+                list_of_nets.append(v)
             f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
 
             # optional additional prints:  

@@ -19,35 +19,26 @@ class Chip:
         self.width = width
         self.height = height
         self.layers = layers
+
+        # gatelists, one of them reversed (k: coords, v: ID's)
         self.gatelist = gatelist
-
-        # dict with key: coordinates and values: ID's (for later look-up)
         self.gatelist_reversed = {v: k for k, v in self.gatelist.items()}
-        self.netlist = []
 
+        # initialize and format netlist 
+        self.netlist: List[Tuple[Coordinate, Coordinate]] = []
         for net in netlist:
-            new_net = [] 
-            
-            for gate in net: 
-                id_value = self.gatelist[gate]
-                new_net.append(id_value)
-
-            self.netlist.append(new_net)
+            coord_a = self.gatelist[net[0]]
+            coord_b = self.gatelist[net[1]]
+            self.netlist.append((coord_a, coord_b))
 
         # Initialize the networks as an empty dictionary
-        # Networks will be used to hold routes between gates
-        # Is a dictionary with key: gate-ID's and value: lists of coordinates. 
         self.networks = {}
 
-        # Initialize the occupied edges as an empty set
-        # This set will be used to track edges that are already occupied by routes    
-        # Edges are represented as pairs of coordinates (x1, y1, x2, y2)
-        # where (x1, y1) and (x2, y2) are the coordinates of the endpoints of the edge
+        # Initialize the occupied edges as an empty list
         self.occupied_edges = []
         self.non_occupied_edges = []
 
-        # Initialize the cost as an empty list
-        # This list will be used to track the cost of routing each net in the netlist
+        # Initialize the cost as an empty list, tracking cost after routing each net in the netlist 
         self.cost = []
 
     def count_coordinate_occupancy(self):
