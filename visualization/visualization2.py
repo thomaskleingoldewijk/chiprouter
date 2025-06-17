@@ -29,7 +29,7 @@ class ShowChip():
         Initializes a Visualization instance.
 		grid_dimensions	tuple 	(x,y,z)							number of nodes in the dimensions
 		gate_dict				directory {Nr : (x,y,z), ... }	directory showing position of gates in base layer (3D)
-		networks    			[[coordinates of net]...] 		List of nets, containing for each a list of 3D coordinates'''
+		networks    			[[coordinates of net]...] 		List of nets, containing for each a list of tuples containing the 3D coordinates'''
 
 		self.x_dim, self.y_dim, self.z_dim,= grid_dimensions 
 		self.gate_dict  = gate_dict 
