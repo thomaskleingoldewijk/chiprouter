@@ -1,12 +1,18 @@
 # TKG Comments
-# we moeten nog een bruggetje bouwen via de csv. dat is veel makkelijker. dus van algo outputten naar csv. En dat dan direct in de visualization. 
-# want anders is er overlap en kun je niet het een aanpassen zonder het ander aan te passen. dat moet dan anders. 
-# occupied edges moet een set worden ipv list, want daarin willen we nog veel gaan zoeken en dat moet snel zijn. 
-# dat oorspronkelijke algo ging mis wnr die ergens overheen hovert vanwege de volgorde van makestep. dat kun je nog aanpassen. 
-## want hij wou dan terug 'hoveren' en zich dan laten zakken, maar hij moet een veel ingewikkelder pad-combinatie doen. 
-# nieuwe algoritmes: A*, BFS, Boxes. Ook een heel iteratief algoritme. Zoals RRR. 
-# random algo aanpassen: chat -> sequence genereren als je ergens overheen hovert. 
-# in nieuwe algo's moet eigk de networks list een dictionary zijn, die de gates mapt aan een lijst. 
+
+"""to do
+- algehele structuur ff helder krijgen
+- landingszone maken en werkend krijgen bij elk algoritme
+- boxes algo verbeteren? check ff wat het resultaat daarvan is 
+- random manhattan ff verbeteren (wrm werkt die nu niet goed?) en nieuwe Visuals toevoegen aan de ppt 
+- heuristic met die boxes verbeteren -> voor ordering v/d netlist toch? 
+- heuristic met beam van een gate naar de ander? dus een lijn trekken en dan +/- een paar vakjes. 
+ook voor ordering v/d netlist toch?
+- BFS implementeren 
+- optioneel voor later: de landing zones uitbreiden (zie stappenplan Jacob hieronder)
+- evt later: oude random algo nog verbeteren (die omweg nog maken als ie erboven hovert)
+"""
+
 
 """
 About the buziness/boxes heuristic: 
@@ -29,42 +35,42 @@ So we order our netlist based on their scores on this heuristic. E.g. wire the v
     ## For later use -- Possible extensions. extend this to more edges (more than 1). e.g. that edges by default go up as well asap. 
     # ---------------------------------------------
 
-    def check_shared_neighbours(self) -> None:
-        """
-        For each gate, count how many of its available edges are shared with other gates.
-        Updates the available_edges dictionary in-place.
-        """
-        # double for-loop doesn't matter due to how small netlists are 
-        for gate_coordA, gate_infoA in self.available_edges.items():
-            neighboursA = gate_infoA['coordinates']
+    # def check_shared_neighbours(self) -> None:
+    #     """
+    #     For each gate, count how many of its available edges are shared with other gates.
+    #     Updates the available_edges dictionary in-place.
+    #     """
+    #     # double for-loop doesn't matter due to how small netlists are 
+    #     for gate_coordA, gate_infoA in self.available_edges.items():
+    #         neighboursA = gate_infoA['coordinates']
 
-            for gate_coordB, gate_infoB in self.available_edges.items():
-                if gate_coordA == gate_coordB:
-                    continue
+    #         for gate_coordB, gate_infoB in self.available_edges.items():
+    #             if gate_coordA == gate_coordB:
+    #                 continue
 
-                neighboursB = gate_infoB['coordinates']
-                intersection = neighboursA & neighboursB
+    #             neighboursB = gate_infoB['coordinates']
+    #             intersection = neighboursA & neighboursB
 
-                gate_infoA['shared_neighbours_coords'].update(intersection)
-                gate_infoA['shared_neighbours_count'] += len(intersection)
+    #             gate_infoA['shared_neighbours_coords'].update(intersection)
+    #             gate_infoA['shared_neighbours_count'] += len(intersection)
 
-    def assign_edges(self): 
-        """Assigns edges to gates as part of their landing zone. Check whether all the shared neighbours are actually necessary. 
-        Drops all unnecessary shared neighbours, then reruns the procedure to see
-        whether we have shared neighbours left.""" 
+    # def assign_edges(self): 
+    #     """Assigns edges to gates as part of their landing zone. Check whether all the shared neighbours are actually necessary. 
+    #     Drops all unnecessary shared neighbours, then reruns the procedure to see
+    #     whether we have shared neighbours left.""" 
 
-        for gate_coordA, gate_infoA in self.available_edges.items():
-            # skip gates without incoming or outgoing connections
-            if gate_infoA['count'] == 0: 
-                continue
+    #     for gate_coordA, gate_infoA in self.available_edges.items():
+    #         # skip gates without incoming or outgoing connections
+    #         if gate_infoA['count'] == 0: 
+    #             continue
 
-            # 1. first assign all the free non-shared edges 
-            if gate_infoA['shared_neighbours_count'] == 0: 
-                gate_infoA['assigned_edges'] = 
+    #         # 1. first assign all the free non-shared edges 
+    #         if gate_infoA['shared_neighbours_count'] == 0: 
+    #             gate_infoA['assigned_edges'] = 
             
-            #### to be continued... 
+    #         #### to be continued... 
 
-            neighboursA = gate_infoA['coordinates']
+    #         neighboursA = gate_infoA['coordinates']
 
         
 ### stappen:
