@@ -24,7 +24,7 @@ def main():
 class ShowChip(): 
 	''' This function visualizes a 3D grid, showing the position of gates and nets'''
 	
-	def __init__(self, grid_dimensions, gate_dict, networks):
+	def __init__(self, name, grid_dimensions, gate_dict, networks):
 		'''
         Initializes a Visualization instance.
 		grid_dimensions	tuple 	(x,y,z)							number of nodes in the dimensions
@@ -34,12 +34,12 @@ class ShowChip():
 		self.x_dim, self.y_dim, self.z_dim,= grid_dimensions 
 		self.gate_dict  = gate_dict 
 		self.nets = networks
-
+		self.name = name 
 		self.top_visible_layer = self.z_dim -1
 		
 		self.fig = plt.figure()
 		self.ax = self.fig.add_subplot(111, projection='3d', facecolor='black')
-		self.title = "3D Grid with Numbered Gates (H for help)"
+		self.title = (f"3D Grid with Numbered Gates (H for help): {self.name}")
 		self.ax.set_box_aspect([1, 1, 1])  
 		self.fig.patch.set_facecolor('black')
 		self.ax.set_facecolor('black')
