@@ -43,7 +43,8 @@ def main():
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
     
     # allowing calling multiple algorithms
-    algorithms = [A_Star_dir]
+    algorithms = [A_Star]
+    # algorithms = [BreadthFirstSearch]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
