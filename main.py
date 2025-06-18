@@ -22,7 +22,9 @@ from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.heuristics import heuristics
-
+from code.algorithms.breath_first_search import BreadthFirstSearch
+from code.algorithms.a_star import A_Star
+from code.algorithms.a_star_dir import A_Star_dir
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -39,13 +41,14 @@ def main():
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
     netlist_number = 9
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
+    
     # allowing calling multiple algorithms
-    algorithms = [random_within_manhattan]
+    algorithms = [A_Star_dir]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
         algo_name = working_algo.name
-        
+
         # run the algorithm, and catch any errors if the algorithm is not implemented correctly
         print(f"Running the algorithm {algo_name} now...")
         working_algo.run()

@@ -35,7 +35,6 @@ class ShowChip():
 		self.gate_dict  = gate_dict 
 		self.nets = networks
 
-		self.maxdim = max(self.x_dim, self.y_dim, self.z_dim)
 		self.top_visible_layer = self.z_dim -1
 		
 		self.fig = plt.figure()
@@ -182,7 +181,7 @@ class ShowChip():
 			self.ax.text(pos[0]+0.2, pos[1]+0.2, pos[2], f"{node_id}", color='yellow', fontsize=8)	
 
 	def plot_nets(self):
-		# Plot the nets each with their own ciolor but not gray/yellow . 
+		# Plot the nets each with their own color but not gray/yellow . 
 		# hex: dark magenta, cadet blue (distinct and not gray/yellow)
 
 		for id_color,net in enumerate(self.nets):
