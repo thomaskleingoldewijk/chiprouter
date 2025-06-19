@@ -77,3 +77,23 @@ class Chip:
                 total_cost += 300 * (count - 1)
 
         return total_cost
+
+    def get_cost_path(self):
+        
+        dict_cost = {}
+
+        for gate_id, path in self.networks.items():
+            cost_path = 0 
+            cost_path += max(len(path) - 1, 0) 
+
+            occupancy = {}
+            for coord in path:
+                occupancy[tuple(coord)] = occupancy.get(tuple(coord), 0) + 1
+
+            for count in occupancy.values():
+                if count > 1:
+                    cost_path += 300 * (count - 1)
+
+            dict_cost[gate_id] = cost_path
+
+        return dict_cost

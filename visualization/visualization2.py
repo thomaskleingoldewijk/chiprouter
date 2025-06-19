@@ -4,6 +4,13 @@ from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import itertools
 import numpy as np
+import os
+import sys
+import ast
+import tkinter as tk
+from tkinter import filedialog
+from code.classes.ChipParser import ChipParser
+import time
 
 def main():
 
@@ -21,26 +28,142 @@ def main():
 
 	return
 
+class CSVChipVisualizer:
+
+	_root = None  # Keep one hidden root for the whole app
+
+	@staticmethod
+	def select_file():
+		# Only create root once, hide it
+		if CSVChipVisualizer._root is None:
+			CSVChipVisualizer._root = tk.Tk()
+			CSVChipVisualizer._root.withdraw()
+
+		# Use a separate Toplevel window
+		dialog_parent = tk.Toplevel(CSVChipVisualizer._root)
+		dialog_parent.geometry("1x1+200+200")  # Tiny window in safe screen area
+		dialog_parent.lift()
+		dialog_parent.attributes("-topmost", True)
+		dialog_parent.update()  # Ensure window is drawn	
+
+		start_dir = os.path.dirname(os.path.abspath(sys.argv[0]))
+
+		file_path = filedialog.askopenfilename(
+		parent=dialog_parent,
+		initialdir=start_dir,
+		title="Select .CSV file",
+		filetypes=[("CSV Files", "*.csv"), ("All files", "*.*")]
+		)
+
+		# Clean up only the Toplevel, not the root
+		dialog_parent.destroy()
+
+		return file_path
+		
+	@staticmethod
+	def visualize_csv(path: str = None, no_error: bool = False):
+		'''
+		Visualizes nets on a chip starting from a csv output file.
+		Parameters:
+		- path (str,optional): Path to the input .csf file. If not provided or invalid, a file dialog box is 
+		opened unless 'no_error' is True.
+		- no_error (boolean, optional): If True no file dialog box is given, but only an error message is printed,
+		and the method exits.
+		The method:
+		- extracts the chip id and netlist number used from the last line
+		- loads gate info and chip diensions based on the chip type from data
+		- loads net paths to a list of nets, each consisting of a list of tuples representing the coordinates.
+		- calls ShowChip to visualize the chip.
+		'''
+	
+		# validate path
+		if path and os.path.isfile(path):
+			final_path = path
+		else:
+			# If no valid path but path was given print warning
+			if path:
+				print(f"File not found: {path}")
+			
+			# if no_error is True, e.g. in script, give no filedialog
+			if no_error:
+				return
+			
+			# create filedialogbox
+			final_path = CSVChipVisualizer.select_file()
+			if not final_path:
+				print("No file selected.")
+				return
+
+		# Read file
+		with open(final_path, 'r') as file:
+			lines = file.readlines()
+		
+		nets = []
+		# loop over the lines, skipping the first and last line
+		for i,line in enumerate(lines[1:-1], start=2):
+			try:
+				_, coords_str =  line.strip().split('", "')
+				coords_str = coords_str.strip().rstrip('"').lstrip('"')
+				coord_list = ast.literal_eval(coords_str)
+				nets.append(coord_list)
+			except (ValueError, SyntaxError) as e:
+				print(f'WARNING: Line {i} failed to parse line:\n {line.strip()}\n Error: {e}')
+				print(f'in file: {path}')
+				print('Function will ignore this net and continue with next line of file.')
+
+		# get chip info
+		chip_info = lines[-1].strip().split(',')[0]
+		if not chip_info.startswith('chip_') or '_net_' not in chip_info:
+			print(f'WARNING: Unexpected format in last line: { chip_info}')
+			print(f'on last line of: {path}')
+			print('Example of a non-related correct format: "chip_2_net_9,59871"')
+			print('program will continu by trying to interprete this line')
+
+		try:
+			netlist_number = int(chip_info.split('_')[-1])
+		except ValueError:
+			print(f'WARNING: Could not extract netlist number from:\n {chip_info}')
+			print(f'on last line of: {path}')
+			print('Example of a non-related correct format: "chip_2_net_9,59871"')
+			print('This file is skipped')
+			return
+
+		chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+		if netlist_number >= len(chiplist):
+			print(f'Netlist number {netlist_number} out of range.")')
+			print(f'in chip_info {chip_info} on last line of: {path}')
+			print('Example of a non-related correct format: "chip_2_net_9,59871"')
+			print('This file is skipped')
+			return
+		
+		chip = chiplist[netlist_number]
+		datapath = 'data/gates&netlists/' + chip
+		gatedict = ChipParser.read_gates(f'{datapath}/print_{chip[5:]}.csv')
+		dimensions = ChipParser.read_chip_dimensions(f'{datapath}/{chip}_size.csv')
+		
+		myPlot = ShowChip(dimensions, gatedict, nets)
+		myPlot.display()
+
+
 class ShowChip(): 
 	''' This function visualizes a 3D grid, showing the position of gates and nets'''
 	
-	def __init__(self, grid_dimensions, gate_dict, networks):
+	def __init__(self, name, grid_dimensions, gate_dict, networks):
 		'''
         Initializes a Visualization instance.
 		grid_dimensions	tuple 	(x,y,z)							number of nodes in the dimensions
-		gate_dict				directory {Nr : (x,y,z), ... }	directory showing position of gates in base layer (3D)
-		networks    			[[coordinates of net]...] 		List of nets, containing for each a list of 3D coordinates'''
+		gate_dict				dictionary {Nr : (x,y,z), ... }	dictionary showing position of gates in base layer (3D)
+		networks    			[[coordinates of net]...] 		List of nets, containing for each a list of tuples containing the 3D coordinates'''
 
 		self.x_dim, self.y_dim, self.z_dim,= grid_dimensions 
 		self.gate_dict  = gate_dict 
 		self.nets = networks
-
-		self.maxdim = max(self.x_dim, self.y_dim, self.z_dim)
+		self.name = name 
 		self.top_visible_layer = self.z_dim -1
 		
 		self.fig = plt.figure()
 		self.ax = self.fig.add_subplot(111, projection='3d', facecolor='black')
-		self.title = "3D Grid with Numbered Gates (H for help)"
+		self.title = (f"3D Grid with Numbered Gates (H for help): {self.name}")
 		self.ax.set_box_aspect([1, 1, 1])  
 		self.fig.patch.set_facecolor('black')
 		self.ax.set_facecolor('black')
@@ -182,16 +305,38 @@ class ShowChip():
 			self.ax.text(pos[0]+0.2, pos[1]+0.2, pos[2], f"{node_id}", color='yellow', fontsize=8)	
 
 	def plot_nets(self):
-		# Plot the nets each with their own ciolor but not gray/yellow . 
+		# Plot the nets each with their own color but not gray/yellow . 
 		# hex: dark magenta, cadet blue (distinct and not gray/yellow)
 
 		for id_color,net in enumerate(self.nets):
 			color = self.net_colors[id_color % len(self.net_colors)]
-			for i in range(len(net)-1):
-				x1, y1, z1 = net[i]
-				x2, y2, z2 = net[i+1]
-				if min(z1,z2) <= self.top_visible_layer:
-					self.ax.plot([x1, x2], [y1, y2], [z1, z2], color=color, linewidth=3)
+
+			# complete chip is shown
+			if self.top_visible_layer == self.z_dim -1:
+				for i in range(len(net)-1):
+					x1, y1, z1 = net[i]
+					x2, y2, z2 = net[i+1]
+					self.ax.plot([x1, x2], [y1, y2], [z1,z2], color=color, linewidth=3)
+
+			# top layers are removed
+			else:
+				for i in range(len(net)-1):
+					x1, y1, z1 = net[i]
+					x2, y2, z2 = net[i+1]
+					
+					# select the edges with at least 1 z-value in the visible range
+					min_z = min(z1,z2)
+					if min_z <= self.top_visible_layer:
+
+						# reduce transparency of edges in non-top layers
+						if min(z1,z2) < self.top_visible_layer:
+							self.ax.plot([x1, x2], [y1, y2], [z1, z2], color=color, linewidth=3, alpha=0.5)
+						
+						# if z1 is in top layer
+						if z1 == self.top_visible_layer:
+							self.ax.plot([x1, x2], [y1, y2], [z1, z1 + (0.1 * (z2-z1))], color=color, linewidth=5, alpha=1.0)
+						elif z2 == self.top_visible_layer:
+							self.ax.plot([x1, x2], [y1, y2], [z2, z2 + (0.1 * (z1-z2))], color=color, linewidth=5, alpha=1.0)
 
 	def update_view(self):
 		# Clear the 3D axes
@@ -208,26 +353,6 @@ class ShowChip():
 
 		# Redraw canvas
 		self.fig.canvas.draw_idle()
-
-	def draw_wireframe(self):
-		# --- Plot cube contour (wireframe edges) ---
-		# 8 corners of the cube
-		corners = [(0,0,0), (self.x_dim-1,0,0), (self.x_dim-1,self.y_dim-1,0), (0,self.y_dim-1,0)]
-		top_corners = [(x,y,self.z_dim-1) for (x,y,_) in corners]
-
-		for i in range(4):
-			# bottom edges
-			x1, y1, z1 = corners[i]
-			x2, y2, z2 = corners[(i+1)%4]
-			self.ax.plot([x1, x2], [y1, y2], [z1, z2], color='white', linewidth=0.5)
-			# top edges
-			x1, y1, z1 = top_corners[i]
-			x2, y2, z2 = top_corners[(i+1)%4]
-			self.ax.plot([x1, x2], [y1, y2], [z1, z2], color='white', linewidth=0.5)
-			# verticals
-			x1, y1, z1 = corners[i]
-			x2, y2, z2 = top_corners[i]
-			self.ax.plot([x1, x2], [y1, y2], [z1, z2], color='white', linewidth=0.5)
 
 	def draw_cube(self, center, size=0.5, color='yellow'):
 		"""Draw a cube centered at center (x, y, z) with a given size."""
