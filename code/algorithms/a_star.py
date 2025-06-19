@@ -11,7 +11,7 @@ from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
 Coordinate = Tuple[int, int, int]
 
-class AStar():
+class AStar:
     '''AStar router for Chip.'''
 
     def __init__(self, chip: Chip, crossing_penalty=300, **kwargs) -> None:
@@ -123,10 +123,10 @@ class AStar():
             neighbours.append(edge)
         return neighbours
     
- class AStarDirectional(AStar):
+class AStarDirectional(AStar):
     # initialize rabbit as subclass of class A_Star
     def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, *args, **kwargs) -> None:
-        super().__init__(chip,, *args, **kwargs)
+        super().__init__(chip, *args, **kwargs)
         self.name = "AStarDirectional"
         self.directional_penalty = directional_penalty
         self.crossing_penalty = crossing_penalty

@@ -1,5 +1,5 @@
 from typing import List, Tuple
-from code.classes.chip_class import Chip
+from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
 from dataclasses import dataclass, field
 from code.classes.boxes import Box
@@ -8,13 +8,14 @@ import numpy as np
 from collections import defaultdict
 from matplotlib import cbook, cm
 from matplotlib.colors import LightSource
+import random
 
 
 # -------------------------------------
 # 1. Original Density Heuritic
 # -------------------------------------
 
-class density:
+class Density:
     
     def __init__(self, chip: Chip):
         self.chip = chip
@@ -39,6 +40,7 @@ class density:
                     # now we're counting overlap twice, could change this later 
                     box.overlap_count += 1  
                     area = box.overlaps(other)
+                    # store it for every point in the grid in our dictionary
                     for point in area: 
                         self.heatmap[(point[0], point[1], 0)] += 1 
 
@@ -79,7 +81,28 @@ class density:
 # -------------------------------------
 
 
-# --> to be continued 
+    def reorder_netlist_by_density(self) -> List[Tuple[Coordinate, Coordinate]]:
+        """Return netlist ordered by overlap density.
+
+        Nets with a higher overlap count are placed first. Nets with
+        equal overlap counts are shuffled to add variation."""
+
+        # Ensure boxes and overlaps are available
+        if not self.boxes:
+            self.define_boxes()
+        self.compute_overlaps()
+
+        grouped: defaultdict[int, List[Tuple[Coordinate, Coordinate]]] = defaultdict(list)
+        for box, net in zip(self.boxes, self.chip.netlist):
+            grouped[box.overlap_count].append(net)
+
+        ordered_netlist: List[Tuple[Coordinate, Coordinate]] = []
+        for count in sorted(grouped.keys(), reverse=True):
+            nets = grouped[count]
+            random.shuffle(nets)
+            ordered_netlist.extend(nets)
+
+        return ordered_netlist
 
 
 
