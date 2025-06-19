@@ -22,8 +22,7 @@ from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.heuristics import heuristics
 from code.algorithms.breath_first_search import BreadthFirstSearch
-from code.algorithms.a_star import A_Star
-from code.algorithms.a_star_dir import A_Star_dir
+from code.algorithms.a_star import AStar, AStarDirectional
 from code.algorithms.hill_climber import hill_climber
 
 def get_input(netlist_number):
@@ -43,7 +42,7 @@ def main():
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
     
     # allowing calling multiple algorithms
-    algorithms = [A_Star]
+    algorithms = [AStar]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
