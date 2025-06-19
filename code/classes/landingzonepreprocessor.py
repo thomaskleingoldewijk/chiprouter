@@ -3,6 +3,9 @@ import random
 from code.classes.chip_class import Chip
 from code.classes.edge_class import Edge
 
+# -------------------------------------------------------------
+# 1. LZ Preprocessor without antenna's 
+# -------------------------------------------------------------
 
 class LandingZonePreprocessor():
     """
@@ -153,6 +156,12 @@ class LandingZonePreprocessor():
         new_netlist = self.chip.netlist
         return new_netlist 
         
+
+
+
+# -------------------------------------------------------------
+# 2. LZ Preprocessor with Antenna's 
+# -------------------------------------------------------------
 
 
 
