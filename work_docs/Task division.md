@@ -44,7 +44,7 @@ Deadlines:
     3.  Wishlist: 
         
         1.  Visualisatie aanpassen -> visualiseren wanneer de pathfinder vastloopt. Dat kunnen we ook voor de presentatie gebruiken. M.n. relevant voor de algoritmes die ook niet-valide oplossingen vinden/die vastlopen, zoals het Random algorithm. Kan ook nuttig zijn voor de tussentijdse pogingen van bv BFS, om te laten zien dat die soms spaak loopt. 
-        2. nets individueel plotten, vergelijken oplossingen (visueel en quantitatief)
+        2. nets individueel plotten, vergelijken oplossingen (visueel en quantitatief), shortest plot, squares
             
 3.  Thomas.
     

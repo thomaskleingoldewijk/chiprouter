@@ -21,8 +21,7 @@ from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_search import *
-from code.algorithms.a_star import A_Star
-from code.algorithms.a_star_dir import A_Star_dir
+from code.algorithms.a_star import AStar, AStarDirectional
 from code.algorithms.hill_climber import hill_climber
 
 def get_input(netlist_number):
@@ -38,11 +37,11 @@ def main():
 
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
-    netlist_number = 5
+    netlist_number = 9
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
     
     # allowing calling multiple algorithms
-    algorithms = [BFS_lz_plus]
+    algorithms = [AStar]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
@@ -63,12 +62,12 @@ def main():
             myPlot = ShowChip(name, dimensions, gatedict, list(mychip.networks.values()))
             myPlot.display()
 
-            netlist_order = netlist
-            optimizer = hill_climber(mychip, netlist_order)
-            netlist_order_start = optimizer.netlist_order
+            algorithm = A_Star
+            optimizer = hill_climber(mychip, netlist, algorithm)
 
-            optimized_chip = optimizer.run()
-            netlist_order_end = optimizer.netlist_order
+
+            optimized_chip, netlist_order_end = optimizer.run()
+            optimizer.plot_cost_vs_iterations()
 
             print("Hill Climber optimization completed.")
             mychip = optimized_chip
@@ -105,7 +104,6 @@ def main():
             # f.write(f"The gatelist is {mychip.gatelist}\n")
             # f.write(f"The size is {mychip.dimensions}\n")
             f.write(f"The cost is {mychip.check_cost()}\n")
-            f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
             f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
             # if len(mychip.networks) != len(mychip.netlist): 
             #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
