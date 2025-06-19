@@ -41,7 +41,7 @@ class random_within_manhattan:
             if not preferred_edges and not fallback_edges:
                 return None  # No path found
 
-            # 90% chance to pick from preferred direction if available
+            # 90% chance to pick from preferred direction if it is available
             if random.random() < 0.9 and preferred_edges: 
                 e = random.choice(preferred_edges)
             elif fallback_edges: 
@@ -63,7 +63,7 @@ class random_within_manhattan:
         ydif = yb - ya
         zdif = zb - za
 
-        # Normalize each difference to its sign: -1, 0, or 1
+        # Normalize each difference to its sign: -1, 0, or 1 (using booleans)
         xdir = (xdif > 0) - (xdif < 0)
         ydir = (ydif > 0) - (ydif < 0)
         zdir = (zdif > 0) - (zdif < 0)

@@ -10,7 +10,11 @@ from matplotlib import cbook, cm
 from matplotlib.colors import LightSource
 
 
-class heuristics:
+# -------------------------------------
+# 1. Original Density Heuritic
+# -------------------------------------
+
+class density:
     
     def __init__(self, chip: Chip):
         self.chip = chip
@@ -70,8 +74,12 @@ class heuristics:
         plt.show()
 
 
+# -------------------------------------
+# 2. Variations on Density 
+# -------------------------------------
 
 
+# --> to be continued 
 
 
 

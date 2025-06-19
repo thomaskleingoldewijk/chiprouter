@@ -9,3 +9,5 @@ class full_random_illegal(full_random_legal):
     """Implements a basic random routing that ignores occupied edges entirely."""
     def is_valid(self, edge):
         return True #heuristic
+    
+    
