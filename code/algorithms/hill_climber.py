@@ -1,6 +1,8 @@
 from typing import List, Tuple
 import random
 import copy 
+import matplotlib.pyplot as plt
+import numpy as np
 from code.classes.chip_class import Chip
 from code.classes.edge_class import Edge
 from code.algorithms.a_star import A_Star
@@ -8,29 +10,40 @@ from code.algorithms.a_star_dir import A_Star_dir
 
 class hill_climber:
 
-    def __init__(self, chip, netlist_order, max_iterations=5, max_no_improvement=100, p_max=0.7):
+    def __init__(self, chip, netlist_order, algorithm, max_iterations=200, max_no_improvement=50, percentage=False, p_step=0.1, mutation_on=False, mutation_percentage=0.3, batchpercentage=0.1):
         self.chip = chip
         self.netlist_order = netlist_order
-        self.p_max = p_max
+        self.percentage = percentage
+        self.p_step = p_step
+        self.batchpercentage = batchpercentage
         self.max_iterations = max_iterations
         self.max_no_improvement = max_no_improvement
+        self.algorithm = algorithm
+        self.mutation_on = mutation_on
+        self.mutation_percentage = mutation_percentage
 
         self.no_improvement = 0
         self.cost_iterations = []
 
     def run(self):
+        random_mutation = False 
 
         for i in range(self.max_iterations):
+            print(f"At iteration {i}: ")
             old_cost = self.chip.check_cost() 
             old_chip = copy.deepcopy(self.chip)
 
-            percentage = self.p_max
-            worst_net_ids = self.select_worst_nets(percentage)
+            if self.batchpercentage:
+                batchpercentage = self.batchpercentage
+                net_ids = self.select_random_batch(batchpercentage) 
 
-            net_ids = []
-            for netline in worst_net_ids:
-                net_ids.append(netline[0])
+            elif random_mutation:
+                print('Random batch mutation is applied')
+                batchpercentage = self.mutation_percentage
+                net_ids = self.select_random_batch(batchpercentage)
 
+            elif self.percentage:
+                net_ids = self.select_worst_nets()
 
             for netline in net_ids: 
                 if netline in self.netlist_order: 
@@ -47,34 +60,69 @@ class hill_climber:
 
             if new_cost < old_cost:
                 self.cost_iterations.append(new_cost)
+                self.no_improvement = 0
+                random_mutation = False
                 print(f"There was an improvement in the cost. The new cost is: {new_cost}")
                 print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}")
+            
             else:
-                print(f"There was no improvement in the cost. The cost is still: {old_cost}")
 
-                self.chip = old_chip
-                self.no_improvement += 1
+                # Decided to always except the random mutation, even if it results in a higher cost
+                if not random_mutation: 
+                    self.chip = old_chip
+                    print(f"There was no improvement in the cost. The cost is still: {old_cost}")
+                    self.cost_iterations.append(old_cost)
+                    self.no_improvement += 1
+                else: 
+                    print(f"There was no improvement in the cost. The cost is: {new_cost}")
+                    self.cost_iterations.append(new_cost)
+                    self.no_improvement = 0
+                    random_mutation = False
+                
 
             if self.no_improvement >= self.max_no_improvement:
-                print(f"There was no improvement After {i} iterations.")
-                break
+                print(f"There was no improvement after {i} iterations.")
+                if self.batchpercentage:
+                    break
+                
+                elif self.percentage:
+                    self.no_improvement = 0 
+                    self.percentage -= self.p_step
+                    
+                    if self.mutation_on: 
+                        random_mutation = True
 
-        return self.chip
+                    if self.percentage <= 0:
+                        break
+                    print(f"The percentage of netline re-do's changed to {round(100*(self.percentage))}%")
 
-    def select_worst_nets(self, percentage):
+            print()
+
+        return self.chip, self.netlist_order
+
+    def select_random_batch(self, batchpercentage):
+        batchsize = int(len(self.chip.netlist) * batchpercentage)
+        net_ids = random.sample(self.netlist_order, batchsize)
+
+        return net_ids
+
+    def select_worst_nets(self):
         
         dict_cost = self.chip.get_cost_path() 
         sorted_dict_cost = sorted(dict_cost.items(), key=lambda x:x[1], reverse=True)
         
-        selection = max(1, int(len(sorted_dict_cost) * percentage))
-        worst_nets = sorted_dict_cost[0:selection]
+        selection = max(1, int(len(sorted_dict_cost) * self.percentage))
+        worst_netlines = sorted_dict_cost[0:selection]
+
+        net_ids = []
+        for netline in worst_netlines:
+            net_ids.append(netline[0])
         
-        return worst_nets
+        return net_ids
 
     def reroute_nets(self, net_ids): 
         
         for net_id in net_ids:
-        
             self.remove_net(net_id)
             self.update_occupied_edges()
 
@@ -90,8 +138,9 @@ class hill_climber:
         start_coord = self.chip.gatelist[start_gate]
         end_coord = self.chip.gatelist[end_gate]
 
-        a_star_router = A_Star(self.chip) 
-        path = a_star_router.route(start_coord, end_coord) 
+        router = self.algorithm(self.chip)
+        path = router.route(start_coord, end_coord) 
+
     
         if path is not None:
             # Store the new path in the chip's networks
@@ -140,8 +189,22 @@ class hill_climber:
 
                 if (a, b) in self.chip.occupied_edges: 
                     collisions += 1
-        
+
         return collisions
+
+
+    def plot_cost_vs_iterations(self):
+        """
+        Plot the cost as a function of iteration.
+        """
+        plt.figure(figsize=(10, 6))
+        plt.plot(self.cost_iterations, marker='o', linestyle='-', color='b')
+        plt.title('Cost vs Iteration')
+        plt.xlabel('Iteration')
+        plt.ylabel('Cost')
+        plt.grid(True)
+        plt.show()
+    
 
 
 
