@@ -24,6 +24,9 @@ class Chip:
         self.gatelist = gatelist
         self.gatelist_reversed = {v: k for k, v in self.gatelist.items()}
 
+        # store mapping to landing zones (for later use)
+        self.lz_info = {}
+
         # initialize and format netlist 
         self.netlist: List[Tuple[Coordinate, Coordinate]] = []
         for net in netlist:

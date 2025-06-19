@@ -1,16 +1,39 @@
 # TKG Comments
 
 """to do
-- algehele structuur ff helder krijgen
+- bfs route stukje herschrijven
+- algehele structuur ff helder krijgen van dat inheriten 
 - landingszone maken en werkend krijgen bij elk algoritme
 - boxes algo verbeteren? check ff wat het resultaat daarvan is 
 - random manhattan ff verbeteren (wrm werkt die nu niet goed?) en nieuwe Visuals toevoegen aan de ppt 
 - heuristic met die boxes verbeteren -> voor ordering v/d netlist toch? 
 - heuristic met beam van een gate naar de ander? dus een lijn trekken en dan +/- een paar vakjes. 
 ook voor ordering v/d netlist toch?
-- BFS implementeren 
 - optioneel voor later: de landing zones uitbreiden (zie stappenplan Jacob hieronder)
 - evt later: oude random algo nog verbeteren (die omweg nog maken als ie erboven hovert)
+- checken of de run van BFS_lz nu zo goed is 
+"""
+
+"""presentaties
+Feedback
+_________________________________________________________
+Beginnen met een introductie van elkaar, maak nog een agenda. 
+Waar ze sterk op letten is dat je verschillende algoritmen kan vergelijken. Voor- en nadelen noemen. 
+Check de slide template van team Zij Smart. 
+Maak het minder een procesbeschrijving van alles wat we hebben gedaan/doen. Je wil er meer een soort rode draad in maken. Dat je mensen echt meeneemt in hoe anderen moeten experimenteren hiermee. Bv: je zou kunnen proberen om het random te doen. Maar, dan stuit je hier en hier tegenaan. 
+En kwantificeer dan ook de score. Wat is score? Bv (1) hoeveel valide verbindingen, en (2) de kosten. En dan met een bepaald percentage: dit algoritme vindt 10% v/d verbindingen. 
+Die drieslag is wel nice. Van steeds beter. Maar wordt dan uiteindelijk met andere algoritmen. 
+Wat ook een punt leek was: leg focus op hypothesen en experimenten die je doet om die te onderzoeken. Bv: we vermoedden dat we met random altijd uitkomen bij de gates als we vaak genoeg draaien. Maar dat werkt niet, want zus en zo. Bv omdat de gates dan blokkeren. Dus we vermoeden nu dat dit en dit werkt, dat hebben we ook getest. En dat dan in de drieslag. 
+Beschrijving van de case is goed, kan wel iets sneller. 
+Maak een slide met alle terminologie en zorg ervoor dat iedereen die consistent gebruikt. Wat hier ook goed werkt is rechts een lijstje. En dan links steeds een wisselend plaatje per term. 
+Maak nog pagina’s met de resultaten. Simulaties van de kosten. 
+Paginanummers doen. 
+Verander de plaatjes. Maak het gewoon stap voor stap in een heel kleine grid. Zie ook Philip’s presentatie. Met een toy problem. Eerst bv een lege kleine grid. Zonder gates. Dan vier gates toevoegen en steeds dat laten oplichten. Met een edge. En dan met tekst erbij van: ‘edge’. En dan vier gates en dan crossing en collisions laten zien. 
+Check ook even de powerpoint-slides van Zij-smart. 
+En dan kun je bv een teller met de kosten laten zien. En dan leg je bv een paar wires en dan gaat per plaatje de kosten omhoog. En dan leg je een crossing en gaat de kosten nog meer omhoog. En dan leg je een collision en dat mag dan niet. 
+Voeg een slide toe met terminologie. 
+Maak slides met antwoorden op potentiële vragen die je kunt krijgen. Achteraan de presentatie. 
+Kunnen zelf ook random nog heel vaak runnen als experiment. En dan zien wat de kosten zijn van alle valide oplossingen. Dus full random legal. 
 """
 
 
