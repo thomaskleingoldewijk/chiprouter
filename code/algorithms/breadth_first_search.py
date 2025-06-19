@@ -2,7 +2,7 @@ from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
-from code.classes.landingzonepreprocessor import LandingZonePreprocessor
+from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
 Coordinate = Tuple[int, int, int]
 
 class BreadthFirstSearch:
@@ -93,6 +93,7 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
     """Adds landing zones heuristics, improving performance of BFS."""
     def __init__(self, chip: Chip):
         super().__init__(chip)
+        # antenna can optionally be on and off
         self.name = "BFS_lz"
 
     def preprocessing(self):
@@ -100,6 +101,7 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         pre = LandingZonePreprocessor(self.chip)
         pre.count_connections()
         pre.count_available_edges()
+        pre.choose_landing_zones()
         new_nl = pre.assign_landing_zones()
         self.chip.netlist = new_nl
 
@@ -116,6 +118,7 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         for a, b in zip(path, path[1:]):
             self.chip.occupied_edges.append(Edge(a, b))
 
+        # when adding a path, we need to add the extra landing-zone edges as well 
         ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.start] + [ending_lane.end]
 
         self.chip.networks[(gateA_id, gateB_id)] = ext_path
@@ -127,7 +130,7 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         best_networks = None
         best_costs = None
 
-        trials = 50000
+        trials = 10
         original_netlist = list(self.chip.netlist)
 
         for i in range(trials):
@@ -164,16 +167,17 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
                 best_networks = dict(self.chip.networks)
                 best_costs    = list(self.chip.cost)
 
-            ###
-            ###
+            ### ---------------------------------------------------
+            ### Need to search for the least costly option? Then change the code below. 
             ### can be commented out later (if we want to search for the least costly option:)
+            ###
+            ###
+            ### ---------------------------------------------------
             if max_netlines_found > (len(self.chip.netlist) - 4):
                 print("We found all gates!")
                 print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}\n")
 
                 break 
-            
-
 
         if best_networks is None: 
             print("We couldn't find any completely valid routing for this chip.")
@@ -185,6 +189,59 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
 
         return True
 
-        
 
-    
+# -------------------------------------------
+# BFS with Landing Zones heuristic plus antenna's 
+# -------------------------------------------
+
+
+class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = f"BFS_lz_plus"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+
+        pre = LandingZonePreprocessor_Plus(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        pre.choose_landing_zones()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+
+    def store_net(self, start, end, path):
+        """Override default storing of nets of BFS_lz, to handle combinations of edges, instead of only edge objects (single landing zones)."""
+        # dictionary with all the landing zone info 
+        infoA = self.chip.lz_info[start]
+        infoB = self.chip.lz_info[end]
+
+        # antenna's 
+        routeA = infoA['assigned_lane']
+        routeB = infoB['assigned_lane']
+
+        # normalize to tuples of Edges
+        edgesA = routeA if isinstance(routeA, tuple) else (routeA,)
+        edgesB = routeB if isinstance(routeB, tuple) else (routeB,)
+
+        # original gate IDs
+        gateA_id = infoA['original_gateID']
+        gateB_id = infoB['original_gateID']
+
+        # building the full sequence of edges 
+        coords = []
+        # start at the real gate
+        coords.append(edgesA[0].start)
+        # climb up antenna A
+        coords += [e.end for e in edgesA]
+        # traverse the BFS path (skip duplicate endpoints)
+        coords += path[1:-1]
+        # climb down antenna B *in reverse*
+        coords += [e.start for e in reversed(edgesB)]
+        # back at its real gate
+        coords.append(edgesB[-1].end)
+
+        # store
+        self.chip.networks[(gateA_id, gateB_id)] = coords
+
