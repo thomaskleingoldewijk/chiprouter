@@ -53,18 +53,13 @@ Deadlines:
         1.  BFS
             
     2.  Nog doen: 
-        
-        1.  Density heuristic 
-            
+        1.  Density heuristic  
         2.  Beam heuristic
-            
         3.  Landingsbanen
-            
-        4.  Boxes algorithm verbeteren 
-            
+        4.  Boxes algorithm verbeteren
         5.  Met random seed werken? 
-            
         6.  Zie github
+        7.  Probeer om de landingsbanen toe te passen op A*
             
 
 **Wat moeten we dan nog doen (wat niet in de individuele onderdelen is)?** 

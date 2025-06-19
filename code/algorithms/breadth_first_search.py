@@ -115,11 +115,12 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         starting_lane = self.chip.lz_info[start]['assigned_lane']
         ending_lane = self.chip.lz_info[end]['assigned_lane']
 
-        for a, b in zip(path, path[1:]):
-            self.chip.occupied_edges.append(Edge(a, b))
+        # strictly, this is not necessary, because the preprocessor already stores the occupied edges of landing zones
+        # for a, b in zip(path, path[1:]):
+        #     self.chip.occupied_edges.append(Edge(a, b))
 
         # when adding a path, we need to add the extra landing-zone edges as well 
-        ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.start] + [ending_lane.end]
+        ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.end] + [ending_lane.start]
 
         self.chip.networks[(gateA_id, gateB_id)] = ext_path
 
@@ -240,7 +241,7 @@ class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
         # climb down antenna B *in reverse*
         coords += [e.start for e in reversed(edgesB)]
         # back at its real gate
-        coords.append(edgesB[-1].end)
+        coords.append(edgesB[-1].start)
 
         # store
         self.chip.networks[(gateA_id, gateB_id)] = coords
