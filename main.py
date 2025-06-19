@@ -13,7 +13,6 @@ import datetime
 
 # from code.classes.Visualization import visualize
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
