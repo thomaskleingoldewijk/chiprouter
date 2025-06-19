@@ -19,9 +19,9 @@ from old.boxes2 import BoxesAlgorithm2
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
-from code.algorithms.density import density
+from code.classes.density import density
 from code.algorithms.random_with_landingzones import random_with_landingzones
-from code.algorithms.breadth_first_search import BreadthFirstSearch
+from code.algorithms.breadth_first_search import BreadthFirstSearch, BFS_lz
 
 def get_input(netlist_number):
     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
@@ -36,14 +36,14 @@ def main():
 
     # this call generates gatedict,netlist,dimensions based on number of the netlist
     # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
-    netlist_number = 9
+    netlist_number = 7
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
 
     # ------------------------------
     # Insert your algorithms here: 
     # ------------------------------
 
-    algorithms = [BreadthFirstSearch]
+    algorithms = [BFS_lz, BreadthFirstSearch]
 
     # ------------------------------
 
@@ -73,8 +73,7 @@ def main():
             f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
 
             # optional additional prints:  
-            # f.write(f"The netlist is {mychip.netlist}\n")
-            # f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
+            print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             # f.write(f"The gatelist is {mychip.gatelist}\n")
             # f.write(f"The size is {mychip.dimensions}\n")
             # f.write(f"The cost is {mychip.cost}\n")
