@@ -21,8 +21,7 @@ from old.boxes2 import BoxesAlgorithm2
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
-from code.algorithms.heuristics import heuristics
-from code.algorithms.breath_first_search import BreadthFirstSearch
+from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import A_Star
 from code.algorithms.a_star_dir import A_Star_dir
 from code.algorithms.hill_climber import hill_climber
@@ -44,7 +43,7 @@ def main():
     gatedict,netlist,dimensions,chip = get_input(netlist_number)
     
     # allowing calling multiple algorithms
-    algorithms = [A_Star]
+    algorithms = [BFS_lz_plus]
     for algo in algorithms: 
         mychip = Chip(dimensions, netlist, gatedict) 
         working_algo = algo(mychip)
@@ -53,6 +52,8 @@ def main():
         # run the algorithm, and catch any errors if the algorithm is not implemented correctly
         print(f"Running the algorithm {algo_name} now...")
         working_algo.run()
+        print(mychip.lz_info)
+
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost before optimization is: {mychip.check_cost()}")
 
