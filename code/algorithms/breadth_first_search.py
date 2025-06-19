@@ -1,0 +1,247 @@
+from collections import deque
+from typing import Dict, List, Optional, Tuple
+from code.classes.chip_class import Chip, Coordinate
+from code.classes.edge_class import Edge
+from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
+Coordinate = Tuple[int, int, int]
+
+class BreadthFirstSearch:
+    """Breadth-first router for Chip."""
+
+    def __init__(self, chip: Chip) -> None:
+        self.chip = chip
+        self.name = "BreadthFirstSearch"
+    
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
+
+    def run(self) -> bool:
+        """Route all nets in the chip using BFS."""
+        self.chip.networks.clear()
+        self.chip.cost.clear()
+        self.chip.occupied_edges.clear()
+        self.preprocessing() # passes by default 
+
+        for start, end in self.chip.netlist:
+            path = self.route(start, end)
+            if path is None:
+                return False
+            self.store_net(start, end, path)
+            self.chip.cost.append(self.chip.check_cost())
+        return True
+
+    def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        gateA_id = self.chip.gatelist_reversed[start]
+        gateB_id = self.chip.gatelist_reversed[end]
+        self.chip.networks[(gateA_id, gateB_id)] = path
+        for a, b in zip(path, path[1:]):
+            self.chip.occupied_edges.append(Edge(a, b))
+
+    def route(self, start: Coordinate, goal: Coordinate) -> Optional[List[Coordinate]]:
+        """Return shortest path between start and goal."""
+        queue: deque[Coordinate] = deque([start])
+        parents: Dict[Coordinate, Optional[Coordinate]] = {start: None}
+
+        while queue:
+            node = queue.popleft()
+            if node == goal:
+                break
+            for edge in self.neighbours(node, goal):
+                nxt = edge.end
+                if nxt not in parents:
+                    parents[nxt] = node
+                    queue.append(nxt)
+        else:
+            return None
+
+        path = [goal]
+        while parents[path[-1]] is not None:
+            path.append(parents[path[-1]])
+        path.reverse()
+        return path
+
+    def neighbours(self, coord: Coordinate, goal: Coordinate) -> List[Edge]:
+        """Generate all valid neighbouring edges from coord."""
+        x, y, z = coord
+        width, height, layers = self.chip.dimensions
+        deltas = [
+            (-1, 0, 0), (1, 0, 0),
+            (0, -1, 0), (0, 1, 0),
+            (0, 0, -1), (0, 0, 1)
+        ]
+        neighbours: List[Edge] = []
+        for dx, dy, dz in deltas:
+            nx, ny, nz = x + dx, y + dy, z + dz
+            if not (0 <= nx < width and 0 <= ny < height and 0 <= nz < layers):
+                continue
+            dest = (nx, ny, nz)
+            if dest in self.chip.gatelist.values() and dest != goal:
+                continue
+            edge = Edge(coord, dest)
+            if edge in self.chip.occupied_edges:
+                continue
+            neighbours.append(edge)
+        return neighbours
+    
+
+# -------------------------------------------
+# BFS with Landing Zones heuristic
+# -------------------------------------------
+
+class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
+    """Adds landing zones heuristics, improving performance of BFS."""
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        # antenna can optionally be on and off
+        self.name = "BFS_lz"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+        pre = LandingZonePreprocessor(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        pre.choose_landing_zones()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+    #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
+    # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
+    def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        gateA_id = self.chip.lz_info[start]['original_gateID']
+        gateB_id = self.chip.lz_info[end]['original_gateID']
+
+        # adding the landing lanes to the path (and they have already been added to occupied edges)
+        starting_lane = self.chip.lz_info[start]['assigned_lane']
+        ending_lane = self.chip.lz_info[end]['assigned_lane']
+
+        for a, b in zip(path, path[1:]):
+            self.chip.occupied_edges.append(Edge(a, b))
+
+        # when adding a path, we need to add the extra landing-zone edges as well 
+        ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.start] + [ending_lane.end]
+
+        self.chip.networks[(gateA_id, gateB_id)] = ext_path
+
+    # try it many times, because the landing zones are appointed at random to the gates 
+    def run(self) -> bool:
+        """Route all nets in the chip using BFS."""
+        max_netlines_found = 0
+        best_networks = None
+        best_costs = None
+
+        trials = 10
+        original_netlist = list(self.chip.netlist)
+
+        for i in range(trials):
+            # reset everything 
+            self.chip.netlist = list(original_netlist)
+            self.chip.networks.clear()
+            self.chip.cost.clear()
+            self.chip.occupied_edges.clear()
+            self.chip.lz_info.clear()
+
+            # start preprocessing 
+            self.preprocessing() # passes by default 
+
+            # run trial 
+            skip_trial = False 
+            for start, end in self.chip.netlist:
+                path = self.route(start, end)
+
+                if path is None:
+                    skip_trial = True 
+                    break 
+                
+                self.store_net(start, end, path)
+                self.chip.cost.append(self.chip.check_cost())
+
+            if skip_trial: 
+                continue # continue to next trial, since it's no valid attempt 
+            
+            # score the valid attempt
+            routed = len(self.chip.networks)
+            if routed > max_netlines_found:
+                max_netlines_found = routed
+                # deep copy so we don’t overwrite it next loop
+                best_networks = dict(self.chip.networks)
+                best_costs    = list(self.chip.cost)
+
+            ### ---------------------------------------------------
+            ### Need to search for the least costly option? Then change the code below. 
+            ### can be commented out later (if we want to search for the least costly option:)
+            ###
+            ###
+            ### ---------------------------------------------------
+            if max_netlines_found > (len(self.chip.netlist) - 4):
+                print("We found all gates!")
+                print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}\n")
+
+                break 
+
+        if best_networks is None: 
+            print("We couldn't find any completely valid routing for this chip.")
+            return False
+        
+        self.chip.networks = best_networks
+        self.chip.cost = best_costs
+        print("We found all gates!")
+
+        return True
+
+
+# -------------------------------------------
+# BFS with Landing Zones heuristic plus antenna's 
+# -------------------------------------------
+
+
+class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = f"BFS_lz_plus"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+
+        pre = LandingZonePreprocessor_Plus(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        pre.choose_landing_zones()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+
+    def store_net(self, start, end, path):
+        """Override default storing of nets of BFS_lz, to handle combinations of edges, instead of only edge objects (single landing zones)."""
+        # dictionary with all the landing zone info 
+        infoA = self.chip.lz_info[start]
+        infoB = self.chip.lz_info[end]
+
+        # antenna's 
+        routeA = infoA['assigned_lane']
+        routeB = infoB['assigned_lane']
+
+        # normalize to tuples of Edges
+        edgesA = routeA if isinstance(routeA, tuple) else (routeA,)
+        edgesB = routeB if isinstance(routeB, tuple) else (routeB,)
+
+        # original gate IDs
+        gateA_id = infoA['original_gateID']
+        gateB_id = infoB['original_gateID']
+
+        # building the full sequence of edges 
+        coords = []
+        # start at the real gate
+        coords.append(edgesA[0].start)
+        # climb up antenna A
+        coords += [e.end for e in edgesA]
+        # traverse the BFS path (skip duplicate endpoints)
+        coords += path[1:-1]
+        # climb down antenna B *in reverse*
+        coords += [e.start for e in reversed(edgesB)]
+        # back at its real gate
+        coords.append(edgesB[-1].end)
+
+        # store
+        self.chip.networks[(gateA_id, gateB_id)] = coords
+

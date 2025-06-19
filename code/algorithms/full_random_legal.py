@@ -14,14 +14,11 @@ class full_random_legal():
             chip (Chip): the chip containing dimensions, gates, and netlist.
         """
         self.chip = chip
-        self.chip.netlist = self.order_netlist()
         self.name = "RandomLegal"
-
-    def order_netlist(self):
-        """ 
-        in this "simple" version of random, we do not order the netlist! 
-        """
-        return self.chip.netlist
+    
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
     
     def run(self):
         """
@@ -30,6 +27,9 @@ class full_random_legal():
         For each pair of gate coordinates, attempt to build a path via make_netline.
         Successful paths are appended to chip.networks; failed ones are skipped.
         """
+        # optional preprocessing 
+        self.preprocessing()
+
         for coordA, coordB in self.chip.netlist:
             netline = self.make_netline(coordA, coordB)
 
