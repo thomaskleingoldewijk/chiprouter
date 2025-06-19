@@ -12,7 +12,7 @@ import datetime
 # test_chip_path = sys.path.append(os.path.join(directory, "data", "gates&netlists", "test_chip"))
 
 # from code.classes.Visualization import visualize
-from visualization.visualization2 import ShowChip
+from visualization.visualization2 import ShowChip, CSVChipVisualizer
 
 from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
@@ -37,59 +37,65 @@ def get_input(netlist_number):
 
 def main():
 
-    # this call generates gatedict,netlist,dimensions based on number of the netlist
-    # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
-    netlist_number = 9
-    gatedict,netlist,dimensions,chip = get_input(netlist_number)
-    
-    # allowing calling multiple algorithms
-    algorithms = [A_Star]
-    # algorithms = [BreadthFirstSearch]
-    for algo in algorithms: 
-        mychip = Chip(dimensions, netlist, gatedict) 
-        working_algo = algo(mychip)
-        algo_name = working_algo.name
+    if False:
+        # this call generates gatedict,netlist,dimensions based on number of the netlist
+        # possible chip/netlist configurations are chip_0 with netlist_0, _1, _2 or _3, chip_1 with netlist_4, _5 or _6 and chip_2 with netlist_7, _8 or _9]
+        netlist_number = 9
+        gatedict,netlist,dimensions,chip = get_input(netlist_number)
+        
+        # allowing calling multiple algorithms
+        algorithms = [A_Star]
+        # algorithms = [BreadthFirstSearch]
+        for algo in algorithms: 
+            mychip = Chip(dimensions, netlist, gatedict) 
+            working_algo = algo(mychip)
+            algo_name = working_algo.name
 
-        # run the algorithm, and catch any errors if the algorithm is not implemented correctly
-        print(f"Running the algorithm {algo_name} now...")
-        working_algo.run()
+            # run the algorithm, and catch any errors if the algorithm is not implemented correctly
+            print(f"Running the algorithm {algo_name} now...")
+            working_algo.run()
 
-        # except AttributeError: 
-        #     print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
-        #     continue
+            # except AttributeError: 
+            #     print(f"Error for algorithm {algo_name}: please make sure the algorithm {algo} has a method called 'run'.")
+            #     continue
 
-        # create new filename to save the results of each algorithm
-        ct = datetime.datetime.now()
-        ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
+            # create new filename to save the results of each algorithm
+            ct = datetime.datetime.now()
+            ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
 
-        filename = f"results_{algo_name}_on_netlist_number_{netlist_number}_{ct}.csv"
+            filename = f"results_{algo_name}_on_netlist_number_{netlist_number}_{ct}.csv"
 
-        # ensure it saves the results in the proper directory
-        output_path = os.path.join("results", filename)
+            # ensure it saves the results in the proper directory
+            output_path = os.path.join("results", filename)
 
-        # save the results of each algorithm to a file 
-        with open(output_path, "w") as f: 
-            f.write("net,wires\n")
-            # outputing gate ID's and the netlines
-            list_of_nets = []
-            for k, v in mychip.networks.items():
-                f.write(f"\"{k}\", \"{v}\"\n")
-                list_of_nets.append(v)
-            f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
+            # save the results of each algorithm to a file 
+            with open(output_path, "w") as f: 
+                f.write("net,wires\n")
+                # outputing gate ID's and the netlines
+                list_of_nets = []
+                for k, v in mychip.networks.items():
+                    f.write(f"\"{k}\", \"{v}\"\n")
+                    list_of_nets.append(v)
+                f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
 
-            # optional additional prints:  
-            # f.write(f"The netlist is {mychip.netlist}\n")
-            # f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
-            # f.write(f"The gatelist is {mychip.gatelist}\n")
-            # f.write(f"The size is {mychip.dimensions}\n")
-            # f.write(f"The cost is {mychip.cost}\n")
-            # if len(mychip.networks) != len(mychip.netlist): 
-            #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
+                # optional additional prints:  
+                # f.write(f"The netlist is {mychip.netlist}\n")
+                # f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
+                # f.write(f"The gatelist is {mychip.gatelist}\n")
+                # f.write(f"The size is {mychip.dimensions}\n")
+                # f.write(f"The cost is {mychip.cost}\n")
+                # if len(mychip.networks) != len(mychip.netlist): 
+                #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
-        # Visualize the results per algorithm
-        myPlot = ShowChip(dimensions, gatedict, list(mychip.networks.values()))
-        myPlot.display()
+            CSVChipVisualizer.visualize_csv(output_path)
 
+    elif True:
+        # Visualize the results starting from an ouput file
+
+        output_path = 'results/results_AStar_on_netlist_number_9_2025-06-18_17-12-23.csv'
+        CSVChipVisualizer.visualize_csv()
+
+    else:   
         # Visualize heuristic congestion heatmap
         print(f"Computing heuristic heatmap for {algo_name}...")
         h = heuristics(mychip)
@@ -97,12 +103,5 @@ def main():
         h.compute_overlaps()
         h.plot_heatmap()
 
-    
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
