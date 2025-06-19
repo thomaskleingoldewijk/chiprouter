@@ -115,10 +115,10 @@ def main():
         if optimizer_on: 
             name = "After optimization"
         else: 
-            name = "No optimzation used"
+            name = "No optimization used"
         
-        myPlot = ShowChip(name, dimensions, gatedict, list(mychip.networks.values()))
-        myPlot.display()
+        # call visualization from file
+        CSVChipVisualizer.visualize_csv(output_path)
 
     else:   
         # Visualize heuristic congestion heatmap
