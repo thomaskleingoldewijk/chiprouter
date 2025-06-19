@@ -2,6 +2,7 @@ from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
+from code.classes.landingzonepreprocessor import LandingZonePreprocessor
 Coordinate = Tuple[int, int, int]
 
 class BreadthFirstSearch:
@@ -10,12 +11,17 @@ class BreadthFirstSearch:
     def __init__(self, chip: Chip) -> None:
         self.chip = chip
         self.name = "BreadthFirstSearch"
+    
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
 
     def run(self) -> bool:
         """Route all nets in the chip using BFS."""
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
+        self.preprocessing() # passes by default 
 
         for start, end in self.chip.netlist:
             path = self.route(start, end)
@@ -77,3 +83,108 @@ class BreadthFirstSearch:
                 continue
             neighbours.append(edge)
         return neighbours
+    
+
+# -------------------------------------------
+# BFS with Landing Zones heuristic
+# -------------------------------------------
+
+class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
+    """Adds landing zones heuristics, improving performance of BFS."""
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = "BFS_lz"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+        pre = LandingZonePreprocessor(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+    #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
+    # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
+    def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        gateA_id = self.chip.lz_info[start]['original_gateID']
+        gateB_id = self.chip.lz_info[end]['original_gateID']
+
+        # adding the landing lanes to the path (and they have already been added to occupied edges)
+        starting_lane = self.chip.lz_info[start]['assigned_lane']
+        ending_lane = self.chip.lz_info[end]['assigned_lane']
+
+        for a, b in zip(path, path[1:]):
+            self.chip.occupied_edges.append(Edge(a, b))
+
+        ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.start] + [ending_lane.end]
+
+        self.chip.networks[(gateA_id, gateB_id)] = ext_path
+
+    # try it many times, because the landing zones are appointed at random to the gates 
+    def run(self) -> bool:
+        """Route all nets in the chip using BFS."""
+        max_netlines_found = 0
+        best_networks = None
+        best_costs = None
+
+        trials = 50000
+        original_netlist = list(self.chip.netlist)
+
+        for i in range(trials):
+            # reset everything 
+            self.chip.netlist = list(original_netlist)
+            self.chip.networks.clear()
+            self.chip.cost.clear()
+            self.chip.occupied_edges.clear()
+            self.chip.lz_info.clear()
+
+            # start preprocessing 
+            self.preprocessing() # passes by default 
+
+            # run trial 
+            skip_trial = False 
+            for start, end in self.chip.netlist:
+                path = self.route(start, end)
+
+                if path is None:
+                    skip_trial = True 
+                    break 
+                
+                self.store_net(start, end, path)
+                self.chip.cost.append(self.chip.check_cost())
+
+            if skip_trial: 
+                continue # continue to next trial, since it's no valid attempt 
+            
+            # score the valid attempt
+            routed = len(self.chip.networks)
+            if routed > max_netlines_found:
+                max_netlines_found = routed
+                # deep copy so we don’t overwrite it next loop
+                best_networks = dict(self.chip.networks)
+                best_costs    = list(self.chip.cost)
+
+            ###
+            ###
+            ### can be commented out later (if we want to search for the least costly option:)
+            if max_netlines_found > (len(self.chip.netlist) - 4):
+                print("We found all gates!")
+                print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}\n")
+
+                break 
+            
+
+
+        if best_networks is None: 
+            print("We couldn't find any completely valid routing for this chip.")
+            return False
+        
+        self.chip.networks = best_networks
+        self.chip.cost = best_costs
+        print("We found all gates!")
+
+        return True
+
+        
+
+    
