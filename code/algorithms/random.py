@@ -37,7 +37,7 @@ class Random:
                 tuple_both_gates = self.chip.netlist[i]
                 start, end = tuple_both_gates
 
-                print(f"I'm trying to connect gate {start} to gate {end}")
+                #print(f"I'm trying to connect gate {start} to gate {end}")
 
                 # Uses the function to make the netline between these specfiic gates 
                 netline = self.make_netline(start, end)
@@ -90,7 +90,7 @@ class Random:
         while not goal_reached and counter < n:
             
             step = self.make_step(current_coord, end, netline_edges)
-            print(f"Stepping from {current_coord} to {step}, heading to {end}.")
+            #print(f"Stepping from {current_coord} to {step}, heading to {end}.")
 
 
             # Repeats making the netline n times 
@@ -179,7 +179,7 @@ class Random:
     
         # Check if the line only has to move down in z dimension 
         if current_coord[0] == end[0] and current_coord[1] == end[1]:
-            print(f"Hovering over gate...")
+            #print(f"Hovering over gate...")
             # Set dimension to z dimension 
             dimension = 2 
             # make the direction go down  
@@ -189,10 +189,10 @@ class Random:
 
             # check if we can make this step with the current constraints 
             # if self.check_step(current_coord, step, end, netline_edges):
-            print(f"I can go down!")
+            #print(f"I can go down!")
             return step 
 
-            print(f"I cannot go down...")
+            #print(f"I cannot go down...")
             for dim in (0,1):
                 for dir in (-1,1):
                     candidate = [*current_coord]
@@ -214,7 +214,7 @@ class Random:
 
             # check if we can make this step with the current constraints 
             if self.check_step(current_coord, step, end, netline_edges): 
-                print(f"Try x or y randomly")
+                #print(f"Try x or y randomly")
                 return step 
     
         # Change dimension
@@ -228,7 +228,7 @@ class Random:
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end, netline_edges):
-            print(f"Try the other (from x or y)")
+            #print(f"Try the other (from x or y)")
             return step 
 
         # Set dimension to z dimension 
@@ -241,7 +241,7 @@ class Random:
         step[dimension] += direction
                 
         if self.check_step(current_coord, step, end, netline_edges): 
-            print(f"Try up")
+            #print(f"Try up")
             return step 
         
         # try to go down
@@ -250,7 +250,7 @@ class Random:
         step[dimension] += direction
 
         if self.check_step(current_coord, step, end, netline_edges):
-            print(f"Try down")
+            #print(f"Try down")
             return step 
 
         # try to move in opposite direction 
@@ -266,7 +266,7 @@ class Random:
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end, netline_edges):
-            print(f"Try wrong way") 
+            #print(f"Try wrong way") 
             return step 
     
         # Change dimension
@@ -280,7 +280,7 @@ class Random:
 
         # check if we can make this step with the current constraints 
         if self.check_step(current_coord, step, end, netline_edges):
-            print(f"Try wrong way") 
+            #print(f"Try wrong way") 
             return step 
 
         step = None 
