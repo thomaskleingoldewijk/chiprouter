@@ -123,13 +123,12 @@ class AStar():
             neighbours.append(edge)
         return neighbours
     
- class AStarDirectional(AStar):
-    # initialize rabbit as subclass of class A_Star
-    def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, *args, **kwargs) -> None:
-        super().__init__(chip,, *args, **kwargs)
+class AStarDirectional(AStar):
+    ''' initialize AStarDirectional as child of class AStar'''
+    def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, **kwargs) -> None:
+        super().__init__(chip, crossing_penalty=crossing_penalty, **kwargs)
         self.name = "AStarDirectional"
         self.directional_penalty = directional_penalty
-        self.crossing_penalty = crossing_penalty
 
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
         'returns movement cost between both coordinates'
