@@ -1,10 +1,3 @@
-hi! we zijn nu in de fase waarin we de boel willen experimenteren. ik heb een aantal experimenten geschreven. 
-daarvoor moeten we steeds een andere combinaties van algoritmen runnen. 
-maar soms overlappen die met elkaar. voor twee hypothesen moeten we bijvoorbeeld Breadth First Search (BFS)
-één keer runnen. kun je een lijstje maken met de dingen die we moeten runnen? op basis van dit document
-en alles wat je weet van waar we het over hadden al: 
-
-
 ---
 High-level structuur van een experiment. Dit moet een submodule zijn in de main. 
 1. Je wil experiment runnen. 
