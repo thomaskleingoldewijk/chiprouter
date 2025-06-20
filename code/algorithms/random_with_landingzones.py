@@ -16,6 +16,7 @@ class random_with_landingzones(Random):
         pre = LandingZonePreprocessor(self.chip)
         pre.count_connections()
         pre.count_available_edges()
+        pre.choose_landing_zones()
         new_nl = pre.assign_landing_zones()
         self.chip.netlist = new_nl
 

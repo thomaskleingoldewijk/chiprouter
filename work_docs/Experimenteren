@@ -1,0 +1,117 @@
+hi! we zijn nu in de fase waarin we de boel willen experimenteren. ik heb een aantal experimenten geschreven. 
+daarvoor moeten we steeds een andere combinaties van algoritmen runnen. 
+maar soms overlappen die met elkaar. voor twee hypothesen moeten we bijvoorbeeld Breadth First Search (BFS)
+één keer runnen. kun je een lijstje maken met de dingen die we moeten runnen? op basis van dit document
+en alles wat je weet van waar we het over hadden al: 
+
+
+---
+High-level structuur van een experiment. Dit moet een submodule zijn in de main. 
+1. Je wil experiment runnen. 
+2. Die neemt: een algoritme (BFS, A*, BFS_lz, Random, Random_manhattan, etc). 
+En het aantal keer dat je dat wil runnen. 
+Voor sommige algoritmes is dat 1 keer, zoals voor BFS of A* gezien het deterministische karakter. 
+Output. Dan krijg je als output het CHIP object; de beste versie van die trials. 
+Beste is: meeste gates geconnect. 
+Als evenveel gates zijn geconnect (bv omdat die ze allemaal heeft), dan die met de laagste kosten. 
+Standaard draai je experiment op de vijfde chip (medium)/netlist 5 voor 10000 keer. 
+4. Dan wegschrijven (vóór optimizen)
+5. Daarna of je dát (beste) chip-object wil optimizen of niet.
+Bij optimizen krijg je ook weer een (aangepast) chip object. 
+6. Daarna ook weer wegschrijven (na optimizen) 
+Hoe wegschrijven? In één outputfile wegschrijven, en daarboven dan de verwachte uitkomsten, en daaronder wat wij willen wegschrijven. 
+7. Daarna evt. DIE output CHIP van de optimizer weer door een algoritme zoals A* halen. 
+
+--- 
+Wat willen we altijd wegschrijven? 
+1. Hoe lang het duurde om de beste trial v/d trials te vinden. 
+2. Hoe lang de trials in totaal duurde. 
+3. Hoeveel gates er zijn gelegd. En hoe groot dat is als percentage van de totale gates. 
+4. De kosten van de gehele chip. 
+5. Wat zijn de kosten per gate? Zodat we ook niet-valide oplossingen kunnen vergelijken. 
+6. Welke netlines zijn wel en niet gelegd? 
+7. De volgorde van de netlines van die chip. 
+8. **na tweede keer wegschrijven: Na hoeveel iteraties was er geen verbetering meer? 
+---
+
+Experimenten. 
+1. ------------------------------
+- Vraag? 
+Welke combinaties van algoritmen en heuristieken geeft ons de beste score op chip 5? 
+- Hypothese? 
+Ofwel A*+hillclimber, of A*+hillclimber+heuristiek. 
+- Hoe testen? 
+Proberen A*+hillclimber te testen op chip 5 (iteraties kunnen anders zijn dan 10000, afhankelijk van wensen van hillclimber.)
+Eerst A*+heuristiek+hillclimber (nieuw algoritme/class, not te schrijven), daarna hillclimber op die networks-lijst testen op chip 5. 
+
+2. ------------------------------
+- Vraag? 
+In hoeverre helpen heuristieken bij de ordering van de netlist? 
+- Hypothese? 
+Kan kosten aanzienlijk verlagen. 
+- Hoe testen? 
+BFS. 
+BFS plus hillclimber. Trials niet belangrijk.  
+Met Density de netlist shuffelen en dan BFS draaien op die netlist.
+
+3. ------------------------------
+- Vraag? 
+Bij welke initialisatie kan hillclimber de kosten het beste verlagen? 
+- Hypothese? 
+Random_manhattan. 
+- Hoe testen? 
+Random (10000 keer draaien) + hillclimber. 
+Random_manhatten (10000 keer draaien) + hillclimber. 
+A* (1 trial) + hillclimber
+BFS (1 trial) + hillclimber
+
+4. ------------------------------
+- Vraag? 
+Helpen antennes bij het verlagen van de kosten? 
+- Hypothese? 
+Ja, omdat je congestie naar boven drukt. 
+- Hoe testen? 
+BFS (1 keer)
+BFS met landing zones (10000 keer)
+BFS met antennes (10000 keer)
+
+5. ------------------------------
+- Vraag? 
+Is er een ideale ordering van de netlist, los van de algoritmes? 
+- Hypothese? 
+Nee, dat verschilt per algoritme. 
+- Hoe testen? 
+BFS (1 keer) terwijl we de netlist blijven shuffelen. Beste resultaat wegschrijven. 
+A* (1 keer) terwijl we de netlist blijven shuffelen. Beste resultaat wegschrijven. 
+
+
+
+x. ------------------------------
+Andere experimenten die we willen doen: 
+... 
+Als er een beste netlist uit experiment 5 komt, kunnen we daar nog hillclimber op toepassen. 
+
+
+Runnen: 
+"""Als we onze vragen willen testen, dan moeten we de volgende runs doen:"""
+Random (10000 keer draaien) + hillclimber. 
+Random_manhatten (10000 keer draaien) + hillclimber. 
+A* (1 trial) + hillclimber
+A*+heuristiek+hillclimber (nieuw algoritme/class, not te schrijven), daarna hillclimber op die networks-lijst testen op chip 5. 
+BFS (1 keer)
+BFS (1 trial) + hillclimber
+BFS met landing zones (10000 keer)
+BFS met antennes (10000 keer)
+BFS+heuristiek (10000 trials) +hillclimber
+Met Density de netlist shuffelen en dan BFS draaien op die netlist.
+Met A* de netlist shuffelen en dan BFS draaien op die netlist.
+BFS (1 keer) terwijl we de netlist blijven shuffelen. 
+A* (1 keer) terwijl we de netlist blijven shuffelen. 
+
+
+To-do hiervoor. 
+- nog de experiment functie schrijven (Camille) 
+- A* + heuristieken implementeren (Thomas/Niek)
+
+
+
