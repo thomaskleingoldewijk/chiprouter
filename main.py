@@ -327,7 +327,6 @@ def get_input(netlist_number):
         # run the algorithm, and catch any errors if the algorithm is not implemented correctly
         print(f"Running the algorithm {algo_name} now...")
         working_algo.run()
-        print(mychip.lz_info)
 
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost before optimization is: {mychip.check_cost()}")

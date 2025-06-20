@@ -199,14 +199,19 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
 
                 # adding antennas to all valid landing zones
                 # choosing antenna-length at random
+                # antennas start with a valid neighbour (landing zone)
                 antenna = [edge]
-                ant_length = random.randint(1,7)
-                ant_coord = end 
-                xa, ya, za = ant_coord
+
+                # now, we add the antenna of length 1-7 to that landing zone 
+                ant_length = random.randint(1, 7)
+                ant_coord = end
                 for i in range(ant_length):
-                     ant_edge = Edge(ant_coord, (xa,ya,za+i))
-                     ant_coord = (ant_coord[0], ant_coord[1], ant_coord[2]+1)
-                     antenna.append(ant_edge)
+                    next_coord = (ant_coord[0], ant_coord[1], ant_coord[2] + 1)
+                    if not (0 <= next_coord[2] < L):
+                        break
+                    ant_edge = Edge(ant_coord, next_coord)
+                    antenna.append(ant_edge)
+                    ant_coord = next_coord
 
                 # convert list to tuples so that we can add it to the set 
                 antenna = tuple(antenna)

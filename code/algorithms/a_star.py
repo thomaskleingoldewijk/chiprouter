@@ -11,7 +11,7 @@ from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
 Coordinate = Tuple[int, int, int]
 
-class AStar():
+class AStar:
     '''AStar router for Chip.'''
 
     def __init__(self, chip: Chip, crossing_penalty=300, **kwargs) -> None:
