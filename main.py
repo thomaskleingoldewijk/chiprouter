@@ -15,7 +15,7 @@ from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import AStar, AStarDirectional
 from code.algorithms.hill_climber import hill_climber
-from code.classes.density import density
+from code.classes.density import Density
 
 def main():
     '''
@@ -155,14 +155,12 @@ def analyze_nets():
         gate_density = (manhattan_length * gate_count_in_rect)/rectangle_size
 
         avg_rectangle_occupancy = manhattan_length / rectangle_size
-        avg_global_density = 999'
+        avg_global_density = '999'
         
         # place_holder for point_density
         point_density = '999'
 
         count_crossing_netlines()
-
-
 
         net_data.append({
             'net_id' : i,
@@ -172,9 +170,9 @@ def analyze_nets():
             'rectangle_size': rectangle_size,
             'gate_count_in_rect': gate_count_in_rect,
             'gate_density': gate_density,
-            'point_density': point_density
-            'avg_rectangle_occupancy'   : avg_rectangle_occupancy
-            'avg_global_density'        : avg_global_density
+            'point_density': point_density,
+            'avg_rectangle_occupancy'   : avg_rectangle_occupancy,
+            'avg_global_density'        : avg_global_density,
             'number_crossing'           : number_crossing
         })
         df = pd.DataFrame(net_data)
