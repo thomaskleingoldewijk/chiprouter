@@ -44,7 +44,7 @@ Deadlines:
     3.  Wishlist: 
         
         1.  Visualisatie aanpassen -> visualiseren wanneer de pathfinder vastloopt. Dat kunnen we ook voor de presentatie gebruiken. M.n. relevant voor de algoritmes die ook niet-valide oplossingen vinden/die vastlopen, zoals het Random algorithm. Kan ook nuttig zijn voor de tussentijdse pogingen van bv BFS, om te laten zien dat die soms spaak loopt. 
-        2. nets individueel plotten, vergelijken oplossingen (visueel en quantitatief)
+        2. nets individueel plotten, vergelijken oplossingen (visueel en quantitatief), shortest plot, squares
             
 3.  Thomas.
     
@@ -53,18 +53,13 @@ Deadlines:
         1.  BFS
             
     2.  Nog doen: 
-        
-        1.  Density heuristic 
-            
+        1.  Density heuristic  
         2.  Beam heuristic
-            
         3.  Landingsbanen
-            
-        4.  Boxes algorithm verbeteren 
-            
+        4.  Boxes algorithm verbeteren
         5.  Met random seed werken? 
-            
         6.  Zie github
+        7.  Probeer om de landingsbanen toe te passen op A*
             
 
 **Wat moeten we dan nog doen (wat niet in de individuele onderdelen is)?** 

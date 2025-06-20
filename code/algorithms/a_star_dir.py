@@ -14,10 +14,11 @@ Coordinate = Tuple[int, int, int]
 class A_Star_dir:
     '''A_star router for Chip with directional layers'''
 
-    def __init__(self, chip: Chip, directional_penalty=True) -> None:
+    def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=False) -> None:
         self.chip = chip
         self.name = "A_Star_dir"
         self.directional_penalty = directional_penalty
+        self.crossing_penalty = crossing_penalty
 
     def run(self) -> bool:
         """Route all nets in the chip using AStar."""

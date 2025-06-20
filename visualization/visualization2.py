@@ -97,10 +97,15 @@ class CSVChipVisualizer:
 		# Read file
 		with open(final_path, 'r') as file:
 			lines = file.readlines()
+			print(f'tijdelijk: {final_path}')
 		
 		nets = []
 		# loop over the lines, skipping the first and last line
-		for i,line in enumerate(lines[1:-1], start=2):
+		for i,line in enumerate(lines[1:], start=2):
+			if line[:4].lower() == 'chip':
+				chip_info = line.strip().split(',')[0]
+				break
+
 			try:
 				_, coords_str =  line.strip().split('", "')
 				coords_str = coords_str.strip().rstrip('"').lstrip('"')
@@ -108,11 +113,10 @@ class CSVChipVisualizer:
 				nets.append(coord_list)
 			except (ValueError, SyntaxError) as e:
 				print(f'WARNING: Line {i} failed to parse line:\n {line.strip()}\n Error: {e}')
-				print(f'in file: {path}')
-				print('Function will ignore this net and continue with next line of file.')
+				print(f'Skipping this net in file: {path}')
 
 		# get chip info
-		chip_info = lines[-1].strip().split(',')[0]
+
 		if not chip_info.startswith('chip_') or '_net_' not in chip_info:
 			print(f'WARNING: Unexpected format in last line: { chip_info}')
 			print(f'on last line of: {path}')
@@ -141,7 +145,7 @@ class CSVChipVisualizer:
 		gatedict = ChipParser.read_gates(f'{datapath}/print_{chip[5:]}.csv')
 		dimensions = ChipParser.read_chip_dimensions(f'{datapath}/{chip}_size.csv')
 		
-		myPlot = ShowChip(dimensions, gatedict, nets)
+		myPlot = ShowChip(" ",dimensions, gatedict, nets)
 		myPlot.display()
 
 

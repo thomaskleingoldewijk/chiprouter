@@ -11,13 +11,13 @@ from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
 Coordinate = Tuple[int, int, int]
 
-class A_Star:
-    '''A_star router for Chip.'''
+class AStar:
+    '''AStar router for Chip.'''
 
-    def __init__(self, chip: Chip, directional_penalty=False) -> None:
+    def __init__(self, chip: Chip, crossing_penalty=300, **kwargs) -> None:
         self.chip = chip
         self.name = "AStar"
-        self.directional_penalty = directional_penalty
+        self.crossing_penalty = crossing_penalty
 
     def run(self) -> bool:
         """Route all nets in the chip using AStar."""
@@ -89,18 +89,11 @@ class A_Star:
         dx, dy, dz = neighbour[0] - current[0], neighbour[1] - current[1], neighbour[2] - current[2]
         penalty = 1
 
-        # if directional penalty is True: 10 is added to the cost if moving in the non-layer direction
-        if self.directional_penalty:
-            if dx != 0 and current[2] % 2 == 0:
-                penalty += 10
-            if dy != 0 and current[2] % 2 ==1:
-                penalty += 10
-
         # add penalty 300 if neighbour is in occupied edges list (indicates extra crossing)
         if neighbour != goal:
             for edge in self.chip.occupied_edges:
                 if neighbour == edge.end:
-                    penalty += 300
+                    penalty += self.crossing_penalty
                     break
 
         # PLACEHOLDER here we can add code to avoid busy areas by introducing extra penalties.
@@ -129,3 +122,32 @@ class A_Star:
                 continue
             neighbours.append(edge)
         return neighbours
+    
+class AStarDirectional(AStar):
+    ''' initialize AStarDirectional as child of class AStar'''
+    def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, **kwargs) -> None:
+        super().__init__(chip, crossing_penalty=crossing_penalty, **kwargs)
+        self.name = "AStarDirectional"
+        self.directional_penalty = directional_penalty
+
+    def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
+        'returns movement cost between both coordinates'
+        dx, dy, dz = neighbour[0] - current[0], neighbour[1] - current[1], neighbour[2] - current[2]
+        penalty = 1
+
+        # self.directional_penalty is added to the cost if moving in the non-layer direction
+        if dx != 0 and current[2] % 2 == 0:
+            penalty += self.directional_penalty
+        if dy != 0 and current[2] % 2 ==1:
+            penalty += self.directional_penalty
+
+        # add crossing_penalty if neighbour is in occupied edges list (indicates extra crossing)
+        if neighbour != goal:
+            for edge in self.chip.occupied_edges:
+                if neighbour == edge.end:
+                    penalty += self.crossing_penalty
+                    break
+
+        # PLACEHOLDER here we can add code to avoid busy areas by introducing extra penalties.
+
+        return penalty
