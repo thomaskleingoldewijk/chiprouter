@@ -235,7 +235,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
     if optimize == 'y':
         algorithm = AStar
-        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=200, max_no_improvement=50)
+        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10000, max_no_improvement=500)
         netlist_order_start = copy.deepcopy(netlist)
 
         optimized_chip, netlist_order_end = optimizer.run()
