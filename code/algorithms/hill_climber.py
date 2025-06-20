@@ -9,7 +9,7 @@ from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:
 
-    def __init__(self, chip, netlist_order, algorithm, max_iterations=500, max_no_improvement=50, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.05):
+    def __init__(self, chip, netlist_order, algorithm, max_iterations=500, max_no_improvement=50, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.1):
         self.chip = chip
         self.netlist_order = netlist_order
         self.percentage = percentage

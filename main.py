@@ -27,6 +27,7 @@ def main():
         'AStar': 'AStar(mychip, crossing_penalty=300)',
         'AStarDirectional': 'AStarDirectional(mychip, crossing_penalty=300, directional_penalty=5)',
         'Random': 'Random(mychip)',
+        'Breadth first search': 'BreadthFirstSearch(mychip)',
         'Back to main menu': 'return'
     }
     output_path = os.path.join("results", 'results_AStar_on_netlist_number_3_2025-06-18_17-53-24.csv')
@@ -252,6 +253,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
         optimized_chip, netlist_order_end = optimizer.run()
         optimizer.plot_cost_vs_iterations()
+        cost_list = optimizer.cost_iterations
 
         print("Hill Climber optimization completed.")
         mychip = optimized_chip
@@ -259,13 +261,13 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost after optimization is: {mychip.check_cost()}")
 
-        output_path = output_results(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start)
+        output_path = output_results(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
         
         CSVChipVisualizer.visualize_csv(output_path)
 
     return None
 
-def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_order_end=None, netlist_order_start=None):
+def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_order_end=None, netlist_order_start=None, cost_list=None):
     import os
     import datetime
     
@@ -300,6 +302,7 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
         if optimize == 'y':
             f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             f.write(f"The cost is {mychip.check_cost()}\n")
+            f.write(f"The cost at each iteration is: {cost_list}")
             if netlist_order_end is not None:
                 f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
                 f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
