@@ -26,6 +26,7 @@ def main():
     algorithms = {
         'AStar': 'AStar(mychip, crossing_penalty=300)',
         'AStarDirectional': 'AStarDirectional(mychip, crossing_penalty=300, directional_penalty=5)',
+        'Random': 'Random(mychip)',
         'Back to main menu': 'return'
     }
     output_path = os.path.join("results", 'results_AStar_on_netlist_number_3_2025-06-18_17-53-24.csv')
@@ -229,6 +230,17 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     print(mychip.lz_info)
     print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
     print(f"The cost before optimization is: {mychip.check_cost()}")
+
+    stop_counter = 0
+    while len(mychip.networks) != len(mychip.netlist) and stop_counter < 100:
+        print('Trying again to find all the netlines')
+        working_algo.run()
+        print(f'Running the algorithm {working_algo.name} now ...')
+        stop_counter += 1
+
+    if stop_counter == 100: 
+        print(f"The algorithm {working_algo.name} could not make all the netlines")
+
 
     output_path = output_results(mychip,algorithm_name,netlist_number, chip, optimize)
     #CSVChipVisualizer.visualize_csv(output_path)
