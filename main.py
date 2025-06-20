@@ -248,7 +248,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
     if optimize == 'y':
         algorithm = AStar
-        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10000, max_no_improvement=500)
+        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10, max_no_improvement=100)
         netlist_order_start = copy.deepcopy(netlist)
 
         optimized_chip, netlist_order_end = optimizer.run()
@@ -303,6 +303,7 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
             f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             f.write(f"The cost is {mychip.check_cost()}\n")
             f.write(f"The cost at each iteration is: {cost_list}")
+            
             if netlist_order_end is not None:
                 f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
                 f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
