@@ -86,49 +86,55 @@ class LandingZonePreprocessor():
         return lz_info
 
     def choose_landing_zones(self):
-        """Pick a landing zone (can be multiple edges) for each gate. 
-        Actually assigning the landing zones is passed to another function.
-        By default, this is a random procedure, so calling it multiple times
-        will give different results (with different associated costs)."""
+        """Pick a unique landing zone edge for every connection."""
 
-        for coordA, coordB in self.chip.netlist:             
-                
-                valid_neighboursA = self.chip.lz_info[coordA]['coordinates'] # list of edge objects
-                valid_neighboursB = self.chip.lz_info[coordB]['coordinates'] # list of edge objects
-            
+        # keep track of which edges have already been claimed per gate
+        reserved: Dict[Tuple[int, int, int], Set[Edge]] = {
+            gate: set() for gate in self.chip.gatelist_reversed
+        }
+
+        # mapping from original connection to the chosen landing edges
+        self.chip.connection_lanes: Dict[Tuple[Tuple[int, int, int], Tuple[int, int, int]], Tuple[Edge, Edge]] = {}
+
+        for coordA, coordB in self.chip.netlist:
+
+                valid_neighboursA = [e for e in self.chip.lz_info[coordA]['coordinates'] if e not in reserved[coordA]]
+                valid_neighboursB = [e for e in self.chip.lz_info[coordB]['coordinates'] if e not in reserved[coordB]]
+
                 assert valid_neighboursA, "Gate A does not seem to have valid landing zones, so this chip seems impossible..."
                 assert valid_neighboursB, "Gate B does not seem to have valid landing zones, so this chip seems impossible..."
 
-                # landing lanes can later be generalized 
-                landing_lane_A = random.choice(list(valid_neighboursA)) # is an edge object
-                landing_lane_B = random.choice(list(valid_neighboursB)) # is an edge object
+                landing_lane_A = random.choice(list(valid_neighboursA))
+                landing_lane_B = random.choice(list(valid_neighboursB))
 
-                # add info to dictionary, landing lanes can be multiple edges as well (lists of edge objects)
-                self.chip.lz_info[coordA]['assigned_lane'] = landing_lane_A
-                self.chip.lz_info[coordB]['assigned_lane'] = landing_lane_B
+                reserved[coordA].add(landing_lane_A)
+                reserved[coordB].add(landing_lane_B)
 
-        lz_info = self.chip.lz_info
-        return lz_info
+                self.chip.connection_lanes[(coordA, coordB)] = (landing_lane_A, landing_lane_B)
+
+        return self.chip.connection_lanes
 
     
-    def assign_landing_zones(self): 
-        """Actually assign the landing zones to each gate."""
+    def assign_landing_zones(self):
+        """Assign the landing zones chosen for each connection."""
 
-        # make copy and clear original netlist  
+        self.chip.lzcoord_to_lane: Dict[Tuple[int, int, int], Edge] = {}
+
         original_netlist = list(self.chip.netlist)
-        self.chip.netlist = [] 
-        for coordA, coordB in original_netlist:   
+        self.chip.netlist = []
+        for coordA, coordB in original_netlist:
 
-                # already occupy the edges
-                landing_lane_A = self.chip.lz_info[coordA]['assigned_lane']
-                landing_lane_B = self.chip.lz_info[coordB]['assigned_lane']
+                landing_lane_A, landing_lane_B = self.chip.connection_lanes[(coordA, coordB)]
+
                 self.chip.occupied_edges.append(landing_lane_A)
                 self.chip.occupied_edges.append(landing_lane_B)
 
-                # change the target destinations in the netlist 
-                new_coordA = landing_lane_A.end # edge is defined with gate as starting point (see above)
-                new_coordB = landing_lane_B.end # edge is defined with gate as starting point (see above) 
+                new_coordA = landing_lane_A.end
+                new_coordB = landing_lane_B.end
                 self.chip.netlist.append((new_coordA, new_coordB))
+
+                self.chip.lzcoord_to_lane[new_coordA] = landing_lane_A
+                self.chip.lzcoord_to_lane[new_coordB] = landing_lane_B
 
                 # add new landing lonze coords to dictionary
                 for newcoord in [new_coordA, new_coordB]:
@@ -230,28 +236,30 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
         lz_info = self.chip.lz_info
         return lz_info
 
-    def assign_landing_zones(self): 
+    def assign_landing_zones(self):
         """Actually assign the landing zones to each gate."""
 
-        # make copy and clear original netlist  
-        original_netlist = list(self.chip.netlist)
-        self.chip.netlist = [] 
-        for coordA, coordB in original_netlist:   
+        self.chip.lzcoord_to_lane: Dict[Tuple[int, int, int], Tuple[Edge]] = {}
 
-                # already occupy the edges
-                landing_lane_A = self.chip.lz_info[coordA]['assigned_lane']
-                landing_lane_B = self.chip.lz_info[coordB]['assigned_lane']
+        original_netlist = list(self.chip.netlist)
+        self.chip.netlist = []
+        for coordA, coordB in original_netlist:
+
+                landing_lane_A, landing_lane_B = self.chip.connection_lanes[(coordA, coordB)]
 
                 for e in landing_lane_A:
                     self.chip.occupied_edges.append(e)
                 for e in landing_lane_B:
                     self.chip.occupied_edges.append(e)
 
-                # change the target destinations in the netlist 
+                # change the target destinations in the netlist
                 new_coordA = landing_lane_A[-1].end
                 new_coordB = landing_lane_B[-1].end
 
                 self.chip.netlist.append((new_coordA, new_coordB))
+
+                self.chip.lzcoord_to_lane[new_coordA] = landing_lane_A
+                self.chip.lzcoord_to_lane[new_coordB] = landing_lane_B
 
                 # add new landing lonze coords to dictionary
                 for newcoord in [new_coordA, new_coordB]:

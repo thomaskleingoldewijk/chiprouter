@@ -53,11 +53,10 @@ Deadlines:
         1.  BFS
             
     2.  Nog doen: 
-        1.  Density heuristic  
+        1.  xDensity heuristic  
         2.  Beam heuristic
-        3.  Landingsbanen
+        3.  xLandingsbanen
         4.  Boxes algorithm verbeteren
-        5.  Met random seed werken? 
         6.  Zie github
         7.  Probeer om de landingsbanen toe te passen op A*
             
