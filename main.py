@@ -14,9 +14,9 @@ from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_search import *
-from code.algorithms.a_star import AStar, AStarDirectional
+from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
-from code.classes.density import Density
+from code.classes.Density import Density
 
 def main():
     '''
@@ -28,11 +28,13 @@ def main():
         'AStarDirectional': 'AStarDirectional(mychip, crossing_penalty=300, directional_penalty=5)',
         'Random': 'Random(mychip)',
         'Breadth first search': 'BreadthFirstSearch(mychip)',
+        'AStar with Landing Zones': 'AStar_lz(mychip)',
+        'AStar with Antennas': 'AStar_lz_plus(mychip)', 
         'Back to main menu': 'return'
     }
     output_path = os.path.join("results", 'results_AStar_on_netlist_number_3_2025-06-18_17-53-24.csv')
 
-    # dictionary containing menu options
+    # dictionary containing m4enu options
     options ={
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
@@ -228,7 +230,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         return
     print(f'Running the algorithm {working_algo.name} now ...')
     
-    print(mychip.lz_info)
+    # print(mychip.lz_info)
     print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
     print(f"The cost before optimization is: {mychip.check_cost()}")
 

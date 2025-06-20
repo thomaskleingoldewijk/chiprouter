@@ -9,7 +9,13 @@ import heapq
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
+from code.classes.landingzonepreprocessor import * 
 Coordinate = Tuple[int, int, int]
+
+# -------------------------------------------
+# A* regular
+# -------------------------------------------
+
 
 class AStar:
     '''AStar router for Chip.'''
@@ -19,11 +25,16 @@ class AStar:
         self.name = "AStar"
         self.crossing_penalty = crossing_penalty
 
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
+
     def run(self) -> bool:
         """Route all nets in the chip using AStar."""
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
+        self.preprocessing() # passes by default 
 
         for start, end in self.chip.netlist:
             path = self.route(start, end)
@@ -123,6 +134,11 @@ class AStar:
             neighbours.append(edge)
         return neighbours
     
+# -------------------------------------------
+# A* directional
+# -------------------------------------------
+
+
 class AStarDirectional(AStar):
     ''' initialize AStarDirectional as child of class AStar'''
     def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, **kwargs) -> None:
@@ -151,3 +167,105 @@ class AStarDirectional(AStar):
         # PLACEHOLDER here we can add code to avoid busy areas by introducing extra penalties.
 
         return penalty
+    
+
+# -------------------------------------------
+# A* with Landing Zones heuristic
+# -------------------------------------------
+
+class AStar_lz(AStar):
+    def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=4, **kwargs) -> None:
+        super().__init__(chip, crossing_penalty=crossing_penalty, **kwargs)
+        self.name = "AStar_lz"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+        pre = LandingZonePreprocessor(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        pre.choose_landing_zones()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+    #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
+    # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
+    def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        gateA_id = self.chip.lz_info[start]['original_gateID']
+        gateB_id = self.chip.lz_info[end]['original_gateID']
+
+        # adding the landing lanes to the path (and they have already been added to occupied edges)
+        starting_lane = self.chip.lzcoord_to_lane[start]
+        ending_lane = self.chip.lzcoord_to_lane[end]
+
+        # when adding a path, we need to add the extra landing-zone edges as well 
+        ext_path = [
+            starting_lane.start,
+            starting_lane.end,
+            *path,
+            ending_lane.start,
+            ending_lane.end
+        ]
+
+        # strictly, this is not necessary, because the preprocessor already stores the occupied edges of landing zones
+        for a, b in zip(path, path[1:]):
+            self.chip.occupied_edges.append(Edge(a, b))
+        self.chip.occupied_edges.append(starting_lane)
+        self.chip.occupied_edges.append(ending_lane)
+
+
+        self.chip.networks[(gateA_id, gateB_id)] = ext_path
+
+
+# -------------------------------------------
+# A* with Landing Zones heuristic plus antenna's 
+# -------------------------------------------
+
+class AStar_lz_plus(AStar_lz): # inherits the A* landing zones algorithm
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = f"AStar_lz_plus"
+
+    def preprocessing(self):
+        """Override the default preprocessing before routing."""
+
+        pre = LandingZonePreprocessor_Plus(self.chip)
+        pre.count_connections()
+        pre.count_available_edges()
+        pre.choose_landing_zones()
+        new_nl = pre.assign_landing_zones()
+        self.chip.netlist = new_nl
+
+
+    def store_net(self, start, end, path):
+        """Override default storing of nets of BFS_lz, to handle combinations of edges, instead of only edge objects (single landing zones)."""
+        # dictionary with all the landing zone info 
+        infoA = self.chip.lz_info[start]
+        infoB = self.chip.lz_info[end]
+
+        # antenna's 
+        routeA = infoA['assigned_lane']
+        routeB = infoB['assigned_lane']
+
+        # normalize to tuples of Edges
+        edgesA = routeA if isinstance(routeA, tuple) else (routeA,)
+        edgesB = routeB if isinstance(routeB, tuple) else (routeB,)
+
+        # original gate IDs
+        gateA_id = infoA['original_gateID']
+        gateB_id = infoB['original_gateID']
+
+        # building the full sequence of coordinates:
+        # gate A -> antenna A -> BFS path -> antenna B -> gate B
+        coords = [edgesA[0].start]
+        coords += [e.end for e in edgesA]
+        coords += path[1:]
+        coords += [e.start for e in reversed(edgesB)]
+
+        # store the occupied edges for this path
+        for a, b in zip(coords, coords[1:]):
+            edge = Edge(a, b)
+            if edge not in self.chip.occupied_edges:
+                self.chip.occupied_edges.append(edge)
+
+        # save the coordinate sequence
+        self.chip.networks[(gateA_id, gateB_id)] = coords

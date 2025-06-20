@@ -35,7 +35,7 @@ Welke combinaties van algoritmen en heuristieken geeft ons de beste score op chi
 Ofwel A*+hillclimber, of A*+hillclimber+heuristiek. 
 - Hoe testen? 
 Proberen A*+hillclimber te testen op chip 5 (iteraties kunnen anders zijn dan 10000, afhankelijk van wensen van hillclimber.)
-Eerst A*+heuristiek+hillclimber (nieuw algoritme/class, not te schrijven), daarna hillclimber op die networks-lijst testen op chip 5. 
+Eerst A*+heuristiek+hillclimber (nieuw algoritme/class, nog te schrijven), daarna hillclimber op die networks-lijst testen op chip 5. 
 
 2. ------------------------------
 - Vraag? 
