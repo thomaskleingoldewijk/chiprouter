@@ -234,7 +234,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
     if optimize == 'y':
         algorithm = AStar
-        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=20)
+        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=200, max_no_improvement=50)
 
         optimized_chip, netlist_order_end = optimizer.run()
         optimizer.plot_cost_vs_iterations()
