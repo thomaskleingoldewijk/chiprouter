@@ -2,6 +2,7 @@
 import os, sys
 import datetime
 import numpy as np
+import copy 
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -230,11 +231,12 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     print(f"The cost before optimization is: {mychip.check_cost()}")
 
     output_path = output_results(mychip,algorithm_name,netlist_number, chip, optimize)
-    CSVChipVisualizer.visualize_csv(output_path)
+    #CSVChipVisualizer.visualize_csv(output_path)
 
     if optimize == 'y':
         algorithm = AStar
-        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=200, max_no_improvement=50)
+        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=20, max_no_improvement=50)
+        netlist_order_start = copy.deepcopy(netlist)
 
         optimized_chip, netlist_order_end = optimizer.run()
         optimizer.plot_cost_vs_iterations()
@@ -245,13 +247,13 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost after optimization is: {mychip.check_cost()}")
 
-        output_path = output_results(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end)
+        output_path = output_results(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start)
         
         CSVChipVisualizer.visualize_csv(output_path)
 
     return None
 
-def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_order_end=None):
+def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_order_end=None, netlist_order_start=None):
     import os
     import datetime
     
@@ -284,10 +286,13 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
         #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
         if optimize == 'y':
+            f.write(f"The after optimalisation: \n")
             f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
             f.write(f"The cost is {mychip.check_cost()}\n")
             if netlist_order_end is not None:
+                f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
                 f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
+                
     return output_path
 
 def get_input(netlist_number):
