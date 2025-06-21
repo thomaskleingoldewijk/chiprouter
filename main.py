@@ -139,7 +139,7 @@ def run_experiment():
     if optimize == 'y':
         print("Starting the optimizer using hill climber now...")
         algorithm = AStar
-        optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10, max_no_improvement=100)
+        optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10000, max_no_improvement=300)
         netlist_order_start = copy.deepcopy(netlist)
 
         optimized_chip, netlist_order_end = optimizer.run()
@@ -326,7 +326,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
     if optimize == 'y':
         algorithm = AStar
-        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10, max_no_improvement=100)
+        optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10000, max_no_improvement=500)
         netlist_order_start = copy.deepcopy(netlist)
 
         optimized_chip, netlist_order_end = optimizer.run()
