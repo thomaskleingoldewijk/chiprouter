@@ -95,7 +95,7 @@ class Random:
 
             # Repeats making the netline n times 
             if step == None: # step == None means our pathfinder got stuck
-                print("could not find an appropiate path")
+                #print("could not find an appropiate path")
                 step = start
                 counter += 1
                 netline = [start]
@@ -109,7 +109,7 @@ class Random:
                 netline_edges.append(tuple_edge_reversed) 
 
             if counter == n: 
-                print("no possible path for this netlist")
+                #print("no possible path for this netlist")
                 return None
 
             # Updates to new current location after a step was made 
@@ -118,7 +118,7 @@ class Random:
             # End goal is reached when start has the same coords as end
             if current_coord == tuple(end): # current_coord should not be packed, since it is already a tuple
                 goal_reached = True 
-                print('goal reached')
+                #print('goal reached')
 
         # occupy edges of whole netline
         for edge in netline_edges: 

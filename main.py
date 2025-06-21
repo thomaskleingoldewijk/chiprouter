@@ -16,7 +16,7 @@ from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
-from code.classes.Density import Density
+from code.classes.density import Density
 
 def main():
     '''
@@ -39,7 +39,7 @@ def main():
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
         'Visualize from file dialog': visualize_from_file_dialog,
-        'Run Experiment (not implemented)': run_experiment,
+        'Run Experiment': run_experiment,
         'Visualize Manhattan Boxes': visualize_manhattan_boxes,
         'Visualize Birdnets': visualize_birdnets,
         'Analyze net complexity': analyze_nets,
@@ -76,7 +76,83 @@ def visualize_known_file(output_path):
     CSVChipVisualizer.visualize_csv(output_path)
 
 def run_experiment():
-    pass
+    print("\n--- RUNNING EXPERIMENT ---")
+
+    # Select netlist
+    netlist_number = int(input("Enter netlist_number (1-9): "))
+    gatedict, netlist, dimensions, chip = get_input(netlist_number)
+
+    # Select trials
+    trials = int(input("How many trials do you want to run? "))
+
+    # Select algorithm
+    algorithms = {
+        'AStar': AStar,
+        'AStarDirectional': AStarDirectional,
+        'Random': Random,
+        'BreadthFirstSearch': BreadthFirstSearch,
+        'AStar with Landing Zones': AStar_lz,
+        'AStar with Antennas': AStar_lz_plus
+    }
+
+    print("\nChoose algorithm:")
+    for i, name in enumerate(algorithms, 1):
+        print(f"{i}. {name}")
+    choice = int(input("> "))
+    algorithm_name = list(algorithms.keys())[choice - 1]
+    AlgorithmClass = algorithms[algorithm_name]
+
+    optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=n)').strip()
+
+    best_chip = None
+    best_result = (-1, float('inf'))
+
+    for i in range(trials):
+        print(f"\nTrial {i + 1}/{trials}")
+
+        mychip = Chip(dimensions, copy.deepcopy(netlist), copy.deepcopy(gatedict))
+        algo = AlgorithmClass(mychip)
+
+        try:
+            algo.run()
+        except Exception as e:
+            print(f"Error during trial {i + 1}: {e}")
+            continue
+
+        networks_found = len(mychip.networks)
+        cost = mychip.check_cost()
+
+        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost}")
+
+        if networks_found > best_result[0]:
+            best_chip = mychip
+            best_result = (networks_found, cost) 
+
+        elif networks_found == best_result[0] and cost < best_result[1]:
+            best_chip = mychip
+            best_result = (networks_found, cost)
+    
+    print("Best result:")
+    print(f"Netlines: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
+    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n')
+
+    if optimize == 'y':
+        print("Starting the optimizer using hill climber now...")
+        algorithm = AStar
+        optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10, max_no_improvement=100)
+        netlist_order_start = copy.deepcopy(netlist)
+
+        optimized_chip, netlist_order_end = optimizer.run()
+        optimizer.plot_cost_vs_iterations()
+        cost_list = optimizer.cost_iterations
+
+        print("Hill Climber optimization completed.")
+        best_chip = optimized_chip
+
+        print("Best result after optimization:")
+        print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
+        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
+
     return
 
 def visualize_manhattan_boxes():
@@ -293,6 +369,8 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
             list_of_nets.append(v)
             
         f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
+        f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
+        f.write(f"The cost is {mychip.check_cost()}\n")
 
         # optional additional prints:  
         # f.write(f"The netlist is {mychip.netlist}\n")
@@ -302,9 +380,7 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
         #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
 
         if optimize == 'y':
-            f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
-            f.write(f"The cost is {mychip.check_cost()}\n")
-            f.write(f"The cost at each iteration is: {cost_list}")
+            f.write(f"The cost at each iteration is: {cost_list}\n")
             
             if netlist_order_end is not None:
                 f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
