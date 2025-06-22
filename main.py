@@ -94,6 +94,8 @@ def run_experiment():
         'BreadthFirstSearch': BreadthFirstSearch,
         'BFS with Landing Zones': BFS_lz,
         'BFS with Antennas': BFS_lz_plus,
+        'BFS with Density shuffling': BFS_lz_density,
+        'BFS with neighbourhood heuristic': BFS_lz_neighbourhood,
         'AStar with Landing Zones': AStar_lz,
         'AStar with Antennas': AStar_lz_plus
     }
