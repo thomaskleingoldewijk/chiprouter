@@ -9,7 +9,7 @@ from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:
 
-    def __init__(self, chip, netlist_order, algorithm, max_iterations=10000, max_no_improvement=500, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.05):
+    def __init__(self, chip, netlist_order, algorithm, max_iterations=10000, max_no_improvement=300, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.05):
         self.chip = chip
         self.netlist_order = netlist_order
         self.percentage = percentage
@@ -115,8 +115,15 @@ class hill_climber:
 
     def select_random_batch(self, batchpercentage):
         """ Returns a random batch of netlines according to the batchpercentage."""
-        batchsize = int(len(self.chip.netlist) * batchpercentage)
-        net_ids = random.sample(self.netlist_order, batchsize)
+        found_netlist = []
+
+        # Don't pick empty netlines 
+        for gates, path in self.chip.networks.items(): 
+            if path:
+                found_netlist.append(gates)
+
+        batchsize = int(len(found_netlist) * batchpercentage)
+        net_ids = random.sample(found_netlist, batchsize)
 
         return net_ids
 
