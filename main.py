@@ -5,6 +5,7 @@ import numpy as np
 import copy 
 import matplotlib.pyplot as plt
 import pandas as pd
+import time 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip_class import Chip 
@@ -16,7 +17,7 @@ from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
-from code.classes.density import Density
+from code.classes.Density import Density
 
 def main():
     '''
@@ -91,6 +92,8 @@ def run_experiment():
         'AStarDirectional': AStarDirectional,
         'Random': Random,
         'BreadthFirstSearch': BreadthFirstSearch,
+        'BFS with Landing Zones': BFS_lz,
+        'BFS with Antennas': BFS_lz_plus,
         'AStar with Landing Zones': AStar_lz,
         'AStar with Antennas': AStar_lz_plus
     }
@@ -107,8 +110,12 @@ def run_experiment():
     best_chip = None
     best_result = (-1, float('inf'))
 
+    start_fullexp = time.perf_counter
     for i in range(trials):
         print(f"\nTrial {i + 1}/{trials}")
+
+        # Timing every trial 
+        start_onetrial = time.perf_counter
 
         mychip = Chip(dimensions, copy.deepcopy(netlist), copy.deepcopy(gatedict))
         algo = AlgorithmClass(mychip)
@@ -121,8 +128,9 @@ def run_experiment():
 
         networks_found = len(mychip.networks)
         cost = mychip.check_cost()
+        stop_onetrial = time.perf_counter
 
-        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost}")
+        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {start_onetrial - stop_onetrial:0.4f} seconds")
 
         if networks_found > best_result[0]:
             best_chip = mychip
@@ -132,12 +140,19 @@ def run_experiment():
             best_chip = mychip
             best_result = (networks_found, cost)
     
+    # Timing after one full experiment
+    stop_withouthillclimber = time.perf_counter
+    totaltime_experiment = stop_withouthillclimber - start_fullexp
+
     print("Best result:")
     print(f"Netlines: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
-    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n')
+    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n', time_exp_withouthillclimber=totaltime_experiment)
 
     if optimize == 'y':
         print("Starting the optimizer using hill climber now...")
+
+        # Time before hillclimber optimization  
+        start_hillclimber = time.perf_counter
         algorithm = AStar
         optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10000, max_no_improvement=300)
         netlist_order_start = copy.deepcopy(netlist)
@@ -149,11 +164,17 @@ def run_experiment():
         print("Hill Climber optimization completed.")
         best_chip = optimized_chip
 
+        # Timing after hillclimber optimization
+        stop_hillclimber = time.perf_counter
+        totaltime_hillclimber = stop_hillclimber - start_hillclimber
+        totaltime_fullexp = stop_hillclimber - start_fullexp
+
         print("Best result after optimization:")
         print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
-        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
+        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_fullexp)
 
-    return
+
+    return 
 
 def visualize_manhattan_boxes():
     for netlist_number in range(1, 10):  # 1 to 9 inclusive
@@ -166,7 +187,7 @@ def visualize_manhattan_boxes():
         mychip = Chip(dimensions, netlist, gatedict)
         
         # Create density analyzer
-        mydensity = density(mychip)
+        mydensity = Density(mychip)
         
         mydensity.define_boxes()
         mydensity.compute_overlaps()
@@ -345,9 +366,18 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
 
     return None
 
-def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_order_end=None, netlist_order_start=None, cost_list=None):
-    import os
-    import datetime
+def output_results(
+        mychip,algo_name,
+        netlist_number, 
+        chip, 
+        optimize, 
+        netlist_order_end=None, 
+        netlist_order_start=None, 
+        cost_list=None, 
+        time_onetrial=None, # We don't write the duration of single trials, though this kwarg leaves this as a possibility 
+        time_full_exp=None,
+        time_exp_withouthillclimber=None,
+        time_hillclimber=None)
     
     # create new filename to save the results of each algorithm
     ct = datetime.datetime.now()
@@ -372,12 +402,15 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
         f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
         f.write(f"The cost is {mychip.check_cost()}\n")
 
-        # optional additional prints:  
-        # f.write(f"The netlist is {mychip.netlist}\n")
-        # f.write(f"The gatelist is {mychip.gatelist}\n")
-        # f.write(f"The size is {mychip.dimensions}\n")
-        # if len(mychip.networks) != len(mychip.netlist): 
-        #     f.write(f"Could not find a line for gates: {mychip.netlist[len(mychip.networks)]}")
+        # Outputing timing results
+        if time_onetrial is not None: 
+            f.write(f"The time of the trial was {time_onetrial}")
+        if time_full_exp is not None: 
+            f.write(f"The time of the full experiment was {time_full_exp}")
+        if time_exp_withouthillclimber is not None: 
+            f.write(f"The time of the experiment without hillclimber optimization was {time_exp_withhillclimber}")
+        if time_hillclimber is not None: 
+            f.write(f"The time of the hillclimber optimization was {time_hillclimber}")
 
         if optimize == 'y':
             f.write(f"The cost at each iteration is: {cost_list}\n")
@@ -385,6 +418,8 @@ def output_results(mychip,algo_name,netlist_number, chip, optimize, netlist_orde
             if netlist_order_end is not None:
                 f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
                 f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
+
+            f.write(f"The time it took to run the full experiment was: {time_exp_withhillclimber:0.4f} seconds")
 
     return output_path
 
