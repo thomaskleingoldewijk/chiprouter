@@ -114,7 +114,7 @@ def run_experiment():
     for i in range(trials):
         print(f"\nTrial {i + 1}/{trials}")
 
-        # Timing every trial 
+        # Start timing every trial 
         start_onetrial = time.perf_counter()
 
         mychip = Chip(dimensions, copy.deepcopy(netlist), copy.deepcopy(gatedict))
@@ -128,9 +128,11 @@ def run_experiment():
 
         networks_found = len(mychip.networks)
         cost = mychip.check_cost()
+
+        # Stop timing the trial 
         stop_onetrial = time.perf_counter()
 
-        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {start_onetrial - stop_onetrial:0.4f} seconds")
+        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {stop_onetrial - start_onetrial:0.4f} seconds")
 
         if networks_found > best_result[0]:
             best_chip = mychip
@@ -167,11 +169,11 @@ def run_experiment():
         # Timing after hillclimber optimization
         stop_hillclimber = time.perf_counter()
         totaltime_hillclimber = stop_hillclimber - start_hillclimber
-        totaltime_exp = stop_hillclimber - start_fullexp
+        totaltime_experiment = stop_hillclimber - start_fullexp
 
         print("Best result after optimization:")
         print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
-        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_exp)
+        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_experiment)
 
 
     return 
@@ -375,10 +377,10 @@ def output_results(
         netlist_order_start=None, 
         cost_list=None, 
         time_onetrial=None, # We don't write the duration of single trials, though this kwarg leaves this as a possibility 
-        time_full_exp=None,
+        totaltime_experiment=None,
         time_exp_withouthillclimber=None,
-        time_hillclimber=None):
-    
+        totaltime_hillclimber=None):
+         
     # create new filename to save the results of each algorithm
     ct = datetime.datetime.now()
     ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
@@ -405,12 +407,12 @@ def output_results(
         # Outputing timing results
         if time_onetrial is not None: 
             f.write(f"The time of the trial was {time_onetrial}")
-        if time_full_exp is not None: 
-            f.write(f"The time of the full experiment was {time_full_exp}")
+        if totaltime_experiment is not None: 
+            f.write(f"The time of the full experiment was {totaltime_experiment}")
         if time_exp_withouthillclimber is not None: 
-            f.write(f"The time of the experiment without hillclimber optimization was {time_exp_withhillclimber}")
-        if time_hillclimber is not None: 
-            f.write(f"The time of the hillclimber optimization was {time_hillclimber}")
+            f.write(f"The time of the experiment without hillclimber optimization was {time_exp_withouthillclimber}")
+        if totaltime_hillclimber is not None: 
+            f.write(f"The time of the hillclimber optimization was {totaltime_hillclimber}")
 
         if optimize == 'y':
             f.write(f"The cost at each iteration is: {cost_list}\n")
@@ -419,7 +421,7 @@ def output_results(
                 f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
                 f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
 
-            f.write(f"The time it took to run the full experiment was: {time_exp_withhillclimber:0.4f} seconds")
+            f.write(f"The time it took to run the full experiment was: {totaltime_experiment:0.4f} seconds")
 
     return output_path
 
