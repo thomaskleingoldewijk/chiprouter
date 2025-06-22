@@ -110,12 +110,12 @@ def run_experiment():
     best_chip = None
     best_result = (-1, float('inf'))
 
-    start_fullexp = time.perf_counter
+    start_fullexp = time.perf_counter()
     for i in range(trials):
         print(f"\nTrial {i + 1}/{trials}")
 
         # Timing every trial 
-        start_onetrial = time.perf_counter
+        start_onetrial = time.perf_counter()
 
         mychip = Chip(dimensions, copy.deepcopy(netlist), copy.deepcopy(gatedict))
         algo = AlgorithmClass(mychip)
@@ -128,7 +128,7 @@ def run_experiment():
 
         networks_found = len(mychip.networks)
         cost = mychip.check_cost()
-        stop_onetrial = time.perf_counter
+        stop_onetrial = time.perf_counter()
 
         print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {start_onetrial - stop_onetrial:0.4f} seconds")
 
@@ -141,18 +141,18 @@ def run_experiment():
             best_result = (networks_found, cost)
     
     # Timing after one full experiment
-    stop_withouthillclimber = time.perf_counter
-    totaltime_experiment = stop_withouthillclimber - start_fullexp
+    stop_withouthillclimber = time.perf_counter()
+    time_exp_withouthillclimber = stop_withouthillclimber - start_fullexp
 
     print("Best result:")
     print(f"Netlines: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
-    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n', time_exp_withouthillclimber=totaltime_experiment)
+    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n', time_exp_withouthillclimber=time_exp_withouthillclimber)
 
     if optimize == 'y':
         print("Starting the optimizer using hill climber now...")
 
         # Time before hillclimber optimization  
-        start_hillclimber = time.perf_counter
+        start_hillclimber = time.perf_counter()
         algorithm = AStar
         optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10000, max_no_improvement=300)
         netlist_order_start = copy.deepcopy(netlist)
@@ -165,13 +165,13 @@ def run_experiment():
         best_chip = optimized_chip
 
         # Timing after hillclimber optimization
-        stop_hillclimber = time.perf_counter
+        stop_hillclimber = time.perf_counter()
         totaltime_hillclimber = stop_hillclimber - start_hillclimber
-        totaltime_fullexp = stop_hillclimber - start_fullexp
+        totaltime_exp = stop_hillclimber - start_fullexp
 
         print("Best result after optimization:")
         print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
-        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_fullexp)
+        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_exp)
 
 
     return 
@@ -377,7 +377,7 @@ def output_results(
         time_onetrial=None, # We don't write the duration of single trials, though this kwarg leaves this as a possibility 
         time_full_exp=None,
         time_exp_withouthillclimber=None,
-        time_hillclimber=None)
+        time_hillclimber=None):
     
     # create new filename to save the results of each algorithm
     ct = datetime.datetime.now()
