@@ -6,19 +6,16 @@ from code.classes.Landingzonepreprocessor import *
 from code.classes.Density import *
 Coordinate = Tuple[int, int, int]
 
-
-
 # -------------------------------------------
 # Regular BFS 
 # -------------------------------------------
 
-
-class BreadthFirstSearch:
+class BFSSet:
     """Breadth-first router for Chip."""
 
     def __init__(self, chip: Chip) -> None:
         self.chip = chip
-        self.name = "BreadthFirstSearch"
+        self.name = "BFSSet"
     
     def preprocessing(self):
         """Hook for optional preprocessing before routing."""
@@ -103,22 +100,15 @@ class BreadthFirstSearch:
 
         return neighbours
     
-
-
-
-
 # -------------------------------------------
 # BFS with Landing Zones heuristic
 # -------------------------------------------
 
-
-
-
-class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
+class BFSSetLz(BFSSet): # inherits the BFS algorithm
     """Adds landing zones heuristics, improving performance of BFS."""
     def __init__(self, chip: Chip):
         super().__init__(chip)
-        self.name = "BFS_lz"
+        self.name = "BFSSetLz"
 
     def preprocessing(self):
         """Override the default preprocessing before routing."""
@@ -222,21 +212,16 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
 
         return True
 
-
-
-
-
 # -------------------------------------------
 # BFS with Landing Zones + Density heuristic
 # -------------------------------------------
 
-
-class BFS_lz_density(BFS_lz):
+class BFSSetLzDensity(BFSSetLz):
     """Landing zone preprocessing combined with net ordering based on density."""
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
-        self.name = "BFS_lz_density"
+        self.name = "BFSSetLzDensity"
 
     def preprocessing(self):
         """Assign landing zones and reorder netlist using density heuristic."""
@@ -245,20 +230,17 @@ class BFS_lz_density(BFS_lz):
         dens = Density(self.chip)
         dens.define_boxes()
         self.chip.netlist = dens.reorder_netlist_by_density()
-
-
 
 # -------------------------------------------
 # BFS with Landing Zones + Neighbourhood Density heuristic
 # -------------------------------------------
 
-
-class BFS_lz_density(BFS_lz):
+class BFSSetLzDensity(BFSSetLz):
     """Landing zone preprocessing combined with net ordering based on density."""
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
-        self.name = "BFS_lz_density"
+        self.name = "BFSSetLzDensity"
 
     def preprocessing(self):
         """Assign landing zones and reorder netlist using density heuristic."""
@@ -268,8 +250,7 @@ class BFS_lz_density(BFS_lz):
         dens.define_boxes()
         self.chip.netlist = dens.reorder_netlist_by_density()
 
-
-class BFS_lz_neighbourhood(BFS_lz):
+class BFS_lz_neighbourhood(BFSSetLz):
     """Landing zone preprocessing combined with neighbourhood scoring."""
 
     def __init__(self, chip: Chip):
@@ -284,19 +265,14 @@ class BFS_lz_neighbourhood(BFS_lz):
         hood.define_neighbourhoods()
         self.chip.netlist = hood.reorder_netlist()
 
-
-
 # -------------------------------------------
 # BFS with Landing Zones heuristic plus antenna's 
 # -------------------------------------------
 
-
-
-
-class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
+class BFSSetLzPlus(BFSSetLz): # inherits the BFS landing zones algorithm
     def __init__(self, chip: Chip):
         super().__init__(chip)
-        self.name = f"BFS_lz_plus"
+        self.name = f"BFSSetLzPlus"
 
     def preprocessing(self):
         """Override the default preprocessing before routing."""

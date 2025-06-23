@@ -198,7 +198,7 @@ class AStarSetDirectional(AStarSet):
 
         return penalty
 
-class AStarOccupation(AStarSet):
+class AStarSetOccupation(AStarSet):
     ''' initialize AStarOccupation as child of class AStar
     it implements a penalty based on the predicted occupancy of gridpoints'''
     def __init__(self, chip: ChipSet, crossing_penalty=300, alpha=0.1, **kwargs) -> None:

@@ -10,7 +10,6 @@ from matplotlib import cbook, cm
 from matplotlib.colors import LightSource
 import random
 
-
 # -------------------------------------
 # 1. Original Density Heuritic
 # -------------------------------------
