@@ -12,7 +12,6 @@ from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip import Chip 
 from code.classes.chipset import *
 from code.classes.chipparser import *
-from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
