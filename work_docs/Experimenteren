@@ -106,8 +106,6 @@ A* (1 keer) terwijl we de netlist blijven shuffelen.
 To-do hiervoor. 
 - experiment moet class zijn 
 nieuw mapje maken voor niek/tho/camille binnen de resultaten 
-per trial wegschrijven als dataframe/numpy array 
-rows het aantal trials, columns de cost, etc.. 
 en dan de numpy array los opslaan 
 dus dan krijg je een summary file en de numpy array voor intern gebruik 
 het aantal crossings moet die ook meenemen 

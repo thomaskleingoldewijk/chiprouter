@@ -1,0 +1,135 @@
+import os, sys
+import datetime
+import numpy as np
+import copy 
+import matplotlib.pyplot as plt
+import pandas as pd
+import time 
+
+from visualization.visualization2 import ShowChip, CSVChipVisualizer
+from code.classes.Chip_class import Chip 
+from code.classes.ChipParser import ChipParser
+from code.algorithms.random import Random
+from code.algorithms.full_random_illegal import full_random_illegal
+from code.algorithms.full_random_legal import full_random_legal
+from code.algorithms.random_within_manhattan import random_within_manhattan
+from code.algorithms.breadth_first_search import *
+from code.algorithms.a_star import *
+from code.algorithms.hill_climber import hill_climber
+from code.classes.Density import Density
+
+def output_check50(
+        chip,
+        algo_name,
+        netlist_number, 
+        ):
+    """
+    This function writes the output into check50-output."""
+
+    # ensure it saves the results in the proper directory
+    filename = f"check50_{algo_name}_netlistnr_{netlist_number}.csv"
+    project_root = os.path.dirname(os.path.dirname(__file__))  
+    output_dir = os.path.join(project_root, "results")
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, filename)
+
+    # save the results of each algorithm to a file 
+    with open(output_path, "w") as f: 
+        f.write("net,wires\n")
+
+        # outputing gate ID's and the netlines
+        list_of_nets = []
+        for k, v in chip.networks.items():
+            f.write(f"\"{k}\", \"{v}\"\n")
+            list_of_nets.append(v)
+            
+        f.write(f"{chip}_net_{netlist_number},{chip.check_cost()}\n")
+
+    return output_path
+
+
+def output_hillclimber(
+        chip,
+        netlist_number
+        totaltime_hillclimber=None
+    ): 
+
+    # ensure it saves the results in the proper directory
+    filename = f"hillclimber_extra_info.csv"
+    project_root = os.path.dirname(os.path.dirname(__file__))  
+    output_dir = os.path.join(project_root, "results")
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, filename)
+
+    # save the results of each algorithm to a file 
+    with open(output_path, "w") as f: 
+        f.write("net,wires\n")
+
+        # outputing gate ID's and the netlines
+        list_of_nets = []
+        for k, v in chip.networks.items():
+            f.write(f"\"{k}\", \"{v}\"\n")
+            list_of_nets.append(v)
+            
+        f.write(f"{chip}_net_{netlist_number},{chip.check_cost()}\n")
+
+    return output_path
+
+
+#olddd copy
+
+def output_check50(
+        chip,
+        algo_name,
+        netlist_number, 
+        optimize, 
+        netlist_order_end=None, 
+        netlist_order_start=None, 
+        cost_list=None, 
+        time_onetrial=None, # We don't write the duration of single trials, though this kwarg leaves this as a possibility 
+        totaltime_experiment=None,
+        time_exp_withouthillclimber=None,
+        totaltime_hillclimber=None):
+    """
+    This function writes the output into check50-output."""
+
+    # ensure it saves the results in the proper directory
+    filename = f"check50_{algo_name}_netlistnr_{netlist_number}.csv"
+    project_root = os.path.dirname(os.path.dirname(__file__))  
+    output_dir = os.path.join(project_root, "results")
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, filename)
+
+    # save the results of each algorithm to a file 
+    with open(output_path, "w") as f: 
+        f.write("net,wires\n")
+
+        # outputing gate ID's and the netlines
+        list_of_nets = []
+        for k, v in chip.networks.items():
+            f.write(f"\"{k}\", \"{v}\"\n")
+            list_of_nets.append(v)
+            
+        f.write(f"{chip}_net_{netlist_number},{chip.check_cost()}\n")
+
+        # # Outputing timing results
+        # if time_onetrial is not None: 
+        #     f.write(f"The time of the trial was {time_onetrial}")
+        # if totaltime_experiment is not None: 
+        #     f.write(f"The time of the full experiment was {totaltime_experiment}")
+        # if time_exp_withouthillclimber is not None: 
+        #     f.write(f"The time of the experiment without hillclimber optimization was {time_exp_withouthillclimber}")
+        # if totaltime_hillclimber is not None: 
+        #   f.write(f"The time of the hillclimber optimization was {totaltime_hillclimber}")
+        
+
+        if optimize == 'y':
+            f.write(f"The cost at each iteration is: {cost_list}\n")
+            
+            if netlist_order_end is not None:
+                f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
+                f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
+
+            f.write(f"The time it took to run the full experiment was: {totaltime_experiment:0.4f} seconds")
+
+    return output_path
