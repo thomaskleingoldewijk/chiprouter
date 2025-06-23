@@ -1,5 +1,0 @@
-,cost,crossings,time,connected_nets,pct_connected,algorithm
-0,26593,87,12.3846,40,100.0,AStar
-1,26593,87,11.8254,40,100.0,AStar
-2,26593,87,11.7107,40,100.0,AStar
-3,24199,79,7.2352,40,100.0,Hill Climber
