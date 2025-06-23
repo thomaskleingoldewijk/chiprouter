@@ -19,183 +19,218 @@ from code.algorithms.hill_climber import hill_climber
 from code.classes.Density import Density
 from code.Export import output_check50, output_hillclimber
 
-class Experiment(): 
+
+class Experiment():
+    """
+    A class to set up and run chip routing experiments, handle data logging,
+    and optionally apply optimization algorithms like Hill Climber.
+    """
     def __init__(self,
-                 chip,  
+                 netlist_number,
                  dimensions,
-                 netlist_number
-                 netlist, 
-                 gatelist, 
-                 algoritm_class, 
-                 trials=100, 
-                 hillclimb=False): 
-        
-        # Store information
-        self.chip = chip
+                 netlist,
+                 gatedict,
+                 algorithm_class,
+                 trials=100,
+                 hillclimb='n'):
+        """
+        Initializes the Experiment object.
+
+        Args:
+            netlist_number (int): The identifier for the netlist being used.
+            dimensions (tuple): The dimensions of the chip grid.
+            netlist (list): The list of connections to be routed.
+            gatedict (dict): A dictionary mapping gate IDs to their coordinates.
+            algorithm_class (class): The routing algorithm class to be used.
+            trials (int): The number of times to run the algorithm.
+            hillclimb (str): 'y' or 'n' to indicate if hill climber optimization should be run.
+        """
+        # Store experiment details from the init
         self.netlist_number = netlist_number
         self.dimensions = dimensions
         self.netlist = netlist
-        self.gatelist = gatelist 
-        self.algoritm_class = algoritm_class
-        self.algo_name = self.algoritm_class.name 
-        self.hillclimb = hillclimb # y or n 
+        self.gatedict = gatedict
+        self.algorithm_class = algorithm_class
+
+        # Sidenote: guard the fact that not all algorithms might have a name attribute 
+        self.algo_name = self.algorithm_class.name if hasattr(self.algorithm_class, 'name') else self.algorithm_class.__name__
+        self.hillclimb = hillclimb.lower()
         self.trials = trials
+
+        # Getting ready to store some information about the hillclimber-optimization 
         self.hillclimb_info = {}
 
-        # Get date and time of experiment for storing the information into the 
-        # appropriate folder 
-        ct = datetime.datetime.now()
-        ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
+        # --- Folder Setup for Results ---
+        # Get current timestamp for naming our folder 
+        ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
 
-        # Set folder name 
-        self.experiment_folder_name = f'Exp_algo_{self.algorithm_class}_hillclimber({self.hillclimb})_{ct}' 
+        # Define the folder name
+        self.experiment_folder_name = f'Exp_Netlist{self.netlist_number}_{self.algo_name}_HC({self.hillclimb})_{ct}'
 
-        # Create the folder 
-        project_root = os.path.dirname(os.path.dirname(__file__))  
-        output_dir = os.path.join(project_root, "results")
-        new_path = os.path.join("results", self.experiment_folder_name)
-        if not os.path.exists(new_path):
-            os.makedirs(new_path)
+        # Construct the path to the 'code/results' directory relative to this file.
+        # __file__ is the path to this script (Experiment.py)
+        # os.path.dirname(...) gets the directory of the file, so we go up two levels
+        # from /code/classes/ to /code/
+        code_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        results_dir = os.path.join(code_dir, "results")
 
-        # Make dataframe to store the results
-        self.df = pd.DataFrame(columns=['cost', 'crossings', 'time', 'connected_gates', 'pct_connected', 'algorithm'], index=range(1,trials+1))
+        # This is the full path for this specific experiment's results folder
+        self.results_path = os.path.join(results_dir, self.experiment_folder_name)
+
+        # Create the directory if it doesn't exist
+        if not os.path.exists(self.results_path):
+            os.makedirs(self.results_path)
+            print(f"Created results directory: {self.results_path}")
+
+        # --- DataFrame for Storing Results ---
+        # Initialize an empty DataFrame to store the data per trial 
+        self.df = pd.DataFrame(columns=['cost', 'crossings', 'time', 'connected_nets', 'pct_connected', 'algorithm'])
 
 
-
-
-
-
-    def run(self): 
-
+    def run(self):
+        """
+        Runs the experiment for the specified number of trials (which were saved already).
+        """
         best_chip = None
-        best_result = (-1, float('inf'))
+        # Initialize with worst-case scenario: 0 nets connected, infinite cost
+        best_result = (0, float('inf'))
 
+        print(f"\n--- Starting Experiment: {self.algo_name} on Netlist {self.netlist_number} for {self.trials} trials ---")
         start_fullexp = time.perf_counter()
 
         for i in range(self.trials):
             print(f"\nTrial {i + 1}/{self.trials}")
 
-            # Start timing every trial 
             start_onetrial = time.perf_counter()
 
+            # Create a new Chip object for each trial (instead of clearing networks, costs, etc.)
             mychip = Chip(self.dimensions, copy.deepcopy(self.netlist), copy.deepcopy(self.gatedict))
-            algo = self.algoritm_class(mychip)
+            algo = self.algorithm_class(mychip)
 
             try:
                 algo.run()
             except Exception as e:
                 print(f"Error during trial {i + 1}: {e}")
-                continue
+                continue # Skip to the next trial if there was an error 
 
-            # Stop timing the trial (excluding the time it takes to log the trials)
             stop_onetrial = time.perf_counter()
 
-            # Getting all the info required for logging to the dataframe 
+            # --- Logging the data for the Trial ---
             networks_found = len(mychip.networks)
+            total_nets = len(mychip.netlist)
             cost = mychip.check_cost()
-            occupancy_rates = mychip.count_coordinate_occupancy().values() # for getting the crossings 
-            crossings_list = [x - 1 for x in occupancy_rates]
-            crossings = sum(crossings_list) 
-            time = round(stop_onetrial - start_onetrial, 4) 
-            connected_gates = networks_found/len(mychip.netlist)
 
-            # Storing the trial in the dataframe
-            self.df.loc[len(self.df)] = {
-            'cost': cost,
-            'crossings': crossings,
-            'time': time,
-            'pct_connected': connected_gates,
-            'connected_gates': networks_found,
-            'algorithm': self.algo_name
-            }
+            # Calculate crossings from occupancy
+            occupancy_counts = mychip.count_coordinate_occupancy().values()
 
-            # Printing to terminal for sanity check
-            print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {stop_onetrial - start_onetrial:0.4f} seconds")
+            # If correct, our networks list should store only counts above 1 
+            crossings = sum(count - 1 for count in occupancy_counts if count > 1)
 
-            # Optional storing of best score, to print to terminal for overview 
-            if networks_found > best_result[0]:
-                best_chip = mychip
-                best_result = (networks_found, cost) 
+            trial_time = round(stop_onetrial - start_onetrial, 4)
+            pct_connected = (networks_found / total_nets) * 100 if total_nets > 0 else 0
 
-            elif networks_found == best_result[0] and cost < best_result[1]:
-                best_chip = mychip
-                best_result = (networks_found, cost)
-        
-        # Timing after one full experiment
-        stop_withouthillclimber = time.perf_counter()
-        time_exp_withouthillclimber = stop_withouthillclimber - start_fullexp
-
-        # Printing the results in the terminal, for extra overview
-        print("Best result:")
-        print(f"Netlines: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
-
-        # ----------------------------------------------------------------------
-        # Storing the experiment before hillclimber in three files: 
-        # - Dataframe .csv to be used for analysis 
-        # - Summary file, that can later be used to add the analysis results 
-        # - Check50 .csv file 
-        # ----------------------------------------------------------------------
-
-        # Storing check50 file of best trial  
-        output_check50(best_chip, self.algo_name, self.netlist_number)
-
-
-        # Start the hillclimber if that was chosen 
-        if self.hillclimb == 'y':
-            print("Starting the optimizer using hill climber now...")
-
-            # Time before hillclimber optimization  
-            start_hillclimber = time.perf_counter()
-            algorithm = AStar
-            optimizer = hill_climber(best_chip, self.netlist, algorithm, max_iterations=10000, max_no_improvement=300)
-            netlist_order_start = copy.deepcopy(self.netlist)
-
-            optimized_chip, netlist_order_end = optimizer.run()
-            optimizer.plot_cost_vs_iterations()
-
-            print("Hill Climber optimization completed.")
-            best_chip = optimized_chip
-            cost_list = optimizer.cost_iterations
-
-            # Timing after hillclimber optimization
-            stop_hillclimber = time.perf_counter()
-            totaltime_hillclimber = stop_hillclimber - start_hillclimber
-            totaltime_experiment = stop_hillclimber - start_fullexp
-
-            print("Best result after optimization:")
-            print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
-
-            # Get all the results for saving 
-            networks_found = len(best_chip.networks)
-            cost = best_chip.check_cost()
-            occupancy_rates = best_chip.count_coordinate_occupancy().values() # for getting the crossings 
-            crossings_list = [x - 1 for x in occupancy_rates]
-            crossings = sum(crossings_list) 
-            time = round(stop_onetrial - start_onetrial, 4) 
-            connected_gates = networks_found/len(best_chip.netlist)
-
-            # Storing the results of the hillclimber optimization 
-            # 1. Store in our original dataframe 
-            self.df.loc[len(self.df)] = {
-                'cost': best_chip.check_cost(),
+            # Add a new row to the DataFrame
+            # Add all the data to the new columns
+            trial_data = {
+                'cost': cost,
                 'crossings': crossings,
-                'time': time,
-                'pct_connected': connected_gates,
-                'connected_gates': networks_found,
-                'algorithm': 'hillclimber'
+                'time': trial_time,
+                'pct_connected': pct_connected,
+                'connected_nets': networks_found,
+                'algorithm': self.algo_name
             }
+            self.df.loc[i] = trial_data
 
-            # 2. Store the check50 file 
-            output_check50('hillclimber, initialized with'+best_chip, self.netlist_number)
+            print(f"Result: {networks_found}/{total_nets} nets connected | Cost: {cost} | Time: {trial_time:.4f}s")
 
-            # 3. Store optional extra information 
-            # For later, store costlist? 
+            # Update the best result found so far
+            # Prioritize more connected nets, then lower cost
+            if networks_found > best_result[0] or (networks_found == best_result[0] and cost < best_result[1]):
+                best_chip = copy.deepcopy(mychip)
+                best_result = (networks_found, cost)
+                print(f"New best result found!")
 
+        # --- Summary of the Entire Experiment ---
+        print("\n--- Experiment Trials Completed ---")
+        if best_chip:
+            print("Best result from trials:")
+            print(f"Connected Nets: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
 
-        # Write final internal file: the dataframe to new .csv file in the experiments class 
-        df_filename = f'Algo_{self.algoritm_classalgorithm_name}_without_optimization_trials_{trials}'
-        path = os.path.join(self.experiment_folder_name, df_filename)
-        self.df.to_csv(path_or_buf=path)
+            # Save the Check50 output for the best trial result
+            check50_filename = f'output_{self.algo_name}_netlist{self.netlist_number}.csv'
+            check50_path = os.path.join(self.results_path, check50_filename)
+            output_check50(best_chip, check50_path, self.algo_name, self.netlist_number)
+            print(f"Saved Check50 file to: {check50_path}")
 
+        # --- Optional Hill Climber Optimization ---
+        if self.hillclimb == 'y' and best_chip and best_result[0] == len(best_chip.netlist):
+            print("\n--- Starting Hill Climber Optimization ---")
+            print("Note: Optimization will only run if 100% of nets were connected in the best trial.")
 
-        return 
+            start_hc = time.perf_counter()
+            # We need a routing algorithm for the hill climber to use for rerouting
+            # We choose A* for this 
+            reroute_algorithm = AStar
+
+            # Initialize the optimizer with the best chip from the trials
+            optimizer = hill_climber(best_chip, reroute_algorithm, max_iterations=10000, max_no_improvement=150)
+            optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
+
+            # Stopping stopwatch and compute the time 
+            stop_hc = time.perf_counter()
+            hc_time = round(stop_hc - start_hc, 4)
+
+            print("--- Hill Climber Optimization Completed ---")
+            final_cost = optimized_chip.check_cost()
+            print(f"Final Optimized Cost: {final_cost}")
+
+            # ---- 
+            # Save all the info 
+            # ---- 
+
+            # 1. Save the Check50 output for the optimized result
+            hc_check50_filename = f'output_hillclimber_netlist{self.netlist_number}.csv'
+            hc_check50_path = os.path.join(self.results_path, hc_check50_filename)
+            output_check50(optimized_chip, hc_check50_path, 'hillclimber', self.netlist_number)
+            print(f"Saved Check50 file after the hillclimber to: {hc_check50_path}")
+
+            # 2. Upload the hillclimber info as a last row to the dataframe 
+            final_cost = optimized_chip.check_cost()
+            final_networks = len(optimized_chip.networks)
+            final_total_nets = len(optimized_chip.netlist)
+            final_occupancy = optimized_chip.count_coordinate_occupancy().values()
+            final_crossings = sum(count - 1 for count in final_occupancy if count > 1)
+            final_pct_connected = (final_networks / final_total_nets) * 100 if final_total_nets > 0 else 0 # preventing dividing by 0
+
+            hc_data = {
+                'cost': final_cost,
+                'crossings': final_crossings,
+                'time': hc_time,
+                'pct_connected': final_pct_connected,
+                'connected_nets': final_networks,
+                'algorithm': 'Hill Climber' 
+            }
+            self.df.loc['hillclimber'] = hc_data
+            print(f"Hill Climber results added to DataFrame.")
+
+            # 3. Upload plot
+            plot_path = os.path.join(self.results_path, 'hc_plot')
+            optimizer.plot_cost_vs_iterations(save_path=plot_path)
+            print('Uploaded the HC plot')
+
+            # 4. Save extra HC info (for optional later use)
+            optional_info_path = os.path.join(self.results_path, 'hc_extra_info') 
+            with open(optional_info_path, 'w') as f: 
+                f.write(f"cost_iterations:' {cost_iterations}\n")
+                f.write(f"netlist_order:' {netlist_order_end}\n")
+                # could elaborate this with more if need be 
+            print('Saved the cost history and netlist order')
+            
+        # --- Final Data Export ---
+        df_filename = f'experiment_data_{self.algo_name}_netlist{self.netlist_number}.csv'
+        df_path = os.path.join(self.results_path, df_filename)
+        self.df.to_csv(df_path)
+        print(f"\nFull experiment data saved to: {df_path}")
+
+        return self.df
+

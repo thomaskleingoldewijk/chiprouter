@@ -111,7 +111,7 @@ class hill_climber:
 
             print()
 
-        return self.chip, self.netlist_order
+        return self.chip, self.netlist_order, self.cost_iterations
 
     def select_random_batch(self, batchpercentage):
         """ Returns a random batch of netlines according to the batchpercentage."""
@@ -209,15 +209,26 @@ class hill_climber:
         return collisions
 
 
-    def plot_cost_vs_iterations(self):
-        """ Plots the cost as a function of the iteration."""
-        plt.figure(figsize=(10, 6))
-        plt.plot(self.cost_iterations, marker='o', linestyle='-', color='b')
-        plt.title('Cost vs Iteration')
-        plt.xlabel('Iteration')
-        plt.ylabel('Cost')
-        plt.grid(True)
-        plt.show()
+    def plot_cost_vs_iterations(self, save_path=None):
+        """
+        Plots the cost as a function of the iteration.
+
+        Args:
+            save_path (str, optional): If provided, saves the plot to this path.
+                                       Otherwise, displays the plot.
+        """
+        plt.figure(figsize=(12, 7))
+        plt.plot(self.cost_iterations, marker='.', linestyle='-', markersize=4)
+        plt.title('Hill Climber Optimization Progress', fontsize=16)
+        plt.xlabel('Iteration', fontsize=12)
+        plt.ylabel('Total Wire Cost & Crossings', fontsize=12)
+        plt.grid(True, which='both', linestyle='--', linewidth=0.5)
+        
+        if save_path:
+            plt.savefig(save_path, dpi=300, bbox_inches='tight')
+            print(f"Cost plot saved to: {save_path}")
+        else:
+            plt.show()
     
 
 
