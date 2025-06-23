@@ -57,6 +57,7 @@ class Chip:
                 if coord_tuple in gate_coords:
                     continue
                 occupancy[coord_tuple] = occupancy.get(coord_tuple, 0) + 1
+        return occupancy
     
     def check_cost(self) -> int:
         "Calculates the total cost of routing all nets in the netlist. "
