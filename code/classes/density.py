@@ -2,7 +2,7 @@ from typing import List, Tuple
 from code.classes.chip_class import Chip, Coordinate
 from code.classes.Edge import Edge
 from dataclasses import dataclass, field
-from code.classes.Boxes import Box
+from code.classes.boxes import Box
 import matplotlib.pyplot as plt
 import numpy as np
 from collections import defaultdict
