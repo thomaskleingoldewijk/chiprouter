@@ -69,18 +69,16 @@ class Experiment():
 
         # Construct the path to the 'code/results' directory relative to this file.
         # __file__ is the path to this script (Experiment.py)
-        # os.path.dirname(...) gets the directory of the file, so we go up two levels
-        # from /code/classes/ to /code/
-        code_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        results_dir = os.path.join(code_dir, "results")
+        code_dir    = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  
+        project_dir = os.path.dirname(code_dir)  # -> project root
+        results_dir = os.path.join(project_dir, "results", "Experiments")
 
         # This is the full path for this specific experiment's results folder
         self.results_path = os.path.join(results_dir, self.experiment_folder_name)
 
         # Create the directory if it doesn't exist
-        if not os.path.exists(self.results_path):
-            os.makedirs(self.results_path)
-            print(f"Created results directory: {self.results_path}")
+        os.makedirs(self.results_path, exist_ok=True)
+        print(f"Created results directory: {self.results_path}")
 
         # --- DataFrame for Storing Results ---
         # Initialize an empty DataFrame to store the data per trial 
