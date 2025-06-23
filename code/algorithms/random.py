@@ -174,31 +174,26 @@ class Random:
         if no there is no possible step in all of the 3 dimensions, the function will return step = None 
         Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
         """
+    
         step = None
         
     
-        # Check if the line only has to move down in z dimension 
+        # Check if the line only has to move down in z dimension
         if current_coord[0] == end[0] and current_coord[1] == end[1]:
-            #print(f"Hovering over gate...")
-            # Set dimension to z dimension 
-            dimension = 2 
-            # make the direction go down  
-            direction = -1 
+            dimension = 2
             step = list(current_coord)
-            step[dimension] += direction
+            step[dimension] -= 1
 
-            # check if we can make this step with the current constraints 
-            # if self.check_step(current_coord, step, end, netline_edges):
-            #print(f"I can go down!")
-            return step 
+            # Attempt to go down if the edge is free
+            if self.check_step(current_coord, step, end, netline_edges):
+                return step
 
-            #print(f"I cannot go down...")
-            for dim in (0,1):
-                for dir in (-1,1):
-                    candidate = [*current_coord]
-                    candidate[dim] += dir
+            # If unable to descend, try a horizontal fallback move
+            for dim in (0, 1):
+                for direction in (-1, 1):
+                    candidate = list(current_coord)
+                    candidate[dim] += direction
                     if self.check_step(current_coord, candidate, end, netline_edges):
-                        print(f"fallback horiz move on dim {dim} dir {dir}")
                         return candidate
 
         # Decide randomly to either move in x or y dimension with an equal probability 

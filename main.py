@@ -103,7 +103,7 @@ def run_experiment():
     gatedict, netlist, dimensions, chip = get_input(netlist_number)
 
     # Select trials
-    trials = int(input("How many trials do you want to run? "))
+    trials = int(input("How many trials do you want to run?"))
 
     # Select algorithm
     algorithms = {
