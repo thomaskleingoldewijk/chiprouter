@@ -26,7 +26,7 @@ class AStarSet:
     - occupied edges are included twice: as (a,b) and (b,a). This allows faster search, but did need correction in the cost calculation.
     - gatelist in the previous version was a dictionary. For consistency the name was changed to gatedict. Same holds for gatedict_reversed.
        this needs correction if other classes/methods call this self.variable.
-
+    - more annotations
     '''
 
     def __init__(self, chip: ChipSet, crossing_penalty=300, **kwargs) -> None:
