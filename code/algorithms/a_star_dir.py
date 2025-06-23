@@ -7,8 +7,8 @@ and other decisions of the algorithm'''
 
 import heapq
 from typing import Dict, List, Optional, Tuple
-from code.classes.chip_class import Chip, Coordinate
-from code.classes.Edge import Edge
+from code.classes.chip import Chip, Coordinate
+from code.classes.edge import Edge
 Coordinate = Tuple[int, int, int]
 
 class A_Star_dir:

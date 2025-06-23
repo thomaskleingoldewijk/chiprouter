@@ -9,8 +9,8 @@ Note: penalties are used to steer the algorithm; This is not the same as cost.
 import heapq
 import copy
 from typing import Dict, List, Optional, Tuple, Set
-from ..classes.Edge import Edge
-from code.classes.chipset_class import ChipSet, Coordinate
+from ..classes.edge import Edge
+from code.classes.chipset import ChipSet, Coordinate
 Coordinate = Tuple[int, int, int]
 
 class AStarSet:

@@ -1,6 +1,6 @@
 from typing import List, Dict, Tuple
 import random 
-from code.classes.chip_class import Chip 
+from code.classes.chip import Chip 
 
 class Random:
     "A class implementing a random algorithm on a Chip instance."

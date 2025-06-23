@@ -3,8 +3,8 @@ import random
 import copy 
 import matplotlib.pyplot as plt
 import numpy as np
-from code.classes.chip_class import Chip
-from code.classes.Edge import Edge
+from code.classes.chip import Chip
+from code.classes.edge import Edge
 from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:

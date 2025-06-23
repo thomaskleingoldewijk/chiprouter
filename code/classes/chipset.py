@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from math import comb
 import subprocess
 
-from code.classes.ChipParser import ChipParser
+from code.classes.chipparser import ChipParser
 
 Coordinate = Tuple[int, int, int]
 Edge = Tuple[Coordinate, Coordinate]

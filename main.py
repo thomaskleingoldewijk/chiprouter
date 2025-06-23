@@ -9,9 +9,9 @@ import subprocess
 import copy
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from code.classes.chip_class import Chip 
-from code.classes.chipset_class import *
-from code.classes.ChipParser import *
+from code.classes.chip import Chip 
+from code.classes.chipset import *
+from code.classes.chipparser import *
 from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
@@ -22,8 +22,8 @@ from code.algorithms.a_star import *
 from code.algorithms.a_starset import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
-from code.classes.Experiment import Experiment
-from code.Export import output_check50
+from code.classes.experiment import Experiment
+from code.export import output_check50
 
 def main():
     '''
