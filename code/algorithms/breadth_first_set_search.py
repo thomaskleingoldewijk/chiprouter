@@ -1,8 +1,8 @@
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
-from code.classes.edge_class import Edge
-from code.classes.landingzonepreprocessor import *
+from code.classes.Edge import Edge
+from code.classes.Landingzonepreprocessor import *
 from code.classes.Density import *
 Coordinate = Tuple[int, int, int]
 

@@ -209,7 +209,8 @@ class Experiment():
                 'connected_nets': final_networks,
                 'algorithm': 'Hill Climber' 
             }
-            self.df.loc['hillclimber'] = hc_data
+            
+            self.df.loc[len(self.df)] = hc_data
             print(f"Hill Climber results added to DataFrame.")
 
             # 3. Upload plot
