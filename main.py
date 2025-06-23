@@ -8,9 +8,7 @@ import time
 import subprocess
 import copy
 
-
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-
 from code.classes.chip_class import Chip 
 from code.classes.chipset_class import *
 from code.classes.ChipParser import *
@@ -18,7 +16,7 @@ from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
-from code.algorithms.breadth_first_search import *
+from code.algorithms.breadth_first_set_search import *
 from code.algorithms.a_star import *
 from code.algorithms.a_starset import AStarSet, AStarSetDirectional, AStarOccupation
 from code.algorithms.hill_climber import hill_climber
@@ -44,7 +42,7 @@ def main():
     }
     output_path = os.path.join("results", 'results_AStar_on_netlist_number_3_2025-06-18_17-53-24.csv')
 
-    # dictionary containing m4enu options
+    # dictionary containing menu options
     options ={
         'Run Experiment (not implemented)': run_experiment,
         'Run Algorithm': lambda: select_algorithm(algorithms),
@@ -89,7 +87,6 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
-
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")
 
@@ -127,8 +124,6 @@ def run_experiment():
     
     return exp.df
 
-
-
 def select_algorithm(algorithms):
     while True:
         print('\n--- CHOOSE ALGORITHM ---')
@@ -149,10 +144,6 @@ def select_algorithm(algorithms):
             if netlist_number >= 1 or netlist_number <= 9:
                 run_algorithm(algorithms,algorithm_name,netlist_number)
     return None
-
-
-
-
 
 def run_algorithm(algorithms,algorithm_name,netlist_number):
     ''' allows the user to adapt the parameters
@@ -196,7 +187,6 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     if stop_counter == 100: 
         print(f"The algorithm {working_algo.name} could not make all the netlines")
 
-
     output_path = output_check50(mychip,algorithm_name,netlist_number, chip, optimize)
     #CSVChipVisualizer.visualize_csv(output_path)
 
@@ -220,7 +210,6 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         CSVChipVisualizer.visualize_csv(output_path)
 
     return None
-
 
 # def get_input(netlist_number):
 #     ''' netlist_number is directly linked to a specific chip. 
