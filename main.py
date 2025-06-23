@@ -188,21 +188,31 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     if stop_counter == 100: 
         print(f"The algorithm {working_algo.name} could not make all the netlines")
 
-    # Store the results into 
+
+    # --- Set up folder structure for this single run ---
     ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-    filename = f"Algo_{algorithm_name}_optimized({optimize})_{ct}"
-    output_path = os.path.join("results", filename)
-    output_check50(mychip, output_path, algorithm_name, netlist_number)
-    #CSVChipVisualizer.visualize_csv(output_path)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    results_root = os.path.join(base_dir, 'code', 'results', 'Single_Runs')
+    run_folder = f'Run_Netlist{netlist_number}_{working_algo.name}_HC({optimize})_{ct}'
+    run_path = os.path.join(results_root, run_folder)
+    os.makedirs(run_path, exist_ok=True)
+
+    # Save the result of the initial run
+    check50_name = f'output_{working_algo.name}_netlist{netlist_number}.csv'
+    check50_path = os.path.join(run_path, check50_name)
+    output_check50(mychip, check50_path, working_algo.name, netlist_number)
+
+    #CSVChipVisualizer.visualize_csv(check50_path)
 
     if optimize == 'y':
         algorithm = AStar
         optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10000, max_no_improvement=500)
         netlist_order_start = copy.deepcopy(netlist)
 
-        optimized_chip, netlist_order_end = optimizer.run()
-        optimizer.plot_cost_vs_iterations()
-        cost_list = optimizer.cost_iterations
+        optimized_chip, netlist_order_end, cost_list = optimizer.run()
+
+        plot_path = os.path.join(run_path, 'hc_plot')
+        optimizer.plot_cost_vs_iterations(save_path=plot_path)
 
         print("Hill Climber optimization completed.")
         mychip = optimized_chip
@@ -210,20 +220,14 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost after optimization is: {mychip.check_cost()}")
 
-        output_path = output_check50(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
-        
-        # Store the results into check50
-        ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        filename = f"Algo_{algorithm_name}_optimized({optimize})_{ct}"
-        output_path = os.path.join("results", filename)
-        output_check50(mychip, output_path, algorithm_name, netlist_number)
+        hc_check50_name = f'output_hillclimber_netlist{netlist_number}.csv'
+        hc_check50_path = os.path.join(run_path, hc_check50_name)
+        output_check50(mychip, hc_check50_path, 'hillclimber', netlist_number)
 
-        # Save extra HC info (for optional later use)
-        ### still to be done -> need to do this similarly to experiment class 
-
-        CSVChipVisualizer.visualize_csv(output_path)
+        #CSVChipVisualizer.visualize_csv(hc_check50_path)
 
     return None
+
 
 
 def get_input(netlist_number):
