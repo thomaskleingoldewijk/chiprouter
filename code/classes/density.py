@@ -1,6 +1,6 @@
 from typing import List, Tuple
 from code.classes.chip_class import Chip, Coordinate
-from code.classes.edge_class import Edge
+from ..classes.Edge import Edge
 from dataclasses import dataclass, field
 from code.classes.boxes import Box
 import matplotlib.pyplot as plt
@@ -9,7 +9,6 @@ from collections import defaultdict
 from matplotlib import cbook, cm
 from matplotlib.colors import LightSource
 import random
-
 
 # -------------------------------------
 # 1. Original Density Heuritic

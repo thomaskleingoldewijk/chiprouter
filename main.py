@@ -18,9 +18,9 @@ from code.algorithms.full_random_legal import full_random_legal
 from code.algorithms.random_within_manhattan import random_within_manhattan
 from code.algorithms.breadth_first_set_search import *
 from code.algorithms.a_star import *
-from code.algorithms.a_starset import AStarSet, AStarSetDirectional, AStarOccupation
+from code.algorithms.a_starset import *
 from code.algorithms.hill_climber import hill_climber
-from code.classes.Density import Density
+from code.classes.density import Density
 from code.classes.Experiment import Experiment
 
 def main():
@@ -33,9 +33,13 @@ def main():
         'AStarDirectional': 'AStarDirectional(mychip, crossing_penalty=300, directional_penalty=5)',
         'AStarSet': 'AStarSet(mychip, crossing_penalty=300)',
         'AStarSetDirectional': 'AStarSetDirectional(mychip, crossing_penalty=300, directional_penalty=5)',
-        'AStarOccupation' : 'AStarOccupation(mychip, crossing_penalty=300, alpha=0.0001, netlist_number=9)',
+        'AStarSetOccupation' : 'AStarSetOccupation(mychip, crossing_penalty=300, alpha=0.0001, netlist_number=9)',
         'Random': 'Random(mychip)',
         'Breadth first search': 'BreadthFirstSearch(mychip)',
+        'BFSSet' : 'BFSSet(mychip)',
+        'BFSSetLz' : 'BFSSetLz(mychip)',
+        'BFSSetLzDensity' : 'BFSSetLzDensity(mychip)',
+        'BFSSetLzPlus' : 'BFSSetLzPlus(mychip)',
         'AStar with Landing Zones': 'AStar_lz(mychip)',
         'AStar with Antennas': 'AStar_lz_plus(mychip)', 
         'Back to main menu': lambda: exit()
@@ -103,6 +107,11 @@ def run_experiment():
         'AStarDirectional': AStarDirectional,
         'Random': Random,
         'BreadthFirstSearch': BreadthFirstSearch,
+        'BFSSet': BFSSet,
+        'BFSSet with Landing Zones': BFSSetLz,
+        'BFSSet with Antennas': BFSSetLzPlus,
+        'BFSSet with Density shuffling': BFSSetLzDensity,
+        'BFSSet with neighbourhood heuristic': BFSSetLzNeighbourhood,
         'BFS with Landing Zones': BFS_lz,
         'BFS with Antennas': BFS_lz_plus,
         'BFS with Density shuffling': BFS_lz_density,
@@ -149,7 +158,9 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     ''' allows the user to adapt the parameters
     '''
     gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
-    on_chipset = ['AStarSet','AStarSetDirectional','AStarOccupation']
+    on_chipset = ['AStarSet','AStarSetDirectional','AStarSetOccupation',
+        'BFS (Set version)', 'BFSSetLz (Set version)', 'BFSSetLzDensity (Set version)', 
+        'BFSSetLzDensity (Set version)', 'BFSSetLzPlus (Set version)']
     if algorithm_name in on_chipset:
         print('Instance of ChipSet created')
         mychip = ChipSet(dimensions, netlist, gatedict, netlist_number=netlist_number)

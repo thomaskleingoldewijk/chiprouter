@@ -1,7 +1,7 @@
 from typing import List, Tuple
 import random
 from code.classes.chip_class import Chip
-from code.classes.edge_class import Edge
+from ..classes.Edge import Edge
 from code.algorithms.full_random_legal import full_random_legal
 
 

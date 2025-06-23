@@ -4,7 +4,7 @@ import copy
 import matplotlib.pyplot as plt
 import numpy as np
 from code.classes.chip_class import Chip
-from code.classes.edge_class import Edge
+from ..classes.Edge import Edge
 from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:

@@ -9,7 +9,7 @@ Note: penalties are used to steer the algorithm; This is not the same as cost.
 import heapq
 import copy
 from typing import Dict, List, Optional, Tuple, Set
-from ..classes.edge_class import Edge
+from ..classes.Edge import Edge
 from code.classes.chipset_class import ChipSet, Coordinate
 Coordinate = Tuple[int, int, int]
 
@@ -198,7 +198,7 @@ class AStarSetDirectional(AStarSet):
 
         return penalty
 
-class AStarOccupation(AStarSet):
+class AStarSetOccupation(AStarSet):
     ''' initialize AStarOccupation as child of class AStar
     it implements a penalty based on the predicted occupancy of gridpoints'''
     def __init__(self, chip: ChipSet, crossing_penalty=300, alpha=0.1, **kwargs) -> None:
