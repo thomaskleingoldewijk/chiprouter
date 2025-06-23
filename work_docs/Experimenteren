@@ -5,6 +5,7 @@ High-level structuur van een experiment. Dit moet een submodule zijn in de main.
 En het aantal keer dat je dat wil runnen. 
 Voor sommige algoritmes is dat 1 keer, zoals voor BFS of A* gezien het deterministische karakter. 
 Output. Dan krijg je als output het CHIP object; de beste versie van die trials. 
+Plus de tijd. 
 Beste is: meeste gates geconnect. 
 Als evenveel gates zijn geconnect (bv omdat die ze allemaal heeft), dan die met de laagste kosten. 
 Standaard draai je experiment op de vijfde chip (medium)/netlist 5 voor 10000 keer. 
@@ -103,8 +104,21 @@ A* (1 keer) terwijl we de netlist blijven shuffelen.
 
 
 To-do hiervoor. 
-- nog de experiment functie schrijven (Camille) 
-- A* + heuristieken implementeren (Thomas/Niek)
+- experiment moet class zijn 
+nieuw mapje maken voor niek/tho/camille binnen de resultaten 
+per trial wegschrijven als dataframe/numpy array 
+rows het aantal trials, columns de cost, etc.. 
+en dan de numpy array los opslaan 
+dus dan krijg je een summary file en de numpy array voor intern gebruik 
+het aantal crossings moet die ook meenemen 
+- check50 toepassen op een output csv 
+- efficienter maken van de algoritmen: BFS naar set, occupied edges naar set 
+- neighbourhood density 
+- github schoonmaken
+- readme maken
+- presentatie maken 
+- niek moet nog parameters optimaliseren 
+
 
 
 
