@@ -1,8 +1,8 @@
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
-from code.classes.edge_class import Edge
-from code.classes.landingzonepreprocessor import *
+from code.classes.Edge import Edge
+from code.classes.Landingzonepreprocessor import *
 from code.classes.Density import *
 Coordinate = Tuple[int, int, int]
 
@@ -239,22 +239,6 @@ class BFS_lz_density(BFS_lz):
 # -------------------------------------------
 # BFS with Landing Zones + Neighbourhood Density heuristic
 # -------------------------------------------
-
-
-class BFS_lz_density(BFS_lz):
-    """Landing zone preprocessing combined with net ordering based on density."""
-
-    def __init__(self, chip: Chip):
-        super().__init__(chip)
-        self.name = "BFS_lz_density"
-
-    def preprocessing(self):
-        """Assign landing zones and reorder netlist using density heuristic."""
-
-        super().preprocessing()
-        dens = Density(self.chip)
-        dens.define_boxes()
-        self.chip.netlist = dens.reorder_netlist_by_density()
 
 
 class BFS_lz_neighbourhood(BFS_lz):

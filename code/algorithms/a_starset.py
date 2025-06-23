@@ -10,7 +10,7 @@ also modified to work on occupied_edges as a set of Edges (not a list of Edges.)
 import heapq
 import copy
 from typing import Dict, List, Optional, Tuple, Set
-from ..classes.edge_class import Edge
+from ..classes.Edge import Edge
 from code.classes.chipset_class import ChipSet, Coordinate
 Coordinate = Tuple[int, int, int]
 

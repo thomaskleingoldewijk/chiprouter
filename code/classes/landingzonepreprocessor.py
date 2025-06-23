@@ -1,7 +1,7 @@
 from typing import List, Tuple, Dict, Set
 import random
 from code.classes.chip_class import Chip
-from code.classes.edge_class import Edge
+from code.classes.Edge import Edge
 
 # -------------------------------------------------------------
 # 1. LZ Preprocessor without antenna's 

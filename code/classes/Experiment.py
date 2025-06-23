@@ -7,7 +7,7 @@ import pandas as pd
 import time 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from code.classes.Chip_class import Chip 
+from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
@@ -17,7 +17,7 @@ from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.Density import Density
-from code.Export import output_check50, output_hillclimber
+from code.Export import output_check50
 
 
 class Experiment():
@@ -173,7 +173,7 @@ class Experiment():
             reroute_algorithm = AStar
 
             # Initialize the optimizer with the best chip from the trials
-            optimizer = hill_climber(best_chip, reroute_algorithm, max_iterations=10000, max_no_improvement=150)
+            optimizer = hill_climber(best_chip, self.netlist, reroute_algorithm, max_iterations=10, max_no_improvement=150)
             optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
 
             # Stopping stopwatch and compute the time 
