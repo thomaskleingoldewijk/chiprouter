@@ -1,4 +1,3 @@
-''' voeg de huidige structuur toe aan path'''
 import os, sys
 import datetime
 import numpy as np
@@ -11,6 +10,7 @@ import copy
 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
+
 from code.classes.chip_class import Chip 
 from code.classes.chipset_class import *
 from code.classes.ChipParser import *
@@ -23,6 +23,7 @@ from code.algorithms.a_star import *
 from code.algorithms.a_starset import AStarSet, AStarSetDirectional, AStarOccupation
 from code.algorithms.hill_climber import hill_climber
 from code.classes.Density import Density
+from code.classes.Experiment import Experiment
 
 def main():
     '''
@@ -88,6 +89,7 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
+
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")
 
@@ -120,77 +122,12 @@ def run_experiment():
     AlgorithmClass = algorithms[algorithm_name]
 
     optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=n)').strip()
-
-    best_chip = None
-    best_result = (-1, float('inf'))
-
-    start_fullexp = time.perf_counter()
-    for i in range(trials):
-        print(f"\nTrial {i + 1}/{trials}")
-
-        # Start timing every trial 
-        start_onetrial = time.perf_counter()
-
-        mychip = Chip(dimensions, copy.deepcopy(netlist), copy.deepcopy(gatedict))
-        algo = AlgorithmClass(mychip)
-
-        try:
-            algo.run()
-        except Exception as e:
-            print(f"Error during trial {i + 1}: {e}")
-            continue
-
-        networks_found = len(mychip.networks)
-        cost = mychip.check_cost()
-
-        # Stop timing the trial 
-        stop_onetrial = time.perf_counter()
-
-        print(f"Netlines: {networks_found}/{len(mychip.netlist)} | Cost: {cost} | Time: {stop_onetrial - start_onetrial:0.4f} seconds")
-
-        if networks_found > best_result[0]:
-            best_chip = mychip
-            best_result = (networks_found, cost) 
-
-        elif networks_found == best_result[0] and cost < best_result[1]:
-            best_chip = mychip
-            best_result = (networks_found, cost)
+    exp = Experiment(hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
+    exp.run()
     
-    # Timing after one full experiment
-    stop_withouthillclimber = time.perf_counter()
-    time_exp_withouthillclimber = stop_withouthillclimber - start_fullexp
-
-    print("Best result:")
-    print(f"Netlines: {best_result[0]}/{len(best_chip.netlist)} | Cost: {best_result[1]}")
-    output_results(best_chip, algorithm_name, netlist_number, chip, optimize='n', time_exp_withouthillclimber=time_exp_withouthillclimber)
-
-    if optimize == 'y':
-        print("Starting the optimizer using hill climber now...")
-
-        # Time before hillclimber optimization  
-        start_hillclimber = time.perf_counter()
-        algorithm = AStar
-        optimizer = hill_climber(best_chip, netlist, algorithm, max_iterations=10000, max_no_improvement=300)
-        netlist_order_start = copy.deepcopy(netlist)
-
-        optimized_chip, netlist_order_end = optimizer.run()
-        optimizer.plot_cost_vs_iterations()
-        cost_list = optimizer.cost_iterations
-
-        print("Hill Climber optimization completed.")
-        best_chip = optimized_chip
-
-        # Timing after hillclimber optimization
-        stop_hillclimber = time.perf_counter()
-        totaltime_hillclimber = stop_hillclimber - start_hillclimber
-        totaltime_experiment = stop_hillclimber - start_fullexp
-
-        print("Best result after optimization:")
-        print(f"Netlines: {len(best_chip.networks)}/{len(best_chip.netlist)} | Cost: {best_chip.check_cost()}")
-        output_path = output_results(best_chip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list, totaltime_hillclimber=totaltime_hillclimber, totaltime_experiment=totaltime_experiment)
+    return exp.df
 
 
-    return 
 
 def select_algorithm(algorithms):
     while True:
@@ -212,6 +149,10 @@ def select_algorithm(algorithms):
             if netlist_number >= 1 or netlist_number <= 9:
                 run_algorithm(algorithms,algorithm_name,netlist_number)
     return None
+
+
+
+
 
 def run_algorithm(algorithms,algorithm_name,netlist_number):
     ''' allows the user to adapt the parameters
@@ -256,7 +197,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The algorithm {working_algo.name} could not make all the netlines")
 
 
-    output_path = output_results(mychip,algorithm_name,netlist_number, chip, optimize)
+    output_path = output_check50(mychip,algorithm_name,netlist_number, chip, optimize)
     #CSVChipVisualizer.visualize_csv(output_path)
 
     if optimize == 'y':
@@ -274,68 +215,12 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost after optimization is: {mychip.check_cost()}")
 
-        output_path = output_results(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
+        output_path = output_check50(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
         
         CSVChipVisualizer.visualize_csv(output_path)
 
     return None
 
-def output_results(
-        mychip,algo_name,
-        netlist_number, 
-        chip, 
-        optimize, 
-        netlist_order_end=None, 
-        netlist_order_start=None, 
-        cost_list=None, 
-        time_onetrial=None, # We don't write the duration of single trials, though this kwarg leaves this as a possibility 
-        totaltime_experiment=None,
-        time_exp_withouthillclimber=None,
-        totaltime_hillclimber=None):
-         
-    # create new filename to save the results of each algorithm
-    ct = datetime.datetime.now()
-    ct = ct.strftime('%Y-%m-%d_%H-%M-%S')
-
-    filename = f"results_{algo_name}_on_netlist_number_{netlist_number}_{ct}.csv"
-
-    # ensure it saves the results in the proper directory
-    output_path = os.path.join("results", filename)
-
-    # save the results of each algorithm to a file 
-    with open(output_path, "w") as f: 
-        f.write("net,wires\n")
-
-        # outputing gate ID's and the netlines
-        list_of_nets = []
-        for k, v in mychip.networks.items():
-            f.write(f"\"{k}\", \"{v}\"\n")
-            list_of_nets.append(v)
-            
-        f.write(f"{chip}_net_{netlist_number},{mychip.check_cost()}\n")
-        f.write(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}\n")
-        f.write(f"The cost is {mychip.check_cost()}\n")
-
-        # Outputing timing results
-        if time_onetrial is not None: 
-            f.write(f"The time of the trial was {time_onetrial}")
-        if totaltime_experiment is not None: 
-            f.write(f"The time of the full experiment was {totaltime_experiment}")
-        if time_exp_withouthillclimber is not None: 
-            f.write(f"The time of the experiment without hillclimber optimization was {time_exp_withouthillclimber}")
-        if totaltime_hillclimber is not None: 
-            f.write(f"The time of the hillclimber optimization was {totaltime_hillclimber}")
-
-        if optimize == 'y':
-            f.write(f"The cost at each iteration is: {cost_list}\n")
-            
-            if netlist_order_end is not None:
-                f.write(f"Before optimalization the order of the netlist is: {netlist_order_start}\n")
-                f.write(f"After optimalization the order of the netlist is: {netlist_order_end}\n")
-
-            f.write(f"The time it took to run the full experiment was: {totaltime_experiment:0.4f} seconds")
-
-    return output_path
 
 # def get_input(netlist_number):
 #     ''' netlist_number is directly linked to a specific chip. 
