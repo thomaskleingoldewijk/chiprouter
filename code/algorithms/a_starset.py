@@ -1,10 +1,9 @@
 ''' 
-adapted from breath_first_search.py
-implements A star algorithm if directional_penalty=False
-included penalty calculation to allow for layer directionality and other adaptations later
-this has characteristics from the cost function but is used differently to influence the layer utilization
-and other decisions of the algorithm.
-also modified to work on occupied_edges as a set of Edges (not a list of Edges.)
+File includes:
+- AStarSet: encodes A* algorithm, using sets to speed up.
+- StarSetDirectional(AStarSet): penalties for non-layer specific moves
+- AStarOccupation(AStarSet): penalties for busy global areas
+Note: penalties are used to steer the algorithm; This is not the same as cost.
 '''
 
 import heapq
