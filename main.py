@@ -49,7 +49,7 @@ def main():
 
     # dictionary containing menu options
     options ={
-        'Run Experiment (not implemented)': run_experiment,
+        'Run Experiment': run_experiment,
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
@@ -203,7 +203,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     # --- Set up folder structure for this single run ---
     ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    results_root = os.path.join(base_dir, 'code', 'results', 'Single_Runs')
+    results_root = os.path.join(base_dir, 'results', 'Single_Runs')
     run_folder = f'Run_Netlist{netlist_number}_{working_algo.name}_HC({optimize})_{ct}'
     run_path = os.path.join(results_root, run_folder)
     os.makedirs(run_path, exist_ok=True)

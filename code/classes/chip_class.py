@@ -22,7 +22,9 @@ class Chip:
 
         # gatelists, one of them reversed (k: coords, v: ID's)
         self.gatelist = gatelist
+        self.gatedict = gatelist 
         self.gatelist_reversed = {v: k for k, v in self.gatelist.items()}
+        self.gatedict_reversed = self.gatelist_reversed
 
         # store mapping to landing zones (for later use)
         self.lz_info = {}
