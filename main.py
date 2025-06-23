@@ -1,4 +1,6 @@
 import os, sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 import datetime
 import numpy as np
 import copy 
