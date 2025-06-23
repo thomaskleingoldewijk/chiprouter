@@ -75,12 +75,6 @@ class Density:
         ax.set_title("Overlap Heatmap (Layer z=0)")
         plt.show()
 
-
-# -------------------------------------
-# 2. Variations on Density 
-# -------------------------------------
-
-
     def reorder_netlist_by_density(self) -> List[Tuple[Coordinate, Coordinate]]:
         """Return netlist ordered by overlap density.
 
@@ -104,8 +98,101 @@ class Density:
 
         return ordered_netlist
 
+# -------------------------------------
+# 2. Variations on Density 
+# -------------------------------------
 
 
+class NeighborhoodDensity:
+    """Score nets based on local gate density and distance."""
+
+    def __init__(self, chip: Chip, regions: int = 14) -> None:
+        self.chip = chip
+        self.regions = regions
+        self.neighbourhoods: List[Tuple[Tuple[int, int], Tuple[int, int]]] = []
+        self.counts: List[int] = []
+        self.max_distance: int = 1
+
+    def _split_ranges(self, length: int, parts: int) -> List[Tuple[int, int]]:
+        base = length // parts
+        remainder = length % parts
+        ranges = []
+        start = 0
+        for i in range(parts):
+            end = start + base + (1 if i < remainder else 0)
+            ranges.append((start, end))
+            start = end
+        return ranges
+
+    def define_neighbourhoods(self) -> List[Tuple[Tuple[int, int], Tuple[int, int]]]:
+        width, height, _ = self.chip.dimensions
+        cols = 7
+        rows = 2
+        x_ranges = self._split_ranges(width, cols)
+        y_ranges = self._split_ranges(height, rows)
+        self.neighbourhoods = [(xr, yr) for yr in y_ranges for xr in x_ranges]
+        return self.neighbourhoods
+
+    def _region_index(self, coord: Coordinate) -> int:
+        x, y, _ = coord
+        for idx, (xr, yr) in enumerate(self.neighbourhoods):
+            if xr[0] <= x < xr[1] and yr[0] <= y < yr[1]:
+                return idx
+        return len(self.neighbourhoods) - 1
+
+    def compute_gate_counts(self) -> List[int]:
+        if not self.neighbourhoods:
+            self.define_neighbourhoods()
+        counts = [0 for _ in self.neighbourhoods]
+        for coord in self.chip.gatelist.values():
+            idx = self._region_index(coord)
+            counts[idx] += 1
+        self.counts = counts
+        return counts
+
+    def _distance(self, a: Coordinate, b: Coordinate) -> int:
+        return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+
+    def _score_net(self, net: Tuple[Coordinate, Coordinate]) -> float:
+        start, end = net
+        i_a = self._region_index(start)
+        i_b = self._region_index(end)
+        density_avg = (self.counts[i_a] + self.counts[i_b]) / 2
+        max_count = max(self.counts) if self.counts else 1
+        density_norm = density_avg / max_count
+
+        dist = self._distance(start, end)
+        distance_norm = dist / self.max_distance if self.max_distance else 0
+
+        return 0.5 * density_norm + 0.5 * distance_norm
+
+    def reorder_netlist(self) -> List[Tuple[Coordinate, Coordinate]]:
+        self.compute_gate_counts()
+        distances = [self._distance(a, b) for a, b in self.chip.netlist]
+        self.max_distance = max(distances) if distances else 1
+        scored = [(net, self._score_net(net)) for net in self.chip.netlist]
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return [net for net, _ in scored]
+
+    def plot_gate_density(self) -> None:
+        if not self.counts:
+            self.compute_gate_counts()
+        width, height, _ = self.chip.dimensions
+        z = np.zeros((height, width))
+        for (xr, yr), count in zip(self.neighbourhoods, self.counts):
+            for x in range(xr[0], xr[1]):
+                for y in range(yr[0], yr[1]):
+                    if 0 <= x < width and 0 <= y < height:
+                        z[y][x] = count
+        x = np.arange(0, width)
+        y = np.arange(0, height)
+        x, y = np.meshgrid(x, y)
+        fig, ax = plt.subplots(subplot_kw=dict(projection='3d'))
+        ls = LightSource(270, 45)
+        rgb = ls.shade(z, cmap=cm.viridis, vert_exag=0.1, blend_mode='soft')
+        ax.plot_surface(x, y, z, facecolors=rgb, linewidth=0, antialiased=False, shade=False)
+        ax.set_title("Gate count per neighbourhood")
+        plt.show()
 
 
 

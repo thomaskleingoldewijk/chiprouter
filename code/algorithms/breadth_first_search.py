@@ -2,9 +2,16 @@ from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
 from code.classes.edge_class import Edge
-from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
-from code.classes.density import Density
+from code.classes.landingzonepreprocessor import *
+from code.classes.Density import *
 Coordinate = Tuple[int, int, int]
+
+
+
+# -------------------------------------------
+# Regular BFS 
+# -------------------------------------------
+
 
 class BreadthFirstSearch:
     """Breadth-first router for Chip."""
@@ -86,9 +93,15 @@ class BreadthFirstSearch:
         return neighbours
     
 
+
+
+
 # -------------------------------------------
 # BFS with Landing Zones heuristic
 # -------------------------------------------
+
+
+
 
 class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
     """Adds landing zones heuristics, improving performance of BFS."""
@@ -112,8 +125,8 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         gateB_id = self.chip.lz_info[end]['original_gateID']
 
         # adding the landing lanes to the path (and they have already been added to occupied edges)
-        starting_lane = self.chip.lz_info[start]['assigned_lane']
-        ending_lane = self.chip.lz_info[end]['assigned_lane']
+        starting_lane = self.chip.lzcoord_to_lane[start]
+        ending_lane = self.chip.lzcoord_to_lane[end]
 
         # when adding a path, we need to add the extra landing-zone edges as well 
         ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.end] + [ending_lane.start]
@@ -121,11 +134,11 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         # strictly, this is not necessary, because the preprocessor already stores the occupied edges of landing zones
         for a, b in zip(path, path[1:]):
             self.chip.occupied_edges.append(Edge(a, b))
+        self.chip.occupied_edges.append(starting_lane)
+        self.chip.occupied_edges.append(ending_lane)
+
 
         self.chip.networks[(gateA_id, gateB_id)] = ext_path
-
-
-
 
     
     # try it many times, because the landing zones are appointed at random to the gates 
@@ -135,7 +148,7 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         best_networks = None
         best_costs = None
 
-        trials = 10
+        trials = 1
         original_netlist = list(self.chip.netlist)
 
         for i in range(trials):
@@ -145,6 +158,8 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
             self.chip.cost.clear()
             self.chip.occupied_edges.clear()
             self.chip.lz_info.clear()
+            self.chip.connection_lanes = {}
+            self.chip.lzcoord_to_lane = {}
 
             # start preprocessing 
             self.preprocessing() # passes by default 
@@ -191,8 +206,12 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         self.chip.networks = best_networks
         self.chip.cost = best_costs
         print("We found all gates!")
+        print(f"Cost: {self.chip.cost}")
 
         return True
+
+
+
 
 
 # -------------------------------------------
@@ -218,8 +237,48 @@ class BFS_lz_density(BFS_lz):
 
 
 # -------------------------------------------
+# BFS with Landing Zones + Neighbourhood Density heuristic
+# -------------------------------------------
+
+
+class BFS_lz_density(BFS_lz):
+    """Landing zone preprocessing combined with net ordering based on density."""
+
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = "BFS_lz_density"
+
+    def preprocessing(self):
+        """Assign landing zones and reorder netlist using density heuristic."""
+
+        super().preprocessing()
+        dens = Density(self.chip)
+        dens.define_boxes()
+        self.chip.netlist = dens.reorder_netlist_by_density()
+
+
+class BFS_lz_neighbourhood(BFS_lz):
+    """Landing zone preprocessing combined with neighbourhood scoring."""
+
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = "BFS_lz_neighbourhood"
+
+    def preprocessing(self):
+        """Assign landing zones and reorder netlist using neighbourhood heuristic."""
+
+        super().preprocessing()
+        hood = NeighborhoodDensity(self.chip)
+        hood.define_neighbourhoods()
+        self.chip.netlist = hood.reorder_netlist()
+
+
+
+# -------------------------------------------
 # BFS with Landing Zones heuristic plus antenna's 
 # -------------------------------------------
+
+
 
 
 class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm

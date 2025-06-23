@@ -9,7 +9,7 @@ from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:
 
-    def __init__(self, chip, netlist_order, algorithm, max_iterations=200, max_no_improvement=50, percentage=False, p_step=0.1, mutation_on=False, mutation_percentage=0.3, batchpercentage=0.1):
+    def __init__(self, chip, netlist_order, algorithm, max_iterations=10000, max_no_improvement=300, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.05):
         self.chip = chip
         self.netlist_order = netlist_order
         self.percentage = percentage
@@ -25,6 +25,20 @@ class hill_climber:
         self.cost_iterations = []
 
     def run(self):
+        """ This function runs the algorithm. It selects a batch of netlines that has to removed and rerouted. 
+        Then it decides to eiteher keep the old chip with the old netlines, or change to the new chip. 
+        In the init function of the class there are 3 variables that can be turned off and on. If you give it 
+        a batchpercentage, this will turn on and randomly will select a batch of netlines to run the program on. 
+        If you turn the batchpercentage to False and give the init a percentage value, it will select that percentage 
+        of most expensive netlines to run the program on. This strategy will also need a p_step, which will 
+        decide the step size of change to the percentage after the max_no_improvement is reached. 
+        Lastly, it is also possible to turn on the mutation_on variable, witch than will also need a mutation_percentage, 
+        and this will add an extra mutation to the algoritm after the max_no_imporvement in reached. 
+
+        Returns: 
+        self.chip = the new updated chip 
+        self.netlist_order = the order of the netslist for the new chip  
+        """
         random_mutation = False 
 
         for i in range(self.max_iterations):
@@ -100,12 +114,21 @@ class hill_climber:
         return self.chip, self.netlist_order
 
     def select_random_batch(self, batchpercentage):
-        batchsize = int(len(self.chip.netlist) * batchpercentage)
-        net_ids = random.sample(self.netlist_order, batchsize)
+        """ Returns a random batch of netlines according to the batchpercentage."""
+        found_netlist = []
+
+        # Don't pick empty netlines 
+        for gates, path in self.chip.networks.items(): 
+            if path:
+                found_netlist.append(gates)
+
+        batchsize = int(len(found_netlist) * batchpercentage)
+        net_ids = random.sample(found_netlist, batchsize)
 
         return net_ids
 
     def select_worst_nets(self):
+        """ Returns the batch of most expensive netlines according to the percentage."""
         
         dict_cost = self.chip.get_cost_path() 
         sorted_dict_cost = sorted(dict_cost.items(), key=lambda x:x[1], reverse=True)
@@ -120,6 +143,8 @@ class hill_climber:
         return net_ids
 
     def reroute_nets(self, net_ids): 
+        """ Removes the given netlines, updates the occupied_edges to the netlines that 
+        are still left and reroutes the given netlines again"""
         
         for net_id in net_ids:
             self.remove_net(net_id)
@@ -128,10 +153,15 @@ class hill_climber:
             self.route_net(net_id)
 
     def remove_net(self, net_id):
+        """ Removes the given netline from the networks dictionary of the chip and 
+        replaces it with an empty list."""
         if net_id in self.chip.networks:
             self.chip.networks[net_id] = []
 
     def route_net(self, net_id):
+        """ Reroutes the netline of the given net_id using the algoritm specified in 
+        self.algoritm. After the new netline is drawn, it is also updated to the 
+        occupied_edges of the chip."""
 
         start_gate, end_gate = net_id
         start_coord = self.chip.gatelist[start_gate]
@@ -151,6 +181,8 @@ class hill_climber:
             print(f"Error: A* could not find a path for net {net_id}")
 
     def update_occupied_edges(self):
+        """ Updates the occupied_edges of the chip to al the existing netlines at that
+        moment."""
         self.chip.occupied_edges = []
 
         for path in self.chip.networks.values():
@@ -161,24 +193,9 @@ class hill_climber:
                 self.chip.occupied_edges.append(edge)
                 self.chip.occupied_edges.append(edge_reversed)  
 
-    def manhattan_path(self, start, end):
-        x1, y1, z1 = start
-        x2, y2, z2 = end
-        path = [(x1, y1, z1)]
-
-        while x1 != x2:
-            x1 += 1 if x1 < x2 else -1
-            path.append((x1, y1, z1))
-        while y1 != y2:
-            y1 += 1 if y1 < y2 else -1
-            path.append((x1, y1, z1))
-        while z1 != z2:
-            z1 += 1 if z1 < z2 else -1
-            path.append((x1, y1, z1))
-
-        return path
-
-    def get_collisions(self): 
+    def get_collisions(self):
+        """ Can check for every step in a netline if there is a collision 
+        happening.""" 
         collisions = 0 
 
         for path in self.chip.networks.values(): 
@@ -193,9 +210,7 @@ class hill_climber:
 
 
     def plot_cost_vs_iterations(self):
-        """
-        Plot the cost as a function of iteration.
-        """
+        """ Plots the cost as a function of the iteration."""
         plt.figure(figsize=(10, 6))
         plt.plot(self.cost_iterations, marker='o', linestyle='-', color='b')
         plt.title('Cost vs Iteration')
