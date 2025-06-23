@@ -1,0 +1,6 @@
+net_id,start_coords,end_coords,manhattan_length,rect_width,rect_length,rectangle_size,aspect_ratio,gate_count_in_rect,gate_density,rect_net_occupancy,number_crossing
+0,"(1, 5)","(6, 5)",5,1,6,6,6.0,2,0.3333333333333333,1.0,2
+1,"(1, 5)","(4, 4)",4,2,4,8,2.0,2,0.25,0.625,2
+2,"(4, 4)","(3, 1)",4,2,4,8,2.0,2,0.25,0.625,2
+3,"(6, 2)","(6, 5)",3,1,4,4,4.0,2,0.5,1.0,2
+4,"(6, 2)","(3, 1)",4,2,4,8,2.0,2,0.25,0.625,2

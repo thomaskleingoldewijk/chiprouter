@@ -67,7 +67,6 @@ class Chip:
             # The cost is the number of edges in the route
             total_cost += max(len(net) - 1, 0)
 
-
         # Check how many times a coordinate is occupied
         # If it's occupied more than once, it means there is an intersection
         # This means the total cost will increase

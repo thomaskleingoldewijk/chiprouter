@@ -7,26 +7,12 @@ import numpy as np
 import os
 import sys
 import ast
+import time
 import tkinter as tk
 from tkinter import filedialog
 from code.classes.ChipParser import ChipParser
-import time
-
-def main():
-
-	# grid dimensions (gridsizes 7x7, 18x13 and 18x17)
-	dimensions = (7,7,8)
-
-	# Directory: gate_number → (x, y) coordinate
-	gatedict = {0: (1, 2, 0),1: (2, 3, 0),2: (0, 0, 0),3: (3, 1, 0)}
-
-	# custom light blue edges between gate nodes (by number)
-	networks = [[(0,1,1),(0,1,2),(1,1,2),(1,2,2),(1,3,2),(1,4,2)],[(0,2,0),(0,3,0),(0,4,0),(0,5,0),(1,5,0),(1,6,0)]]
-	
-	myPlot = ShowChip(dimensions, gatedict, networks)
-	myPlot.display()
-
-	return
+from code.classes.chip_class import Chip
+from code.classes.density import Density
 
 class CSVChipVisualizer:
 
@@ -97,7 +83,6 @@ class CSVChipVisualizer:
 		# Read file
 		with open(final_path, 'r') as file:
 			lines = file.readlines()
-			print(f'tijdelijk: {final_path}')
 		
 		nets = []
 		# loop over the lines, skipping the first and last line
@@ -148,6 +133,48 @@ class CSVChipVisualizer:
 		myPlot = ShowChip(" ",dimensions, gatedict, nets)
 		myPlot.display()
 
+	@staticmethod
+	def visualize_manhattan_boxes():
+		print('enter manhattan in visualize')
+		for netlist_number in range(1, 10):  # 1 to 9 inclusive
+			print(f"Processing netlist {netlist_number}")
+			
+			# Load chip data
+			gatedict, netlist, dimensions, chip_name = ChipParser.get_input(netlist_number)
+			
+			# Create chip instance
+			mychip = Chip(dimensions, netlist, gatedict)
+			
+			# Create density analyzer
+			mydensity = Density(mychip)
+			
+			mydensity.define_boxes()
+			mydensity.compute_overlaps()
+
+			# Plot heatmap
+			mydensity.plot_heatmap()
+		return
+	
+	@staticmethod
+	def get_input(netlist_number):
+		''' netlist_number is directly linked to a specific chip. 
+        therefore entering the netlist number is sufficient to select chip and netlist.
+        Function returns:
+        gate_dict   : Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
+        netlist     : List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection between two gate IDs.
+        dimensions  : Tuple[int, int, int]: A tuple (width, height, layers) representing chip size. (starts at 0,0)
+        chip        : string containing name of the chip: 'chip_0', 'chip_1', 'chip_2'
+		note: @for now implemented twice since referral could not be arranged.
+        '''
+        
+		chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+		chip = chiplist[netlist_number]
+
+		gatedict = ChipParser.read_gates('data/gates&netlists/'+chip+'/print_'+chip[5:]+'.csv')
+		netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
+		dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
+
+		return gatedict,netlist,dimensions,chip
 
 class ShowChip(): 
 	''' This function visualizes a 3D grid, showing the position of gates and nets'''
@@ -399,6 +426,3 @@ class ShowChip():
 
 		cube = Poly3DCollection(faces, facecolors=color, edgecolors='yellow', linewidths=0.3)
 		self.ax.add_collection3d(cube)
-
-if __name__ == "__main__":
-    main()

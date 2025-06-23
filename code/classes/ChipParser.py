@@ -105,3 +105,22 @@ class ChipParser:
             z_dim = 8  
 
         return (x_dim, y_dim, z_dim)
+
+    def get_input(netlist_number):
+        ''' netlist_number is directly linked to a specific chip. 
+        therefore entering the netlist number is sufficient to select chip and netlist.
+        Function returns:
+        gate_dict   : Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
+        netlist     : List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection between two gate IDs.
+        dimensions  : Tuple[int, int, int]: A tuple (width, height, layers) representing chip size. (starts at 0,0)
+        chip        : string containing name of the chip: 'chip_0', 'chip_1', 'chip_2'
+        '''
+        
+        chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+        chip = chiplist[netlist_number]
+        
+        gatedict = ChipParser.read_gates('data/gates&netlists/'+chip+'/print_'+chip[5:]+'.csv')
+        netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
+        dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
+
+        return gatedict,netlist,dimensions,chip
