@@ -8,8 +8,9 @@ and other decisions of the algorithm'''
 import heapq
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip_class import Chip, Coordinate
-from ..classes.Edge import Edge
-from code.classes.landingzonepreprocessor import * 
+from code.classes.Edge import Edge
+from code.classes.Landingzonepreprocessor import * 
+from code.classes.Density import NeighborhoodDensity
 Coordinate = Tuple[int, int, int]
 
 # -------------------------------------------
@@ -284,3 +285,23 @@ class AStar_lz_plus(AStar_lz): # inherits the A* landing zones algorithm
 
         # save the coordinate sequence
         self.chip.networks[(gateA_id, gateB_id)] = coords
+
+
+# -------------------------------------------
+# A* with Landing Zones neighbourhood density
+# -------------------------------------------
+
+class AStar_lz_neighbourhood(AStar_lz):
+    """Landing zone preprocessing combined with neighbourhood scoring."""
+
+    def __init__(self, chip: Chip):
+        super().__init__(chip)
+        self.name = "AStar_lz_neighbourhood"
+
+    def preprocessing(self):
+        """Assign landing zones and reorder netlist using neighbourhood heuristic."""
+
+        super().preprocessing()
+        hood = NeighborhoodDensity(self.chip)
+        hood.define_neighbourhoods()
+        self.chip.netlist = hood.reorder_netlist()

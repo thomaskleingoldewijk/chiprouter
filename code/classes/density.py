@@ -1,8 +1,8 @@
 from typing import List, Tuple
 from code.classes.chip_class import Chip, Coordinate
-from ..classes.Edge import Edge
+from code.classes.Edge import Edge
 from dataclasses import dataclass, field
-from code.classes.boxes import Box
+from code.classes.Boxes import Box
 import matplotlib.pyplot as plt
 import numpy as np
 from collections import defaultdict

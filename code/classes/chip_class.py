@@ -50,9 +50,13 @@ class Chip:
         each coordinate is occupied by a line segment as values.
         """
         occupancy = {}
+        gate_coords = set(self.gatelist.values())
         for route in self.networks.values():
             for coord in route:
-                occupancy[tuple(coord)] = occupancy.get(tuple(coord), 0) + 1
+                coord_tuple = tuple(coord)
+                if coord_tuple in gate_coords:
+                    continue
+                occupancy[coord_tuple] = occupancy.get(coord_tuple, 0) + 1
         return occupancy
     
     def check_cost(self) -> int:

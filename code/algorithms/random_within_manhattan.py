@@ -1,7 +1,7 @@
 from typing import List, Tuple
 import random
 from code.classes.chip_class import Chip
-from ..classes.Edge import Edge
+from code.classes.Edge import Edge
 
 class random_within_manhattan:
     """

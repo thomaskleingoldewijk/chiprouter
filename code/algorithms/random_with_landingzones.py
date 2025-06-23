@@ -1,6 +1,6 @@
 from typing import List, Dict, Tuple
 from code.classes.chip_class import Chip 
-from code.classes.landingzonepreprocessor import LandingZonePreprocessor
+from code.classes.Landingzonepreprocessor import LandingZonePreprocessor
 from code.algorithms.random import Random
 
 

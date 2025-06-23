@@ -7,7 +7,7 @@ import pandas as pd
 import time 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from code.classes.Chip_class import Chip 
+from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal

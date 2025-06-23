@@ -12,7 +12,7 @@ import tkinter as tk
 from tkinter import filedialog
 from code.classes.ChipParser import ChipParser
 from code.classes.chip_class import Chip
-from code.classes.density import Density
+from code.classes.Density import Density
 
 class CSVChipVisualizer:
 

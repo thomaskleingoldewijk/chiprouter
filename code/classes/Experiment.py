@@ -7,7 +7,7 @@ import pandas as pd
 import time 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from ..classes.chip_class import Chip 
+from code.classes.chip_class import Chip 
 from code.classes.ChipParser import ChipParser
 from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
@@ -17,8 +17,8 @@ from code.algorithms.breadth_first_set_search import *
 from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
-from code.classes.density import Density
-from code.Export import output_check50, output_hillclimber
+from code.classes.Density import Density
+from code.Export import output_check50
 
 
 class Experiment():
@@ -70,18 +70,16 @@ class Experiment():
 
         # Construct the path to the 'code/results' directory relative to this file.
         # __file__ is the path to this script (Experiment.py)
-        # os.path.dirname(...) gets the directory of the file, so we go up two levels
-        # from /code/classes/ to /code/
-        code_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        results_dir = os.path.join(code_dir, "results")
+        code_dir    = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  
+        project_dir = os.path.dirname(code_dir)  # -> project root
+        results_dir = os.path.join(project_dir, "results", "Experiments")
 
         # This is the full path for this specific experiment's results folder
         self.results_path = os.path.join(results_dir, self.experiment_folder_name)
 
         # Create the directory if it doesn't exist
-        if not os.path.exists(self.results_path):
-            os.makedirs(self.results_path)
-            print(f"Created results directory: {self.results_path}")
+        os.makedirs(self.results_path, exist_ok=True)
+        print(f"Created results directory: {self.results_path}")
 
         # --- DataFrame for Storing Results ---
         # Initialize an empty DataFrame to store the data per trial 
@@ -174,7 +172,7 @@ class Experiment():
             reroute_algorithm = AStar
 
             # Initialize the optimizer with the best chip from the trials
-            optimizer = hill_climber(best_chip, reroute_algorithm, max_iterations=10000, max_no_improvement=150)
+            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_iterations=2, max_no_improvement=150)
             optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
 
             # Stopping stopwatch and compute the time 
@@ -211,7 +209,8 @@ class Experiment():
                 'connected_nets': final_networks,
                 'algorithm': 'Hill Climber' 
             }
-            self.df.loc['hillclimber'] = hc_data
+            
+            self.df.loc[len(self.df)] = hc_data
             print(f"Hill Climber results added to DataFrame.")
 
             # 3. Upload plot

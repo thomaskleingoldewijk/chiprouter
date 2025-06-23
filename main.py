@@ -22,6 +22,7 @@ from code.algorithms.a_starset import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
 from code.classes.Experiment import Experiment
+from code.Export import output_check50
 
 def main():
     '''
@@ -128,7 +129,7 @@ def run_experiment():
     AlgorithmClass = algorithms[algorithm_name]
 
     optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=n)').strip()
-    exp = Experiment(hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
+    exp = Experiment(netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
     exp.run()
     
     return exp.df
@@ -198,17 +199,31 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     if stop_counter == 100: 
         print(f"The algorithm {working_algo.name} could not make all the netlines")
 
-    output_path = output_check50(mychip,algorithm_name,netlist_number, chip, optimize)
-    #CSVChipVisualizer.visualize_csv(output_path)
+
+    # --- Set up folder structure for this single run ---
+    ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    results_root = os.path.join(base_dir, 'code', 'results', 'Single_Runs')
+    run_folder = f'Run_Netlist{netlist_number}_{working_algo.name}_HC({optimize})_{ct}'
+    run_path = os.path.join(results_root, run_folder)
+    os.makedirs(run_path, exist_ok=True)
+
+    # Save the result of the initial run
+    check50_name = f'output_{working_algo.name}_netlist{netlist_number}.csv'
+    check50_path = os.path.join(run_path, check50_name)
+    output_check50(mychip, check50_path, working_algo.name, netlist_number)
+
+    #CSVChipVisualizer.visualize_csv(check50_path)
 
     if optimize == 'y':
         algorithm = AStar
         optimizer = hill_climber(mychip, netlist, algorithm, max_iterations=10000, max_no_improvement=500)
         netlist_order_start = copy.deepcopy(netlist)
 
-        optimized_chip, netlist_order_end = optimizer.run()
-        optimizer.plot_cost_vs_iterations()
-        cost_list = optimizer.cost_iterations
+        optimized_chip, netlist_order_end, cost_list = optimizer.run()
+
+        plot_path = os.path.join(run_path, 'hc_plot')
+        optimizer.plot_cost_vs_iterations(save_path=plot_path)
 
         print("Hill Climber optimization completed.")
         mychip = optimized_chip
@@ -216,30 +231,34 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
         print(f"The cost after optimization is: {mychip.check_cost()}")
 
-        output_path = output_check50(mychip,algorithm_name+'_optimized',netlist_number, chip, optimize, netlist_order_end, netlist_order_start, cost_list)
-        
-        CSVChipVisualizer.visualize_csv(output_path)
+        hc_check50_name = f'output_hillclimber_netlist{netlist_number}.csv'
+        hc_check50_path = os.path.join(run_path, hc_check50_name)
+        output_check50(mychip, hc_check50_path, 'hillclimber', netlist_number)
+
+        #CSVChipVisualizer.visualize_csv(hc_check50_path)
 
     return None
 
-# def get_input(netlist_number):
-#     ''' netlist_number is directly linked to a specific chip. 
-#     therefore entering the netlist number is sufficient to select chip and netlist.
-#     Function returns:
-#     gate_dict   : Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
-#     netlist     : List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection between two gate IDs.
-#     dimensions  : Tuple[int, int, int]: A tuple (width, height, layers) representing chip size. (starts at 0,0)
-#     chip        : string containing name of the chip: 'chip_0', 'chip_1', 'chip_2'
-#     '''
-    
-#     chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
-#     chip = chiplist[netlist_number]
-    
-#     gatedict = ChipParser.read_gates('data/gates&netlists/'+chip+'/print_'+chip[5:]+'.csv')
-#     netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
-#     dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
 
-#     return gatedict,netlist,dimensions,chip
+
+def get_input(netlist_number):
+    ''' netlist_number is directly linked to a specific chip. 
+    therefore entering the netlist number is sufficient to select chip and netlist.
+    Function returns:
+    gate_dict   : Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
+    netlist     : List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection between two gate IDs.
+    dimensions  : Tuple[int, int, int]: A tuple (width, height, layers) representing chip size. (starts at 0,0)
+    chip        : string containing name of the chip: 'chip_0', 'chip_1', 'chip_2'
+    '''
+    
+    chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+    chip = chiplist[netlist_number]
+    
+    gatedict = ChipParser.read_gates('data/gates&netlists/'+chip+'/print_'+chip[5:]+'.csv')
+    netlist = ChipParser.read_netlist('data/gates&netlists/'+chip+'/netlist_'+str(netlist_number)+'.csv')
+    dimensions = ChipParser.read_chip_dimensions('data/gates&netlists/'+chip+'/'+chip+'_size.csv')
+
+    return gatedict,netlist,dimensions,chip
 
 if __name__ == "__main__":
     main()
