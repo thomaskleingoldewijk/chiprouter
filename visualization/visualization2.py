@@ -10,8 +10,8 @@ import ast
 import time
 import tkinter as tk
 from tkinter import filedialog
-from code.classes.ChipParser import ChipParser
-from code.classes.chip_class import Chip
+from code.classes.chipparser import ChipParser
+from code.classes.chip import Chip
 from code.classes.density import Density
 
 class CSVChipVisualizer:

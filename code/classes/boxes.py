@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import List, Tuple
-from code.classes.chip_class import Chip, Coordinate
+from code.classes.chip import Chip, Coordinate
 
 @dataclass
 class Box:

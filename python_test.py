@@ -1,5 +1,5 @@
 from visualization.visualization2 import ShowChip 
-from code.classes.ChipParser import ChipParser
+from code.classes.chipparser import ChipParser
 
 my_parse = ChipParser()
 gatedict = ChipParser.read_gates('data/gates&netlists/chip_1/print_1.csv')

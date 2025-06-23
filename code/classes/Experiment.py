@@ -7,8 +7,8 @@ import pandas as pd
 import time 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from code.classes.chip_class import Chip 
-from code.classes.ChipParser import ChipParser
+from code.classes.chip import Chip 
+from code.classes.chipparser import ChipParser
 from code.algorithms.random import Random
 from code.algorithms.full_random_illegal import full_random_illegal
 from code.algorithms.full_random_legal import full_random_legal
@@ -18,7 +18,7 @@ from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
-from code.Export import output_check50
+from code.export import output_check50
 
 
 class Experiment():

@@ -1,6 +1,6 @@
 from typing import List, Tuple
-from code.classes.chip_class import Chip, Coordinate
-from code.classes.Edge import Edge
+from code.classes.chip import Chip, Coordinate
+from code.classes.edge import Edge
 from dataclasses import dataclass, field
 from code.classes.boxes import Box
 import matplotlib.pyplot as plt
