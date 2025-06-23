@@ -12,7 +12,14 @@ from code.classes.edge_class import Edge
 Coordinate = Tuple[int, int, int]
 
 class AStar:
-    '''AStar router for Chip.'''
+    '''AStar router for Chip.
+    NOTE: This version is slow and the penalty calculation is incorrect.
+    Please switch to a_starset.py.
+    other changes in the new version:
+    - gate list is a dictionary and has been renamed to gatedict. Same holds for 
+        gatelist/dict_reversed. This might lead to calling errors!
+    - cost / penalty calculation adapted
+    - works with sets instead of with lists (O(N) --> O(1))'''
 
     def __init__(self, chip: Chip, crossing_penalty=300, **kwargs) -> None:
         self.chip = chip
@@ -112,14 +119,22 @@ class AStar:
         neighbours: List[Edge] = []
         for dx, dy, dz in deltas:
             nx, ny, nz = x + dx, y + dy, z + dz
+
+            # neighbour not beyond grid
             if not (0 <= nx < width and 0 <= ny < height and 0 <= nz < layers):
                 continue
             dest = (nx, ny, nz)
+
+            # neighbour is no gate except own goal
             if dest in self.chip.gatelist.values() and dest != goal:
                 continue
             edge = Edge(coord, dest)
+
+            # no collision
             if edge in self.chip.occupied_edges:
                 continue
+
+            # append to the neighbour list
             neighbours.append(edge)
         return neighbours
     
