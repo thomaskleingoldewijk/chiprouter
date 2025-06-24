@@ -4,9 +4,10 @@
 ### Structure
 
 * __/results:__ contains all the results of our experiments
-* __/results/Experiments:__
-* __/results/Single_Runs:__
+* __/results/Experiments:__ contains the results of test experiments 
+* __/results/Single_Runs:__ contains the results of single test runs 
 * __/results/grid_occupation:__
+* __/results/final_results:__ contains the results of our final experiments
 * __/results/experiments.md:__ lists all the experiments we have done    
 
 ### Testing
