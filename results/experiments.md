@@ -5,6 +5,7 @@
 * How many trials do you want to run: 10.000
 * Choose algorithm: 3. Random
 * Do you want to optimize the result using hill climber: Y
+result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_full_random_legal_HC(y)_trials(10000)
 
 ### Experiment 2: Random_manhatten + Hillclimber 
 #### path in terminal:
