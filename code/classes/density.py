@@ -143,7 +143,7 @@ class NeighborhoodDensity:
         if not self.neighbourhoods:
             self.define_neighbourhoods()
         counts = [0 for _ in self.neighbourhoods]
-        for coord in self.chip.gatelist.values():
+        for coord in self.chip.gatedict.values():
             idx = self._region_index(coord)
             counts[idx] += 1
         self.counts = counts

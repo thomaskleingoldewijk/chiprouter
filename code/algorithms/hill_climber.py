@@ -164,8 +164,8 @@ class hill_climber:
         occupied_edges of the chip."""
 
         start_gate, end_gate = net_id
-        start_coord = self.chip.gatelist[start_gate]
-        end_coord = self.chip.gatelist[end_gate]
+        start_coord = self.chip.gatedict[start_gate]
+        end_coord = self.chip.gatedict[end_gate]
 
         router = self.algorithm(self.chip)
         path = router.route(start_coord, end_coord) 

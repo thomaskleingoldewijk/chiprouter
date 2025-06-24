@@ -36,8 +36,8 @@ class A_Star_dir:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
-        gateA_id = self.chip.gatelist_reversed[start]
-        gateB_id = self.chip.gatelist_reversed[end]
+        gateA_id = self.chip.gatedict_reversed[start]
+        gateB_id = self.chip.gatedict_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
         for a, b in zip(path, path[1:]):
             self.chip.occupied_edges.append(Edge(a, b))
@@ -123,7 +123,7 @@ class A_Star_dir:
             if not (0 <= nx < width and 0 <= ny < height and 0 <= nz < layers):
                 continue
             dest = (nx, ny, nz)
-            if dest in self.chip.gatelist.values() and dest != goal:
+            if dest in self.chip.gatedict.values() and dest != goal:
                 continue
             edge = Edge(coord, dest)
             if edge in self.chip.occupied_edges:

@@ -40,7 +40,7 @@ class LandingZonePreprocessor():
             self.number_of_connections[coordA] = self.number_of_connections.get(coordA, 0) + 1
             self.number_of_connections[coordB] = self.number_of_connections.get(coordB, 0) + 1
 
-        for coord in self.chip.gatelist_reversed.keys():
+        for coord in self.chip.gatedict_reversed.keys():
             self.number_of_connections.setdefault(coord, 0)
         
         # optional for debugging later 
@@ -57,7 +57,7 @@ class LandingZonePreprocessor():
                   (0, -1, 0), (0, 1, 0),
                   (0, 0, 1)]
 
-        for gate_coord in self.chip.gatelist_reversed:
+        for gate_coord in self.chip.gatedict_reversed:
             x, y, z = gate_coord
             neighbours: Set[Edge] = set()
 
@@ -67,7 +67,7 @@ class LandingZonePreprocessor():
 
                 if not (0 <= end[0] < W and 0 <= end[1] < H and 0 <= end[2] < L):
                     continue
-                if end in self.chip.gatelist.values():
+                if end in self.chip.gatedict.values():
                     continue
 
                 neighbours.add(edge)
@@ -90,7 +90,7 @@ class LandingZonePreprocessor():
 
         # keep track of which edges have already been claimed per gate
         reserved: Dict[Tuple[int, int, int], Set[Edge]] = {
-            gate: set() for gate in self.chip.gatelist_reversed
+            gate: set() for gate in self.chip.gatedict_reversed
         }
 
         # mapping from original connection to the chosen landing edges
@@ -149,8 +149,8 @@ class LandingZonePreprocessor():
                         }
                 
                 # update mapping to avoid looking up coordinates for gates that don't exist 
-                gateID_A = self.chip.gatelist_reversed[coordA]
-                gateID_B = self.chip.gatelist_reversed[coordB]
+                gateID_A = self.chip.gatedict_reversed[coordA]
+                gateID_B = self.chip.gatedict_reversed[coordB]
                 self.chip.lz_info[new_coordA]['original_gateID'] = gateID_A
                 self.chip.lz_info[new_coordB]['original_gateID'] = gateID_B 
 
@@ -189,7 +189,7 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
                   (0, -1, 0), (0, 1, 0),
                   (0, 0, 1)]
 
-        for gate_coord in self.chip.gatelist_reversed:
+        for gate_coord in self.chip.gatedict_reversed:
             x, y, z = gate_coord
             # neighbours now a set of antennas (routes)
             neighbours: Set[Tuple[Edge]] = set()
@@ -200,7 +200,7 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
 
                 if not (0 <= end[0] < W and 0 <= end[1] < H and 0 <= end[2] < L):
                     continue
-                if end in self.chip.gatelist.values():
+                if end in self.chip.gatedict.values():
                     continue
 
                 # adding antennas to all valid landing zones
@@ -274,8 +274,8 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
                         }
                 
                 # update mapping to avoid looking up coordinates for gates that don't exist 
-                gateID_A = self.chip.gatelist_reversed[coordA]
-                gateID_B = self.chip.gatelist_reversed[coordB]
+                gateID_A = self.chip.gatedict_reversed[coordA]
+                gateID_B = self.chip.gatedict_reversed[coordB]
                 self.chip.lz_info[new_coordA]['original_gateID'] = gateID_A
                 self.chip.lz_info[new_coordB]['original_gateID'] = gateID_B 
 

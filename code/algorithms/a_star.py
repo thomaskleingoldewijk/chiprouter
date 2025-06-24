@@ -24,7 +24,7 @@ class AStar:
     Please switch to a_starset.py.
     other changes in the new version:
     - gate list is a dictionary and has been renamed to gatedict. Same holds for 
-        gatelist/dict_reversed. This might lead to calling errors!
+        gatedict_reversed. This might lead to calling errors!
     - cost / penalty calculation adapted
     - works with sets instead of with lists (O(N) --> O(1))'''
 
@@ -54,8 +54,8 @@ class AStar:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
-        gateA_id = self.chip.gatelist_reversed[start]
-        gateB_id = self.chip.gatelist_reversed[end]
+        gateA_id = self.chip.gatedict_reversed[start]
+        gateB_id = self.chip.gatedict_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
         for a, b in zip(path, path[1:]):
             self.chip.occupied_edges.append(Edge(a, b))
@@ -138,7 +138,7 @@ class AStar:
             dest = (nx, ny, nz)
 
             # neighbour is no gate except own goal
-            if dest in self.chip.gatelist.values() and dest != goal:
+            if dest in self.chip.gatedict.values() and dest != goal:
                 continue
             edge = Edge(coord, dest)
 

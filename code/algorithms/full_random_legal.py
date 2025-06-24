@@ -33,8 +33,8 @@ class full_random_legal():
         for coordA, coordB in self.chip.netlist:
             netline = self.make_netline(coordA, coordB)
 
-            gateA_id = self.chip.gatelist_reversed[coordA]
-            gateB_id = self.chip.gatelist_reversed[coordB]
+            gateA_id = self.chip.gatedict_reversed[coordA]
+            gateB_id = self.chip.gatedict_reversed[coordB]
 
             if netline is not None:
                 self.chip.networks[(gateA_id, gateB_id)] = netline
@@ -95,7 +95,7 @@ class full_random_legal():
             if not (0 <= end[0] < W and 0 <= end[1] < H and 0 <= end[2] < L):
                 continue
             # 2) not a gate?
-            if end in self.chip.gatelist.values():
+            if end in self.chip.gatedict.values():
                 continue
             # 3) not already occupied?
             if not self.is_valid(edge):

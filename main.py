@@ -162,8 +162,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     '''
     gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
     on_chipset = ['AStarSet','AStarSetDirectional','AStarSetOccupation',
-        'BFS (Set version)', 'BFSSetLz (Set version)', 'BFSSetLzDensity (Set version)', 
-        'BFSSetLzDensity (Set version)', 'BFSSetLzPlus (Set version)']
+        'BFSSet', 'BFSSetLz', 'BFSSetLzDensity', 'BFSSetLzDensity', 'BFSSetLzPlus']
     if algorithm_name in on_chipset:
         print('Instance of ChipSet created')
         mychip = ChipSet(dimensions, netlist, gatedict, netlist_number=netlist_number)
