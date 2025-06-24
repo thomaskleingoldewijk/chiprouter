@@ -22,8 +22,8 @@ class random_within_manhattan:
         """
         for coordA, coordB in self.chip.netlist:
             netline = self.make_netline(coordA, coordB)
-            gateA_id = self.chip.gatelist_reversed[coordA]
-            gateB_id = self.chip.gatelist_reversed[coordB]
+            gateA_id = self.chip.gatedict_reversed[coordA]
+            gateB_id = self.chip.gatedict_reversed[coordB]
             if netline is not None:
                 self.chip.networks[(gateA_id, gateB_id)] = netline
         
@@ -112,7 +112,7 @@ class random_within_manhattan:
                 if not (0 <= end[0] < W and 0 <= end[1] < H and 0 <= end[2] < L):
                     continue
                 # Skip if destination is a gate
-                if end in self.chip.gatelist.values():
+                if end in self.chip.gatedict.values():
                     continue
                 # Skip if edge already used
                 if edge in self.chip.occupied_edges:

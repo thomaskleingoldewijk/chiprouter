@@ -11,7 +11,7 @@ Coordinate = Tuple[int, int, int]
 # -------------------------------------------
 
 class BFSSet:
-    """Breadth-first router for Chip."""
+    """Breadth-first Set router for Chip."""
 
     def __init__(self, chip: Chip) -> None:
         self.chip = chip
@@ -33,6 +33,7 @@ class BFSSet:
             if path is None:
                 return False
             self.store_net(start, end, path)
+            # print( 'type self.chip.cost: ',type(self.chip.cost))
             self.chip.cost.append(self.chip.check_cost())
         return True
 
@@ -250,12 +251,12 @@ class BFSSetLzDensity(BFSSetLz):
         dens.define_boxes()
         self.chip.netlist = dens.reorder_netlist_by_density()
 
-class BFS_lz_neighbourhood(BFSSetLz):
+class BFSSetLzNeighbourhood(BFSSetLz):
     """Landing zone preprocessing combined with neighbourhood scoring."""
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
-        self.name = "BFS_lz_neighbourhood"
+        self.name = "BFSSetLzNeighbourhood"
 
     def preprocessing(self):
         """Assign landing zones and reorder netlist using neighbourhood heuristic."""

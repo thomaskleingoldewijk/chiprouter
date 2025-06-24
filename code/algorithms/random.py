@@ -50,8 +50,8 @@ class Random:
                     break 
 
                 # Saves the netline in the network list
-                gateA_id = self.chip.gatelist_reversed[start]
-                gateB_id = self.chip.gatelist_reversed[end]
+                gateA_id = self.chip.gatedict_reversed[start]
+                gateB_id = self.chip.gatedict_reversed[end]
                 self.chip.networks[(gateA_id, gateB_id)] = netline
 
                 # Checks the cost function after making this netline 
@@ -158,7 +158,7 @@ class Random:
         if step_tuple in self.chip.occupied_edges or step_tuple in netline_edges: 
             return False
 
-        if tuple(step) in self.chip.gatelist.values() and tuple(step) != tuple(end): 
+        if tuple(step) in self.chip.gatedict.values() and tuple(step) != tuple(end): 
             return False
 
         if not self.is_within_bounds(step): 

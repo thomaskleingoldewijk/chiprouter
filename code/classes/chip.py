@@ -7,7 +7,7 @@ Edge = Tuple[Coordinate, Coordinate]
 class Chip: 
     "A class representing a chip."
 
-    def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatelist: Dict[int, Coordinate]):
+    def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatedict: Dict[int, Coordinate]):
         """
         Initializes a Chip instance with specified dimensions.
         Gates are stored in a dictionary with gate IDs as keys and coordinates as values.
@@ -20,11 +20,11 @@ class Chip:
         self.height = height
         self.layers = layers
 
-        # gatelists, one of them reversed (k: coords, v: ID's)
-        self.gatelist = gatelist
-        self.gatedict = gatelist 
-        self.gatelist_reversed = {v: k for k, v in self.gatelist.items()}
-        self.gatedict_reversed = self.gatelist_reversed
+        # gatedicts, one of them reversed (k: coords, v: ID's)
+        self.gatedict = gatedict
+        self.gatedict = gatedict 
+        self.gatedict_reversed = {v: k for k, v in self.gatedict.items()}
+        self.gatedict_reversed = self.gatedict_reversed
 
         # store mapping to landing zones (for later use)
         self.lz_info = {}
@@ -32,8 +32,8 @@ class Chip:
         # initialize and format netlist 
         self.netlist: List[Tuple[Coordinate, Coordinate]] = []
         for net in netlist:
-            coord_a = self.gatelist[net[0]]
-            coord_b = self.gatelist[net[1]]
+            coord_a = self.gatedict[net[0]]
+            coord_b = self.gatedict[net[1]]
             self.netlist.append((coord_a, coord_b))
 
         # Initialize the networks as an empty dictionary
@@ -52,7 +52,7 @@ class Chip:
         each coordinate is occupied by a line segment as values.
         """
         occupancy = {}
-        gate_coords = set(self.gatelist.values())
+        gate_coords = set(self.gatedict.values())
         for route in self.networks.values():
             for coord in route:
                 coord_tuple = tuple(coord)
