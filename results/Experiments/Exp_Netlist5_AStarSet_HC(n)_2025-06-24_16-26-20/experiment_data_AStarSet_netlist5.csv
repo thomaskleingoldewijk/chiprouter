@@ -1,0 +1,11 @@
+,cost,crossings,time,connected_nets,pct_connected,algorithm
+0,8899,83,0.4994,40,100.0,AStarSet
+1,7387,78,0.5158,40,100.0,AStarSet
+2,8285,81,0.5536,40,100.0,AStarSet
+3,9807,86,0.8935,40,100.0,AStarSet
+4,10667,89,0.7432,40,100.0,AStarSet
+5,10687,89,0.8332,40,100.0,AStarSet
+6,9493,85,0.8185,40,100.0,AStarSet
+7,9189,84,0.8342,40,100.0,AStarSet
+8,7377,78,0.5473,40,100.0,AStarSet
+9,10399,88,0.7563,40,100.0,AStarSet

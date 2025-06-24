@@ -123,6 +123,7 @@ def run_experiment():
         'AStar with Landing Zones': AStar_lz,
         'AStar with Antennas': AStar_lz_plus,
         'AStar': AStar,
+        'AStar neighbourhood': AStar_lz_neighbourhood,
         'AStarDirectional': AStarDirectional,
         'AStarSet': AStarSet,
     }
@@ -135,7 +136,8 @@ def run_experiment():
     AlgorithmClass = algorithms[algorithm_name]
 
     optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=y)').strip()
-    exp = Experiment(netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
+    shuffle = input(f'Do you want to shuffle the netlist? (y/n, default=n)').strip()
+    exp = Experiment(shuffle_netlist=shuffle, netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
     exp.run()
     
     return exp.df
