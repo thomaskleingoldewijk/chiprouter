@@ -24,3 +24,14 @@ A* (1 keer) terwijl we de netlist blijven shuffelen.
 * Choose algorithm: 3. Random
 * Do you want to optimize the result using hill climber: Y
 
+
+### Experiment 2: Random_manhatten + Hillclimber 
+
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: Random_manhattan
+* Do you want to optimize the result using hill climber: Y
+
+
