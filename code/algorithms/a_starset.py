@@ -208,7 +208,7 @@ class AStarSetOccupation(AStarSet):
     it implements a penalty based on the predicted occupancy of gridpoints'''
     def __init__(self, chip: ChipSet, crossing_penalty=300, alpha=0.1, **kwargs) -> None:
         super().__init__(chip, crossing_penalty=crossing_penalty, **kwargs)
-        self.name = "AStarOccupation"
+        self.name = "AStarSetOccupation"
         self.alpha = alpha
  
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:

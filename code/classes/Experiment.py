@@ -18,6 +18,7 @@ from code.algorithms.breadth_first_search import *
 from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
+from code.classes.chipset import ChipSet
 from code.export import output_check50
 
 
@@ -102,8 +103,17 @@ class Experiment():
 
             start_onetrial = time.perf_counter()
 
-            # Create a new Chip object for each trial (instead of clearing networks, costs, etc.)
-            mychip = Chip(self.dimensions, copy.deepcopy(self.netlist), copy.deepcopy(self.gatedict))
+            # Choose a different chip if the algorithm requires this 
+            on_chipset = ['AStarSet','AStarSetDirectional','AStarSetOccupation',
+                'BFSSet', 'BFSSetLz', 'BFSSetLzDensity', 'BFSSetLzPlus']
+            if self.algo_name in on_chipset:
+                print('Instance of ChipSet created')
+                mychip = ChipSet(self.dimensions, copy.deepcopy(self.netlist), copy.deepcopy(self.gatedict), netlist_number=self.netlist_number)
+            else:
+                print('Instance of Chip created')
+                mychip = Chip(self.dimensions, copy.deepcopy(self.netlist), copy.deepcopy(self.gatedict))
+
+
             algo = self.algorithm_class(mychip)
 
             try:
@@ -172,7 +182,7 @@ class Experiment():
             reroute_algorithm = AStar
 
             # Initialize the optimizer with the best chip from the trials
-            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_iterations=2, max_no_improvement=150)
+            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_iterations=1000, max_no_improvement=150)
             optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
 
             # Stopping stopwatch and compute the time 

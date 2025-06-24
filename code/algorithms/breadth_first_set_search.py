@@ -236,21 +236,6 @@ class BFSSetLzDensity(BFSSetLz):
 # BFS with Landing Zones + Neighbourhood Density heuristic
 # -------------------------------------------
 
-class BFSSetLzDensity(BFSSetLz):
-    """Landing zone preprocessing combined with net ordering based on density."""
-
-    def __init__(self, chip: Chip):
-        super().__init__(chip)
-        self.name = "BFSSetLzDensity"
-
-    def preprocessing(self):
-        """Assign landing zones and reorder netlist using density heuristic."""
-
-        super().preprocessing()
-        dens = Density(self.chip)
-        dens.define_boxes()
-        self.chip.netlist = dens.reorder_netlist_by_density()
-
 class BFSSetLzNeighbourhood(BFSSetLz):
     """Landing zone preprocessing combined with neighbourhood scoring."""
 

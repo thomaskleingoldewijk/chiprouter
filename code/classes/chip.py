@@ -22,7 +22,6 @@ class Chip:
 
         # gatedicts, one of them reversed (k: coords, v: ID's)
         self.gatedict = gatedict
-        self.gatedict = gatedict 
         self.gatedict_reversed = {v: k for k, v in self.gatedict.items()}
         self.gatedict_reversed = self.gatedict_reversed
 
@@ -52,12 +51,9 @@ class Chip:
         each coordinate is occupied by a line segment as values.
         """
         occupancy = {}
-        gate_coords = set(self.gatedict.values())
         for route in self.networks.values():
             for coord in route:
                 coord_tuple = tuple(coord)
-                if coord_tuple in gate_coords:
-                    continue
                 occupancy[coord_tuple] = occupancy.get(coord_tuple, 0) + 1
         return occupancy
     
@@ -77,8 +73,8 @@ class Chip:
         # If it's occupied more than once, it means there is an intersection
         # This means the total cost will increase
         occupancy = self.count_coordinate_occupancy()
-        for count in occupancy.values():
-            if count > 1:
+        for coords, count in occupancy.items():
+            if count > 1 and coords not in self.gatedict_reversed:
                 total_cost += 300 * (count - 1)
 
         return total_cost

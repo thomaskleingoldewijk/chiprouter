@@ -109,6 +109,7 @@ def run_experiment():
     algorithms = {
         'AStar': AStar,
         'AStarDirectional': AStarDirectional,
+        'AStar'
         'Random': Random,
         'BreadthFirstSearch': BreadthFirstSearch,
         'BFSSet': BFSSet,
