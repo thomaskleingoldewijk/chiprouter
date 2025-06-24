@@ -1,22 +1,4 @@
-Runnen: 
-"""Als we onze vragen willen testen, dan moeten we de volgende runs doen:"""
-Random (10000 keer draaien) + hillclimber. 
-Random_manhatten (10000 keer draaien) + hillclimber. 
-A* (1 trial) + hillclimber
-A*+heuristiek+hillclimber (nieuw algoritme/class, not te schrijven), daarna hillclimber op die networks-lijst testen op chip 5. 
-BFS (1 keer)
-BFS (1 trial) + hillclimber
-BFS met landing zones (10000 keer)
-BFS met antennes (10000 keer)
-BFS+heuristiek (10000 trials) +hillclimber
-Met Density de netlist shuffelen en dan BFS draaien op die netlist.
-Met A* de netlist shuffelen en dan BFS draaien op die netlist.
-BFS (1 keer) terwijl we de netlist blijven shuffelen. 
-A* (1 keer) terwijl we de netlist blijven shuffelen. 
-
-
 ### Experiment 1: Random + Hillclimber 
-
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -24,14 +6,109 @@ A* (1 keer) terwijl we de netlist blijven shuffelen.
 * Choose algorithm: 3. Random
 * Do you want to optimize the result using hill climber: Y
 
-
 ### Experiment 2: Random_manhatten + Hillclimber 
-
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
 * Choose algorithm: Random_manhattan
-* Do you want to optimize the result using hill climber: Y
+* Do you want to optimize the result using hill climber: y
+
+### Experiment 3: A* + Hillclimber 
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: AStar
+* Do you want to optimize the result using hill climber: y
+
+### Experiment 4: A* with Antennas + Hillclimber 
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: AStar with Antennas
+* Do you want to optimize the result using hill climber: y
+
+### Experiment 5: Breath first search 
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: BFSSet
+* Do you want to optimize the result using hill climber: n
+
+### Experiment 6: Breath first search + Hillclimber
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: BFSSet
+* Do you want to optimize the result using hill climber: y
+
+### Experiment 7: Breath first search with landing zones
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: BFSSet with Landing Zones
+* Do you want to optimize the result using hill climber: n
+
+### Experiment 8: Breath first search with antennas
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: BFSSet with Antennas
+* Do you want to optimize the result using hill climber: n
+
+### Experiment 9: Breath first search with antennas
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: BFSSet with Antennas
+* Do you want to optimize the result using hill climber: n
+
+### Experiment 10: Breath first search + heuristiek + Hillclimber
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: BFSSet with ...
+* Do you want to optimize the result using hill climber: y
+
+### Experiment 11: Breath first search shuffling
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 
+* Choose algorithm:
+* Do you want to optimize the result using hill climber: 
+
+### Experiment 12: Breath first search with Density shuffling + Breath first search
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 
+* Choose algorithm:
+* Do you want to optimize the result using hill climber: 
+
+### Experiment 13: A* shuffeling 
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 
+* Choose algorithm: 
+* Do you want to optimize the result using hill climber:
+
+### Experiment 14: A* shuffeling + Breath first search
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 
+* Choose algorithm: 
+* Do you want to optimize the result using hill climber:
+
 
 
