@@ -52,7 +52,7 @@ def main():
 
     # dictionary containing menu options
     options ={
-        'Run Experiment': run_experiment(),
+        'Run Experiment': run_experiment,
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
@@ -96,7 +96,56 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
-def create_exp():
+def astarset_ordering_netlists():
+    ''' produces a dataframe exp_calls that contains calls for the different experiments
+    A-Star Set call 
+    - different crossing penalty
+    - different orders of netlists
+        - voor kleine netlists all permutaties
+        - voor grotere op volgorde van complexity
+        - random
+    AStarSetDirectional(AStarSet):
+    - more efficient than  A-Star Set?
+    - voor beste netlist uit A-Star
+    AStarSetOccupation(AStarSet):
+    - different alpha
+    - voor beste netlist uit A-Star
+    '''
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSet_Ordering_netlists'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,10):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+
+        for crossing_penalty in [0,5,10,25,50,100,300,500,1000]:
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip, crossing_penalty={crossing_penalty})"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(exp_name+".pkl")
+
+    run_evaluations(exp_name,results_dir)
+
+def astarset_effect_crossing_penalty():
     ''' produces a dataframe exp_calls that contains calls for the different experiments
     A-Star Set call 
     - different crossing penalty
@@ -141,16 +190,16 @@ def create_exp():
 
             evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
 
-    evaluations.to_pickle("evaluations.pkl")
+    evaluations.to_pickle(exp_name+".pkl")
 
-    print(evaluations)
-    print(evaluations.info())
+    run_evaluations(exp_name,results_dir)
 
+def run_evaluations(exp_name,results_dir):
     # Run the file with instructions
     best_cost = 1000000
-    evaluations2 = pd.read_pickle("evaluations.pkl")
+    evaluations = pd.read_pickle(exp_name+".pkl")
 
-    for row_idx, row in evaluations2.iterrows():
+    for row_idx, row in evaluations.iterrows():
         netlist_number = row['netlist_number']
         gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
 
@@ -188,11 +237,11 @@ def create_exp():
 
         # Store results back in the DataFrame
         print(row_idx,row)
-        evaluations2.loc[row_idx, "cost"] = cost
-        evaluations2.loc[row_idx, "crossings"] = crossings
-        evaluations2.loc[row_idx, "trial_time"] = trial_time
-        evaluations2.loc[row_idx, "pct_connected"] = pct_connected
-        evaluations2.loc[row_idx, "networks_found"] = networks_found
+        evaluations.loc[row_idx, "cost"] = cost
+        evaluations.loc[row_idx, "crossings"] = crossings
+        evaluations.loc[row_idx, "trial_time"] = trial_time
+        evaluations.loc[row_idx, "pct_connected"] = pct_connected
+        evaluations.loc[row_idx, "networks_found"] = networks_found
 
         # Optionally, store or print result
         print(netlist_number)
@@ -205,9 +254,9 @@ def create_exp():
     print(evaluations)
     print(evaluations.info())
 
-    evaluations.to_pickle(os.path.join(results_dir, "evaluations.pkl"))
-    evaluations2.to_csv(os.path.join(results_dir, "evaluations2_results.csv"), index=False)    
-
+    filename = f"{exp_name}_results__{ct}_{exp_name}"
+    evaluations.to_pickle(os.path.join(results_dir, filename+".pkl"))
+    evaluations.to_csv(os.path.join(results_dir, filename+".csv"), index=False)    
 
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")

@@ -1,4 +1,5 @@
 import os, sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import datetime
 import numpy as np
 import copy 
@@ -20,7 +21,6 @@ from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
 from code.classes.chipset import ChipSet
 from code.export import output_check50
-
 
 class Experiment():
     """
