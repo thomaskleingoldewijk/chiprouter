@@ -8,7 +8,7 @@
 
 Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_full_random_legal_HC(y)_trials(10000)
 
-### Experiment 2: Random_manhatten + Hillclimber 
+### Experiment 2: Random_manhattan + Hillclimber 
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
