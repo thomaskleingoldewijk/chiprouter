@@ -1,0 +1,2 @@
+,cost,crossings,time,connected_nets,pct_connected,algorithm
+0,21009,110,0.1435,33,82.5,BFSSet

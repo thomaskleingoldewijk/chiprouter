@@ -1,0 +1,2 @@
+,cost,crossings,time,connected_nets,pct_connected,algorithm
+0,20,0,0.0013,5,100.0,AStar

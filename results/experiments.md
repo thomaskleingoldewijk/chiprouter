@@ -68,13 +68,13 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFSS
 
 Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_lz_HC(n)_2025-06-24_15-46-17
 
-### Experiment 8: Breath first search with antennas
+### Experiment 8: Breath first search with antennas+ Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
 * Choose algorithm: BFS with Antennas
-* Do you want to optimize the result using hill climber: n
+* Do you want to optimize the result using hill climber: y
 
 Result path: 
 
@@ -92,33 +92,31 @@ Result path:
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 
-* Choose algorithm:
-* Do you want to optimize the result using hill climber: 
+* How many trials do you want to run: 1
+* Choose algorithm: BFS + shuffle=y
+* Do you want to optimize the result using hill climber: y
+
+Result path: 
 
 ### Experiment 11: Breath first search with Density shuffling + Breath first search
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 
-* Choose algorithm:
-* Do you want to optimize the result using hill climber: 
+* How many trials do you want to run: 1
+* Choose algorithm: BFS with Density shuffling
+* Do you want to optimize the result using hill climber: y 
 
-### Experiment 12: A* shuffeling 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_lz_density_HC(y)_2025-06-24_16-35-44
+
+### Experiment 12: A* shuffeling + Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 
-* Choose algorithm: 
-* Do you want to optimize the result using hill climber:
+* How many trials do you want to run: 10.000
+* Choose algorithm: AstarSet + shuffle = y
+* Do you want to optimize the result using hill climber: y 
 
-### Experiment 14: A* shuffeling + Breath first search
-#### path in terminal:
-* MAIN MENU: 1. Run Experiment
-* RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 
-* Choose algorithm: 
-* Do you want to optimize the result using hill climber:
+Result path: 
 
 
 

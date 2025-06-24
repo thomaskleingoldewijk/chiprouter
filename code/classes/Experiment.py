@@ -34,7 +34,8 @@ class Experiment():
                  gatedict,
                  algorithm_class,
                  trials=100,
-                 hillclimb='y'):
+                 hillclimb='y',
+                 shuffle_netlist='n'):
         """
         Initializes the Experiment object.
 
@@ -53,6 +54,7 @@ class Experiment():
         self.netlist = netlist
         self.gatedict = gatedict
         self.algorithm_class = algorithm_class
+        self.shuffle_netlist = shuffle_netlist # y or n 
 
         # Sidenote: guard the fact that not all algorithms might have a name attribute 
         self.algo_name = self.algorithm_class.name if hasattr(self.algorithm_class, 'name') else self.algorithm_class.__name__
@@ -99,6 +101,10 @@ class Experiment():
         start_fullexp = time.perf_counter()
 
         for i in range(self.trials):
+
+            if self.shuffle_netlist == 'y':
+                random.shuffle(self.netlist)
+
             print(f"\nTrial {i + 1}/{self.trials}")
 
             start_onetrial = time.perf_counter()
@@ -181,7 +187,7 @@ class Experiment():
             reroute_algorithm = AStar
 
             # Initialize the optimizer with the best chip from the trials
-            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_no_improvement=150)
+            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm)
             optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
 
             # Stopping stopwatch and compute the time 
