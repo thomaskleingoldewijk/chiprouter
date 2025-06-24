@@ -3,10 +3,10 @@
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
-* Choose algorithm: 3. Random
+* Choose algorithm: 1. Random
 * Do you want to optimize the result using hill climber: Y   
 
-Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_full_random_legal_HC(y)_trials(10000)
+Result path: 
 
 ### Experiment 2: Random_manhattan + Hillclimber 
 #### path in terminal:
@@ -66,15 +66,7 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm: BFSSet with Antennas
 * Do you want to optimize the result using hill climber: n
 
-### Experiment 9: Breath first search with antennas
-#### path in terminal:
-* MAIN MENU: 1. Run Experiment
-* RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 10.000
-* Choose algorithm: BFSSet with Antennas
-* Do you want to optimize the result using hill climber: n
-
-### Experiment 10: Breath first search + heuristiek + Hillclimber
+### Experiment 9: Breath first search + heuristiek + Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -82,7 +74,7 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm: BFSSet with ...
 * Do you want to optimize the result using hill climber: y
 
-### Experiment 11: Breath first search shuffling
+### Experiment 10: Breath first search shuffling
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -90,7 +82,7 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm:
 * Do you want to optimize the result using hill climber: 
 
-### Experiment 12: Breath first search with Density shuffling + Breath first search
+### Experiment 11: Breath first search with Density shuffling + Breath first search
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -98,7 +90,7 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm:
 * Do you want to optimize the result using hill climber: 
 
-### Experiment 13: A* shuffeling 
+### Experiment 12: A* shuffeling 
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
