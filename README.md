@@ -38,6 +38,7 @@ All Python scripts are located in the Code folder. The Data folder contains all 
 * __/code/classes:__ contains all the classes for this project
 * __/code/visualisation:__ contains the code for visulazation
 * __/data:__ conatins all the input values for this project
+* __/results:__ contains all the results of our experiments 
 
 ### Testing
 
