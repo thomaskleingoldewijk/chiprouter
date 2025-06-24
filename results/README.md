@@ -7,11 +7,11 @@
 * __/results/Experiments:__
 * __/results/Single_Runs:__
 * __/results/grid_occupation:__
-* __/results/experiments.txt:__ This lists all the experiments we have done    
+* __/results/experiments.md:__ This lists all the experiments we have done    
 
 ### Testing
 
-All our experiments are listed in experiments.txt, this contains an description of the experiment and how to reproduce it. 
+All our experiments are listed in experiments.md, this contains an description of the experiment and how to reproduce it. 
 
 To start an experiment use the following command:
 
