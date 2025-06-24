@@ -52,7 +52,7 @@ def main():
 
     # dictionary containing menu options
     options ={
-        'Run Experiment': run_experiment(),
+        'Run Experiment': run_experiment,
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
