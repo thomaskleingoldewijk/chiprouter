@@ -1,14 +1,5 @@
 # Results 
 
-## Getting Started
-
-### Prerequisites
-
-This codebase is entirely written in [Python3.8.3](https://www.python.org/downloads/). All required packages to run the code successfully are listed in requirements.txt. These can easily be installed using pip with the following command:
-
-```
-pip install -r requirements.txt
-```
 
 ### Structure
 
@@ -18,7 +9,7 @@ pip install -r requirements.txt
 
 All our experiments are listed in experiments.txt, this contains an description of the experiment and how to reproduce it. 
 
-To start an experiments use the following command:
+To start an experiment use the following command:
 
 ```
 python main.py
