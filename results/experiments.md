@@ -21,8 +21,10 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_full
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 1
-* Choose algorithm: AStar
+* Choose algorithm: AStarSet
 * Do you want to optimize the result using hill climber: y
+
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStarSet_HC(y)_trials(1)
 
 ### Experiment 4: A* with Antennas + Hillclimber 
 #### path in terminal:
