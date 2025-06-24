@@ -22,13 +22,13 @@ This folder follows the following naming convention, here illustrated for a samp
 "Exp_Netlist3_BFS_lz_HC(y)_2025-06-23_22-02-06"
 - Netlist3: the number of the netlist you chose
 - BFS: the algorithm you chose
-- HC(y): whether or not you chose to optimize the output with the hillclimber
+- HC(y): whether or not you chose to optimize the output with the hillclimber algorithm 
 - 2025-06-23_22-02-06: the date and time at the start of the experiment 
 
 This folder contains information about the experiment in separate files:  
-1. A dataframe in .csv format with information about all the trials of the experiment, such as crossings and the cost
-2. A file containing the evolution of the cost during hillclimber, and the order of the best netlist found
-3. A plot of the hillclimber
+1. A dataframe in .csv format with information about all the trials of the experiment, such as the number of crossings and the cost.
+2. A file containing the evolution of the cost during hillclimber, and the order of the best netlist found.
+3. A plot of the way that the hillclimber algorithm optimized the cost. 
 4. A file that contains the check50-compatible output of the best trial of the experiment, which wasn't yet optimized by hillclimber.
 5. A file that contains the check50-compatible output of the hillclimber optimization.   
 Running the experiment with hillclimber optimization results in a folder with 5 files, and running it without hillclimber results in a folder with 2 files. 
