@@ -101,20 +101,26 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
+# def astarset
+#    '''A-Star Set call 
+#     - different crossing penalty
+#     - different orders of netlists
+#         - voor kleine netlists all permutaties
+#         - voor grotere op volgorde van complexity
+#         - random
+#     AStarSetDirectional(AStarSet):
+#     - more efficient than  A-Star Set?
+#     - voor beste netlist uit A-Star
+#     AStarSetOccupation(AStarSet):
+#     - different alpha
+#     - voor beste netlist uit A-Star'''
+
 def astarset_ordering_larger_netlists():
-    ''' produces a dataframe exp_calls that contains calls for the different experiments
-    A-Star Set call 
-    - different crossing penalty
-    - different orders of netlists
-        - voor kleine netlists all permutaties
-        - voor grotere op volgorde van complexity
-        - random
-    AStarSetDirectional(AStarSet):
-    - more efficient than  A-Star Set?
-    - voor beste netlist uit A-Star
-    AStarSetOccupation(AStarSet):
-    - different alpha
-    - voor beste netlist uit A-Star
+    ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
+    The dataframe contains funtions calls together forming an experiment.
+    the function ChipSet.net_complexity(chip_name,netlist_number), called in the menu under 'Analyze net complexity' prduced 
+    among others a dataframe that produces different parameters that describe net complexity.
+    Here we use use these parameters to sort the netlists, and study whether which paramters influence final cost and how
     '''
     # Construct the list
     evaluations = pd.DataFrame(columns=[
@@ -182,19 +188,9 @@ def astarset_ordering_larger_netlists():
     run_evaluations(exp_name,results_dir)
 
 def astarset_ordering_small_netlists():
-    ''' produces a dataframe exp_calls that contains calls for the different experiments
-    A-Star Set call 
-    - different crossing penalty
-    - different orders of netlists
-        - voor kleine netlists all permutaties
-        - voor grotere op volgorde van complexity
-        - random
-    AStarSetDirectional(AStarSet):
-    - more efficient than  A-Star Set?
-    - voor beste netlist uit A-Star
-    AStarSetOccupation(AStarSet):
-    - different alpha
-    - voor beste netlist uit A-Star
+    ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
+    The dataframe contains funtions calls together forming an experiment.
+    Here for small netlists, we analyse all permutations of the netlists to see which induce the lowest cost.
     '''
     # Construct the list
     evaluations = pd.DataFrame(columns=[
@@ -238,19 +234,9 @@ def astarset_ordering_small_netlists():
     run_evaluations(exp_name,results_dir)
 
 def astarset_effect_crossing_penalty():
-    ''' produces a dataframe exp_calls that contains calls for the different experiments
-    A-Star Set call 
-    - different crossing penalty
-    - different orders of netlists
-        - voor kleine netlists all permutaties
-        - voor grotere op volgorde van complexity
-        - random
-    AStarSetDirectional(AStarSet):
-    - more efficient than  A-Star Set?
-    - voor beste netlist uit A-Star
-    AStarSetOccupation(AStarSet):
-    - different alpha
-    - voor beste netlist uit A-Star
+    ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
+    The dataframe contains funtions calls together forming an experiment.
+    Here set up an experiment to check what the effect of changes in crossing penalty is on final cost
     '''
     # Construct the list
     evaluations = pd.DataFrame(columns=[
@@ -287,6 +273,9 @@ def astarset_effect_crossing_penalty():
     run_evaluations(exp_name,results_dir)
 
 def run_evaluations(exp_name,results_dir):
+    '''This function takes a dataframe of calls, describing individual analyses in an experiment.
+    The results are summarized in the dataframe .
+    '''
     # Run the file with instructions
     best_cost = 1000000
     most_nets = -1
