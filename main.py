@@ -58,6 +58,7 @@ def main():
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
         'Visualize Manhattan Boxes': CSVChipVisualizer.visualize_manhattan_boxes,
         'Analyze net complexity': refer_complexity_tochip,
+        'Create experiment' : create_exp,
         'Quit': lambda: exit()
     }
     while True:
@@ -95,6 +96,118 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
+def create_exp():
+    ''' produces a dataframe exp_calls that contains calls for the different experiments
+    A-Star Set call 
+    - different crossing penalty
+    - different orders of netlists
+        - voor kleine netlists all permutaties
+        - voor grotere op volgorde van complexity
+        - random
+    AStarSetDirectional(AStarSet):
+    - more efficient than  A-Star Set?
+    - voor beste netlist uit A-Star
+    AStarSetOccupation(AStarSet):
+    - different alpha
+    - voor beste netlist uit A-Star
+    '''
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSet_Effect_crossing_penalty'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,10):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+
+        for crossing_penalty in [0,5,10,25,50,100,300,500,1000]:
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip, crossing_penalty={crossing_penalty})"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle("evaluations.pkl")
+
+    print(evaluations)
+    print(evaluations.info())
+
+    # Run the file with instructions
+    best_cost = 1000000
+    evaluations2 = pd.read_pickle("evaluations.pkl")
+
+    for row_idx, row in evaluations2.iterrows():
+        netlist_number = row['netlist_number']
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+
+        start_onetrial = time.perf_counter()
+
+        # Evaluate ChipSet construction
+        mychip = eval(row['chip_call'])
+
+        # Evaluate algorithm call
+        exec(f"result = {row['algo_call']}.run()")
+
+        stop_onetrial = time.perf_counter()
+
+        crossings = 0
+        gatedict_reversed = {v: k for k, v in gatedict.items()}
+        occupancy = mychip.count_coordinate_occupancy()
+        for key,count in occupancy.items():
+            if count > 1 and key not in gatedict_reversed:
+                crossings += 1   
+
+        cost = mychip.check_cost()
+        trial_time = round(stop_onetrial - start_onetrial, 4)
+        networks_found = len(mychip.networks)
+        total_nets = len(mychip.netlist)
+        pct_connected = (networks_found / total_nets) * 100 if total_nets > 0 else 0
+        algo_name = exp_name.partition('(')[0]
+
+        ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+        filename = f"check50_cost_{cost}_{ct}_{exp_name}.txt"
+        output_path = os.path.join(results_dir, filename)
+        output_check50(mychip, output_path, algo_name, netlist_number)
+        
+        if cost < best_cost:
+            best_cost = cost
+
+        # Store results back in the DataFrame
+        print(row_idx,row)
+        evaluations2.loc[row_idx, "cost"] = cost
+        evaluations2.loc[row_idx, "crossings"] = crossings
+        evaluations2.loc[row_idx, "trial_time"] = trial_time
+        evaluations2.loc[row_idx, "pct_connected"] = pct_connected
+        evaluations2.loc[row_idx, "networks_found"] = networks_found
+
+        # Optionally, store or print result
+        print(netlist_number)
+        print(row['chip_call'])
+        print(row['algo_call'])
+
+        print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
+        print(f"The cost before optimization is: {mychip.check_cost()}")
+
+    print(evaluations)
+    print(evaluations.info())
+
+    evaluations.to_pickle(os.path.join(results_dir, "evaluations.pkl"))
+    evaluations2.to_csv(os.path.join(results_dir, "evaluations2_results.csv"), index=False)    
+
 
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")
@@ -123,6 +236,7 @@ def run_experiment():
         'AStar with Landing Zones': AStar_lz,
         'AStar with Antennas': AStar_lz_plus,
         'AStar': AStar,
+        'AStar neighbourhood': AStar_lz_neighbourhood,
         'AStarDirectional': AStarDirectional,
         'AStarSet': AStarSet,
     }
@@ -135,7 +249,8 @@ def run_experiment():
     AlgorithmClass = algorithms[algorithm_name]
 
     optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=y)').strip()
-    exp = Experiment(netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
+    shuffle = input(f'Do you want to shuffle the netlist? (y/n, default=n)').strip()
+    exp = Experiment(shuffle_netlist=shuffle, netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
     exp.run()
     
     return exp.df
@@ -182,6 +297,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     print(f'Launching algorithm with {eval_string}')
 
     working_algo = eval(eval_string, globals(), locals())
+    print(working_algo)
     try:
         working_algo.run()
     except AttributeError as e: 
@@ -243,8 +359,6 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
         #CSVChipVisualizer.visualize_csv(hc_check50_path)
 
     return None
-
-
 
 def get_input(netlist_number):
     ''' netlist_number is directly linked to a specific chip. 
