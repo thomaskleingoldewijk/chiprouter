@@ -6,7 +6,7 @@
 * Choose algorithm: 1. Random
 * Do you want to optimize the result using hill climber: Y   
 
-Result path: 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_Random_HC(y)_2025-06-24_15-14-33
 
 ### Experiment 2: Random_manhattan + Hillclimber 
 #### path in terminal:
@@ -16,6 +16,8 @@ Result path:
 * Choose algorithm: Random_manhattan
 * Do you want to optimize the result using hill climber: y
 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_random_within_manhattan_HC(y)_2025-06-24_15-16-32
+
 ### Experiment 3: A* + Hillclimber 
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
@@ -24,7 +26,7 @@ Result path:
 * Choose algorithm: AStarSet
 * Do you want to optimize the result using hill climber: y
 
-Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStarSet_HC(y)_trials(1)
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStarSet_HC(y)_2025-06-24_15-20-57
 
 ### Experiment 4: A* with Antennas + Hillclimber 
 #### path in terminal:
@@ -34,6 +36,8 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm: AStar with Antennas
 * Do you want to optimize the result using hill climber: y
 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStar_lz_plus_HC(y)_2025-06-24_15-22-15
+
 ### Experiment 5: Breath first search 
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
@@ -41,6 +45,8 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * How many trials do you want to run: 1
 * Choose algorithm: BFSSet
 * Do you want to optimize the result using hill climber: n
+
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFSSet_HC(n)_2025-06-24_15-32-01
 
 ### Experiment 6: Breath first search + Hillclimber
 #### path in terminal:
@@ -50,29 +56,37 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_ASta
 * Choose algorithm: BFSSet
 * Do you want to optimize the result using hill climber: y
 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFSSet_HC(y)_2025-06-24_15-38-23
+
 ### Experiment 7: Breath first search with landing zones
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 1
-* Choose algorithm: BFSSet with Landing Zones
+* Choose algorithm: BFS with Landing Zones
 * Do you want to optimize the result using hill climber: n
+
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_lz_HC(n)_2025-06-24_15-46-17
 
 ### Experiment 8: Breath first search with antennas
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
-* Choose algorithm: BFSSet with Antennas
+* Choose algorithm: BFS with Antennas
 * Do you want to optimize the result using hill climber: n
 
-### Experiment 9: Breath first search + heuristiek + Hillclimber
+Result path: 
+
+### Experiment 9: Breath first search with landing zones + Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
-* Choose algorithm: BFSSet with ...
+* Choose algorithm: BFS with Landing Zones
 * Do you want to optimize the result using hill climber: y
+
+Result path: 
 
 ### Experiment 10: Breath first search shuffling
 #### path in terminal:
