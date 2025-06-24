@@ -52,7 +52,7 @@ def main():
 
     # dictionary containing menu options
     options ={
-        'Run Experiment': run_experiment,
+        'Run Experiment': run_experiment(),
         'Run Algorithm': lambda: select_algorithm(algorithms),
         'Visualize from outputfile': lambda: visualize_known_file(output_path),
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
@@ -208,6 +208,7 @@ def create_exp():
     evaluations.to_pickle(os.path.join(results_dir, "evaluations.pkl"))
     evaluations2.to_csv(os.path.join(results_dir, "evaluations2_results.csv"), index=False)    
 
+
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")
 
@@ -220,9 +221,9 @@ def run_experiment():
 
     # Select algorithm
     algorithms = {
-        'AStar': AStar,
-        'AStarDirectional': AStarDirectional,
         'Random': Random,
+        'Random Manhattan': random_within_manhattan,
+        'Random Legal': full_random_legal,
         'BreadthFirstSearch': BreadthFirstSearch,
         'BFSSet': BFSSet,
         'BFSSet with Landing Zones': BFSSetLz,
@@ -233,7 +234,10 @@ def run_experiment():
         'BFS with Density shuffling': BFS_lz_density,
         'BFS with neighbourhood heuristic': BFS_lz_neighbourhood,
         'AStar with Landing Zones': AStar_lz,
-        'AStar with Antennas': AStar_lz_plus
+        'AStar with Antennas': AStar_lz_plus,
+        'AStar': AStar,
+        'AStarDirectional': AStarDirectional,
+        'AStarSet': AStarSet,
     }
 
     print("\nChoose algorithm:")
@@ -243,7 +247,7 @@ def run_experiment():
     algorithm_name = list(algorithms.keys())[choice - 1]
     AlgorithmClass = algorithms[algorithm_name]
 
-    optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=n)').strip()
+    optimize = input(f'Do you want to optimize the result using hill climber? (y/n, default=y)').strip()
     exp = Experiment(netlist_number=netlist_number, hillclimb=optimize, trials=trials, algorithm_class=AlgorithmClass, netlist=netlist, gatedict=gatedict, dimensions=dimensions)
     exp.run()
     

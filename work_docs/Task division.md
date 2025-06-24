@@ -48,17 +48,11 @@ Deadlines:
             
 3.  Thomas.
     
-    1.  Al gedaan: 
-        
-        1.  BFS
-            
-    2.  Nog doen: 
-        1.  xDensity heuristic  
-        2.  Beam heuristic
-        3.  xLandingsbanen
-        4.  Boxes algorithm verbeteren
-        6.  Zie github
-        7.  Probeer om de landingsbanen toe te passen op A*
+    1.  To do: 
+        - Experimenten runnen uit ons lijstje, bijhouden welke je gedaan hebt en in mapje opslaan 
+        - Zorgen dat het allemaal werkt voor die set-varianten 
+        - Presentatie fixen
+        - Dubbelchecken hoe experiment alles opslaat; slaat hij echt de check50 van alle beste varianten op bv? en van bv de hillclimber? 
             
 
 **Wat moeten we dan nog doen (wat niet in de individuele onderdelen is)?** 

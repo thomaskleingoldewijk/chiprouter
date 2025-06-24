@@ -1,13 +1,5 @@
 # TKG Comments
 
-
-# max iterations bij hill climber bij experiment is nu 2 voor test purposes, kan later meer ofc 
-# order van netlist die nu naar hillclimber gepast wordt is van de chip van de beste vd trials 
-
-
-
-
-
 """to do
 - bfs route stukje herschrijven
 - algehele structuur ff helder krijgen van dat inheriten 
