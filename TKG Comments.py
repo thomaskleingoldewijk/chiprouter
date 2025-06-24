@@ -1,17 +1,11 @@
 # TKG Comments
 
 """to do
-- bfs route stukje herschrijven
-- algehele structuur ff helder krijgen van dat inheriten 
-- landingszone maken en werkend krijgen bij elk algoritme
-- boxes algo verbeteren? check ff wat het resultaat daarvan is 
-- random manhattan ff verbeteren (wrm werkt die nu niet goed?) en nieuwe Visuals toevoegen aan de ppt 
-- heuristic met die boxes verbeteren -> voor ordering v/d netlist toch? 
-- heuristic met beam van een gate naar de ander? dus een lijn trekken en dan +/- een paar vakjes. 
-ook voor ordering v/d netlist toch?
-- optioneel voor later: de landing zones uitbreiden (zie stappenplan Jacob hieronder)
-- evt later: oude random algo nog verbeteren (die omweg nog maken als ie erboven hovert)
-- checken of de run van BFS_lz nu zo goed is 
+- maak presentatie
+- de readme's schrijven -> in het mapje van algoritmes. vraag even aan 
+niek voor a*.  
+- nog één keer door de code lopen die je hebt geschreven 
+- statistische analyses doen 
 """
 
 """presentaties
