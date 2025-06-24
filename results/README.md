@@ -7,18 +7,16 @@
 * __/results/Experiments:__
 * __/results/Single_Runs:__
 * __/results/grid_occupation:__
-* __/results/experiments.md:__ This lists all the experiments we have done    
+* __/results/experiments.md:__ lists all the experiments we have done    
 
 ### Testing
-
-All our experiments are listed in experiments.md, this contains an description of the experiment and how to reproduce it. 
 
 To start an experiment use the following command:
 
 ```
 python main.py
 ```
-from here you can pick 'run experiment' in the terminal to start a new experiment for each algorithm. 
+from here you can pick 'run experiment' in the terminal to start a new experiment for each algorithm. All our experiments are listed in experiments.md, this contains an description of the experiment and how to reproduce it. 
 
 Once you have completed an experiment, a new folder is created in '/Results/Experiments'. 
 This folder contains all the relevant information about the experiment in separate files. 
