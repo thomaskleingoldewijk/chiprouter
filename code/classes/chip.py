@@ -22,8 +22,9 @@ class Chip:
 
         # gatedicts, one of them reversed (k: coords, v: ID's)
         self.gatedict = gatedict
+        self.gatelist = self.gatedict
         self.gatedict_reversed = {v: k for k, v in self.gatedict.items()}
-        self.gatedict_reversed = self.gatedict_reversed
+        self.gatelist_reversed = self.gatedict_reversed
 
         # store mapping to landing zones (for later use)
         self.lz_info = {}
@@ -45,16 +46,15 @@ class Chip:
         # Initialize the cost as an empty list, tracking cost after routing each net in the netlist 
         self.cost = []
 
+
     def count_coordinate_occupancy(self):
-        """
-        Returns a dictionary with coordinates as keys and the number of times
-        each coordinate is occupied by a line segment as values.
-        """
         occupancy = {}
         for route in self.networks.values():
             for coord in route:
-                coord_tuple = tuple(coord)
-                occupancy[coord_tuple] = occupancy.get(coord_tuple, 0) + 1
+                ct = tuple(coord)
+                if ct in self.gatedict_reversed:
+                    continue        # skip the gate 
+                occupancy[ct] = occupancy.get(ct, 0) + 1
         return occupancy
     
     def check_cost(self) -> int:
@@ -74,7 +74,7 @@ class Chip:
         # This means the total cost will increase
         occupancy = self.count_coordinate_occupancy()
         for coords, count in occupancy.items():
-            if count > 1 and coords not in self.gatedict_reversed:
+            if count > 1:
                 total_cost += 300 * (count - 1)
 
         return total_cost

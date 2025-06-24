@@ -34,7 +34,7 @@ class Experiment():
                  gatedict,
                  algorithm_class,
                  trials=100,
-                 hillclimb='n'):
+                 hillclimb='y'):
         """
         Initializes the Experiment object.
 
@@ -56,7 +56,7 @@ class Experiment():
 
         # Sidenote: guard the fact that not all algorithms might have a name attribute 
         self.algo_name = self.algorithm_class.name if hasattr(self.algorithm_class, 'name') else self.algorithm_class.__name__
-        self.hillclimb = hillclimb.lower()
+        self.hillclimb = hillclimb
         self.trials = trials
 
         # Getting ready to store some information about the hillclimber-optimization 
@@ -172,9 +172,8 @@ class Experiment():
             print(f"Saved Check50 file to: {check50_path}")
 
         # --- Optional Hill Climber Optimization ---
-        if self.hillclimb == 'y' and best_chip and best_result[0] == len(best_chip.netlist):
+        if self.hillclimb == 'y':
             print("\n--- Starting Hill Climber Optimization ---")
-            print("Note: Optimization will only run if 100% of nets were connected in the best trial.")
 
             start_hc = time.perf_counter()
             # We need a routing algorithm for the hill climber to use for rerouting
@@ -182,7 +181,7 @@ class Experiment():
             reroute_algorithm = AStar
 
             # Initialize the optimizer with the best chip from the trials
-            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_iterations=1000, max_no_improvement=150)
+            optimizer = hill_climber(best_chip, best_chip.netlist, algorithm=reroute_algorithm, max_no_improvement=150)
             optimized_chip, netlist_order_end, cost_iterations = optimizer.run()
 
             # Stopping stopwatch and compute the time 

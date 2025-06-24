@@ -28,6 +28,11 @@ def output_check50(chip, output_path, algo_name, netlist_number):
         algo_name (str): The name of the algorithm or run.
         netlist_number (int): The number of the netlist.
     """
+
+    # Get the number of the chip 
+    chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
+    chip_number = chiplist[netlist_number]
+
     # The Experiment class now provides the full, correct path.
     with open(output_path, "w") as f:
         f.write("net,wires\n")
@@ -37,4 +42,4 @@ def output_check50(chip, output_path, algo_name, netlist_number):
             f.write(f"\"{net}\",\"{wire}\"\n")
 
         # Write the final summary line with the algorithm name and total cost
-        f.write(f"{algo_name}_net_{netlist_number},{chip.check_cost()}\n")
+        f.write(f"chip_{chip_number}_net_{netlist_number},{chip.check_cost()}\n")
