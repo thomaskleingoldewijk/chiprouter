@@ -17,11 +17,11 @@ Alle code om de resultaten uit de presentatie te produceren is aanwezig.
 
 Chips are found in electrical devices and consist of a silicon plate. On this plate, there are mutiple gates that have to be connected. The amount of possibilities for connceting all the gates in a single chip is enormeous. This gives rise to our problem; How can we find the best solution for connecting all the gates on a chip? 
 A chip exists on a grid in manhattan style, with a base-layer and 7 layers of the same size on top of this base-layer. All the gates are located on the base-layer. 
-There are a few hard constraints that determine if a solution is valid and some soft constraints that calculate the cost of a chip. To make a valid chip, all gates in the netlist of a chip have to be connected. Another hard constraint is that collisions are not allowed, so only one netline can occupy an edge in the chip. Lastly, netlines cannot go through gates. While the soft constraints are allowed, we want to keep them as low as possible. This means that we want to avoid crossings, netlines crossing eachother perpendicular, and make netlines as short as possible. 
+There are a few hard constraints that determine if a solution is valid and some soft constraints that calculate the cost of a chip. To make a valid chip, all gates in the netlist of a chip have to be connected. Another hard constraint is that collisions are not allowed, so only one netline can occupy an edge in the chip. Lastly, netlines cannot go through gates. While the soft constraints are allowed, we want to keep them as low as possible. So, we want to avoid crossings, netlines crossing eachother perpendicular, and make netlines as short as possible. 
 
-## Aan de slag (Getting Started)
+## Getting Started
 
-### Vereisten (Prerequisites)
+### Prerequisites
 
 Deze codebase is volledig geschreven in [Python3.8.3](https://www.python.org/downloads/). In requirements.txt staan alle benodigde packages om de code succesvol te draaien. Deze zijn gemakkelijk te installeren via pip dmv. de volgende instructie:
 
@@ -29,11 +29,11 @@ Deze codebase is volledig geschreven in [Python3.8.3](https://www.python.org/dow
 pip install -r requirements.txt
 ```
 
-### Structuur (Structure)
+### Structure
 
 Alle Python scripts staan in de folder Code. In de map Data zitten alle input waardes en in de map resultaten worden alle resultaten opgeslagen door de code.
 
-### Test (Testing)
+### Testing
 
 Om de code te draaien met de standaardconfiguratie (bv. brute-force en voorbeeld.csv) gebruik de instructie:
 
@@ -41,11 +41,13 @@ Om de code te draaien met de standaardconfiguratie (bv. brute-force en voorbeeld
 python main.py
 ```
 
-## Auteurs (Authors)
+## Authors
 
-* Ik
+* Niek de Vries
+* Thomas klein Goldewijk
+* Camille Bakker 
 
-## Dankwoord (Acknowledgments)
+## Acknowledgments
 
 * StackOverflow
 * minor programmeren van de UvA
