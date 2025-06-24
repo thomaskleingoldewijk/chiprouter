@@ -3,7 +3,11 @@
 
 ### Structure
 
-* __/results:__ contains all the results of our experiments 
+* __/results:__ contains all the results of our experiments
+* __/results/Experiments:__
+* __/results/Single_Runs:__
+* __/results/grid_occupation:__
+* __/results/experiments.txt:__ This lists all the experiments we have done    
 
 ### Testing
 
