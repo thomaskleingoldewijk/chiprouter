@@ -33,7 +33,7 @@ class BFSSet:
             if path is None:
                 return False
             self.store_net(start, end, path)
-            print( 'type self.chip.cost: ',type(self.chip.cost))
+            # print( 'type self.chip.cost: ',type(self.chip.cost))
             self.chip.cost.append(self.chip.check_cost())
         return True
 

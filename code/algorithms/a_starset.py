@@ -33,11 +33,16 @@ class AStarSet:
         self.name = "AStarSet"
         self.crossing_penalty = crossing_penalty
 
+    def preprocessing(self):
+        """Hook for optional preprocessing before routing."""
+        pass
+
     def run(self) -> bool:
         """Route all nets in the chip using AStarSet."""
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
+        self.preprocessing() # passes by default 
 
         for start, end in self.chip.netlist:
             path = self.route(start, end)
@@ -233,3 +238,13 @@ class AStarSetOccupation(AStarSet):
         penalty += 1
 
         return penalty
+
+# class AStarSetReorder(AStarSet):
+
+#     def preprocessing(self):
+#     """Assign landing zones and reorder netlist using density heuristic."""
+
+#     super().preprocessing()
+#     dens = Density(self.chip)
+#     dens.define_boxes()
+#     self.chip.netlist = dens.reorder_netlist_by_density()
