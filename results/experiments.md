@@ -15,5 +15,12 @@ BFS (1 keer) terwijl we de netlist blijven shuffelen.
 A* (1 keer) terwijl we de netlist blijven shuffelen. 
 
 
-Experiment 1: Random + Hillclimber 
-- path in terminal: 
+### Experiment 1: Random + Hillclimber 
+
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: 3. Random
+* Do you want to optimize the result using hill climber: Y
+
