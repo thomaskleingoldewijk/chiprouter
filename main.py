@@ -9,6 +9,9 @@ import pandas as pd
 import time 
 import subprocess
 import copy
+import itertools
+import random
+import math
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip import Chip 
@@ -58,7 +61,9 @@ def main():
         'Visualize from file dialog': lambda: CSVChipVisualizer.visualize_csv(),
         'Visualize Manhattan Boxes': CSVChipVisualizer.visualize_manhattan_boxes,
         'Analyze net complexity': refer_complexity_tochip,
-        'Create experiment' : create_exp,
+        'AStarSet_Effect_crossing_penalty' : astarset_effect_crossing_penalty,
+        'AStarSet_Ordering_small_netlists' : astarset_ordering_small_netlists,
+        'AStarSet_Ordering_larger_netlists' : astarset_ordering_larger_netlists,
         'Quit': lambda: exit()
     }
     while True:
@@ -96,7 +101,7 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
-def astarset_ordering_netlists():
+def astarset_ordering_larger_netlists():
     ''' produces a dataframe exp_calls that contains calls for the different experiments
     A-Star Set call 
     - different crossing penalty
@@ -124,24 +129,111 @@ def astarset_ordering_netlists():
         "pct_connected", 
         "networks_found"
         ])
-    exp_name = 'AStarSet_Ordering_netlists'
+    exp_name = 'AStarSet_Ordering_larger_netlists'
 
     project_dir  = os.path.dirname(os.path.abspath(__file__)) 
     results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
     os.makedirs(results_dir, exist_ok=True)
     print(f"Created results directory: {results_dir}")
 
-    for netlist_number in range(1,10):
+    for netlist_number in range(3,10):
+        net_to_chip = [0,0,0,0,1,1,1,2,2,2]
+        filename = f"chip_{net_to_chip[netlist_number]}_netlist_{netlist_number}_complexity.csv"
         print('netlist_number',netlist_number)
         gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+  
+        # Load the CSV file
+        load_path = os.path.join(project_dir, "results", "grid_occupation", filename)
+        df = pd.read_csv(load_path)
+        print(netlist)
+        df.info()
+        print(df[:5])
 
-        for crossing_penalty in [0,5,10,25,50,100,300,500,1000]:
+        # Columns to sort by
+        sort_columns = ["manhattan_length", "rect_width", "rectangle_size", "aspect_ratio",
+            "gate_count_in_rect", "gate_density", "rect_net_occupancy", "number_crossing"]
+
+        for col in sort_columns:
+            print(f"\n=== Sorting by {col}  ===")
+
+            # Sort the df, create a list of sorted net_ids, and use it to reorder the original netlist
+            df_sorted_asc = df.sort_values(by=col, ascending=True)
+            sorted_net_ids = df_sorted_asc["net_id"].tolist()
+            asc_netlist = [netlist[i] for i in sorted_net_ids]
+
             chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
-            algo_call = f"AStarSet(mychip, crossing_penalty={crossing_penalty})"
+            algo_call = f"AStarSet(mychip)"
 
-            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+            exp_label = f"{exp_name}_sorted_asc_by_{col}"
+            evaluations.loc[len(evaluations)] = [exp_label, netlist_number, asc_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
 
-    evaluations.to_pickle(exp_name+".pkl")
+            df_sorted_desc = df.sort_values(by=col, ascending=False)
+            sorted_net_ids = df_sorted_desc["net_id"].tolist()
+            desc_netlist = [netlist[i] for i in sorted_net_ids]
+
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip)"
+
+            exp_label = f"{exp_name}_sorted_desc_by_{col}"
+            evaluations.loc[len(evaluations)] = [exp_label, netlist_number, desc_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
+def astarset_ordering_small_netlists():
+    ''' produces a dataframe exp_calls that contains calls for the different experiments
+    A-Star Set call 
+    - different crossing penalty
+    - different orders of netlists
+        - voor kleine netlists all permutaties
+        - voor grotere op volgorde van complexity
+        - random
+    AStarSetDirectional(AStarSet):
+    - more efficient than  A-Star Set?
+    - voor beste netlist uit A-Star
+    AStarSetOccupation(AStarSet):
+    - different alpha
+    - voor beste netlist uit A-Star
+    '''
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSet_Ordering_small_netlists'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,3):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+  
+        all_permutations = list(itertools.permutations(netlist))
+        print(f"Evaluating {len(all_permutations)} permutations...")
+
+        for idx,perm in enumerate(all_permutations):
+            
+            # Run your algorithm on this permuted netlist (Convert tuple back to list)
+            perm_netlist = list(perm)
+
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip)"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, perm_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
 
     run_evaluations(exp_name,results_dir)
 
@@ -190,19 +282,26 @@ def astarset_effect_crossing_penalty():
 
             evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
 
-    evaluations.to_pickle(exp_name+".pkl")
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
 
     run_evaluations(exp_name,results_dir)
 
 def run_evaluations(exp_name,results_dir):
     # Run the file with instructions
     best_cost = 1000000
-    evaluations = pd.read_pickle(exp_name+".pkl")
+    most_nets = -1
+    evaluations = pd.read_pickle(os.path.join(results_dir, exp_name+".pkl"))
 
     for row_idx, row in evaluations.iterrows():
-        netlist_number = row['netlist_number']
-        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
 
+        netlist_number = row['netlist_number']
+        gatedict,old_netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+        netlist = row['netlist']
+        number_of_nets = len(netlist)
+
+        # report progress, and time
+        if row_idx % 100 == 0:
+            print(f"--- Trial {row_idx}/{len(evaluations)} ---")
         start_onetrial = time.perf_counter()
 
         # Evaluate ChipSet construction
@@ -211,8 +310,7 @@ def run_evaluations(exp_name,results_dir):
         # Evaluate algorithm call
         exec(f"result = {row['algo_call']}.run()")
 
-        stop_onetrial = time.perf_counter()
-
+        # store output parameters
         crossings = 0
         gatedict_reversed = {v: k for k, v in gatedict.items()}
         occupancy = mychip.count_coordinate_occupancy()
@@ -221,38 +319,47 @@ def run_evaluations(exp_name,results_dir):
                 crossings += 1   
 
         cost = mychip.check_cost()
-        trial_time = round(stop_onetrial - start_onetrial, 4)
         networks_found = len(mychip.networks)
-        total_nets = len(mychip.netlist)
-        pct_connected = (networks_found / total_nets) * 100 if total_nets > 0 else 0
+        total_nets = len(netlist)
+        pct_connected = (networks_found / (total_nets+0.000000001)) * 100
+        if netlist_number == 9:
+            print('total_nets',total_nets)
+            print('networks_found',networks_found)
+            print('pct_connected',pct_connected)
+
         algo_name = exp_name.partition('(')[0]
 
+        stop_onetrial = time.perf_counter()
+        trial_time = round(stop_onetrial - start_onetrial, 4)
+
+        # create output_path
         ct = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
         filename = f"check50_cost_{cost}_{ct}_{exp_name}.txt"
         output_path = os.path.join(results_dir, filename)
-        output_check50(mychip, output_path, algo_name, netlist_number)
-        
-        if cost < best_cost:
+
+        # keep best result
+        if len(mychip.networks) > most_nets:
+            output_check50(mychip, output_path, algo_name, netlist_number)           
+            most_nets = len(mychip.networks)
+        elif len(mychip.networks) == number_of_nets and cost < best_cost:
             best_cost = cost
+            output_check50(mychip, output_path, algo_name, netlist_number)
 
         # Store results back in the DataFrame
-        print(row_idx,row)
         evaluations.loc[row_idx, "cost"] = cost
         evaluations.loc[row_idx, "crossings"] = crossings
         evaluations.loc[row_idx, "trial_time"] = trial_time
         evaluations.loc[row_idx, "pct_connected"] = pct_connected
         evaluations.loc[row_idx, "networks_found"] = networks_found
 
-        # Optionally, store or print result
-        print(netlist_number)
-        print(row['chip_call'])
-        print(row['algo_call'])
+        del mychip
 
-        print(f"The amount of netlines found is {len(mychip.networks)} of the total of {len(mychip.netlist)}")
-        print(f"The cost before optimization is: {mychip.check_cost()}")
-
-    print(evaluations)
-    print(evaluations.info())
+    # print best result
+    print(f"chip: {row['chip_call']}, algorithm: {row['algo_call']} for netlist number {netlist_number}")
+    if number_of_nets == most_nets:
+        print(f"All networks implemented with optimal cost {best_cost}")
+    else:
+        print(f"Only {most_nets} / {number_of_nets} nets implemented ({100 * most_nets} / {number_of_nets}%)")          
 
     filename = f"{exp_name}_results__{ct}_{exp_name}"
     evaluations.to_pickle(os.path.join(results_dir, filename+".pkl"))
