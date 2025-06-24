@@ -6,6 +6,7 @@ import copy
 import matplotlib.pyplot as plt
 import pandas as pd
 import time 
+import random 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip import Chip 
