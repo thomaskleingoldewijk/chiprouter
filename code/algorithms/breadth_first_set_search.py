@@ -1,3 +1,23 @@
+"""
+BFS set search routing variants for Chip grid
+
+Breadth-First Search router adaptation of breadth_first_search.py, using sets for occupied edge tracking.
+This version improves performance by using sets instead of lists for collision checks. 
+It has the same design as breadth_first_search.py, with a base BFS class for all the BFS variants that use
+heuristics like landing zones, density, or antennas.
+
+This module implements several versions of the Breadth-First set Search algorithm for routing
+net connections on a chip.
+All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
+
+Classes:
+- BFS routing
+- BFSSet with landing zone preprocessing
+- BFSSet with density-based net prioritization
+- BFSSet with antennas (multi-edge landing extensions)
+- BFSSet with neighborhood density heuristics
+"""
+
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
@@ -6,25 +26,6 @@ from code.classes.landingzonepreprocessor import LandingZonePreprocessor, Landin
 from code.classes.density import Density, NeighborhoodDensity
 Coordinate = Tuple[int, int, int]
 
-"""
-BFS set search Routing variants for Chip Grid
-
-Breadth-First Search router adaptation of breadth_first_search.py, using sets for occupied edge tracking.
-This version improves performance by using sets instead of lists for collision checks. 
-It has the same design as breadth_first_search.py, with a base BFS class for all the BFS variants that use
-heuristics like landing zones, density, or antennas.
-
-This module implements several versions of the Breadth-First set Search algorithm for routing
-net connections on a chip:
-
-- Basic BFS routing
-- BFSSet with landing zone preprocessing
-- BFSSet with density-based net prioritization
-- BFSSet with antennas (multi-edge landing extensions)
-- BFSSet with neighborhood density heuristics
-
-All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
-"""
 
 # -------------------------------------------
 # Regular BFS 
@@ -33,10 +34,13 @@ All algorithms operate on a Chip instance and aim to route all gates with minima
 class BFSSet:
     """
     Basic Breadth-First Search (BFS) router for a chip.
-    
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip) -> None:
@@ -137,9 +141,12 @@ class BFSSetLz(BFSSet): # inherits the BFS algorithm
     BFS router with Landing Zone heuristic in preprocessing.
     Assigns landing zones to gates and modifies the netlist accordingly to simplify routing.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -252,9 +259,12 @@ class BFSSetLzDensity(BFSSetLz): # inherits the BFS landing zones algorithm
     BFS router with Landing zones preprocessing combined with net ordering based on density.
     After assigning landing zones, it reorders the netlist to prioritize dense regions.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):
@@ -278,9 +288,12 @@ class BFSSetLzNeighbourhood(BFSSetLz): # inherits the BFS landing zones algorith
     BFS router with Landing zone preprocessing combined with neighbourhood scoring Heuristic.
     Prioritizes nets based on how locally clustered their connections are.
     
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):
@@ -304,9 +317,12 @@ class BFSSetLzPlus(BFSSetLz): # inherits the BFS landing zones algorithm
     BFS router with multi-edge antenna extensions on landing zones.
     Enables gates to connect via longer landing lanes ("antennas"), useful for crowed areas in chips.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):

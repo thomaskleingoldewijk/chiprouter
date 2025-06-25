@@ -1,3 +1,27 @@
+"""
+Hill Climber optimization for Chip routing
+
+Implements a hill climbing optimization strategy for improving netline routing on a Chip instance. 
+It iteratively removes and reroutes a subsets of netlines using a given 
+routing algorithm (A*), trying to reduce the overall cost.
+
+The hill climber supports different rerouting strategies:
+- Random batch selection (batchpercentage)
+- Cost-based selection of worst-performing nets (percentage + p_step)
+- Mutation after stagnation (mutation_on + mutation_percentage)
+
+It keeps track of the cost across iterations, this allows early stopping or mutation
+when no further improvements are detected. Cost progression across the iterations
+can be visualized using the provided plotting function.
+
+This optimizer can be used with any router that implements a .route(start, goal) 
+method and works with a Chip instance. One constraint is that this router should 
+be able to always find a valid route. 
+
+Classes:
+- hill_climber
+"""
+
 from typing import List, Tuple
 import random
 import copy 
@@ -8,6 +32,49 @@ from code.classes.edge import Edge
 from code.algorithms.a_star import AStar, AStarDirectional
 
 class hill_climber:
+    """
+    Hill Climber optimization algorithm for chip net routing.
+    This class iteratively improves the routing on a Chip instance by rerouting 
+    a subset of netlines using a specified routing algorithm. It supports various 
+    strategies such as random batch selection, cost-based net prioritization, and 
+    mutation after stagnation.
+
+    Note: There are 3 variables that can be turned off and on. 
+        - If you give it a batchpercentage, this will turn on and randomly will select a batch of netlines 
+        to run the program on. 
+        - If you set the batchpercentage to False and give percentage a value, it will select that percentage 
+        of most expensive netlines to run the program on. This strategy will also need a p_step, which will 
+        decide the step size of change to the percentage after the max_no_improvement is reached. 
+        - If you set mutation_on to True, this will turn on the mutation after stagnation. This also needs 
+        a value for mutation_percentage.
+
+    Attributes
+    ----------
+    chip : Chip
+        The chip object containing gate coordinates, netlist, and routing data.
+    netlist_order : list
+        The current order of net connections to route.
+    algorithm : Callable
+        The routing algorithm class used to reroute individual nets.
+    max_iterations : int
+        The maximum number of optimization iterations to perform.
+    max_no_improvement : int
+        Maximum iterations allowed without improvement before triggering fallback logic.
+    percentage : float or bool
+        Percentage of worst-performing nets to reroute, or False if not used.
+    p_step : float or None
+        Step size to reduce `percentage` when no improvement is found.
+    mutation_on : bool
+        Whether to enable random mutation after stagnation.
+    mutation_percentage : float or None
+        Percentage of nets to randomly mutate when mutation is active.
+    batchpercentage : float
+        Percentage of nets to reroute in each batch when using random batch strategy.
+    no_improvement : int
+        Counter for iterations without improvement.
+    cost_iterations : list
+        Tracks the total cost at each iteration for plotting and analysis.
+    """
 
     def __init__(self, chip, netlist_order, algorithm, max_iterations=10000, max_no_improvement=300, percentage=False, p_step=None, mutation_on=False, mutation_percentage=None, batchpercentage=0.05):
         self.chip = chip
@@ -26,18 +93,13 @@ class hill_climber:
 
     def run(self):
         """ This function runs the algorithm. It selects a batch of netlines that has to removed and rerouted. 
-        Then it decides to eiteher keep the old chip with the old netlines, or change to the new chip. 
-        In the init function of the class there are 3 variables that can be turned off and on. If you give it 
-        a batchpercentage, this will turn on and randomly will select a batch of netlines to run the program on. 
-        If you turn the batchpercentage to False and give the init a percentage value, it will select that percentage 
-        of most expensive netlines to run the program on. This strategy will also need a p_step, which will 
-        decide the step size of change to the percentage after the max_no_improvement is reached. 
-        Lastly, it is also possible to turn on the mutation_on variable, witch than will also need a mutation_percentage, 
-        and this will add an extra mutation to the algoritm after the max_no_imporvement in reached. 
+        Then it decides to either keep the old chip with the old netlines, or change to the new chip.  
 
         Returns: 
-        self.chip = the new updated chip 
-        self.netlist_order = the order of the netslist for the new chip  
+        tuple: (Chip, List[Tuple[int, int]], List[int])
+            - self.chip: The updated chip after hill climbing
+            - self.netlist_order: The final order of the netlist
+            - self.cost_iterations: The cost at each iteration 
         """
         random_mutation = False 
 
@@ -159,8 +221,8 @@ class hill_climber:
             self.chip.networks[net_id] = []
 
     def route_net(self, net_id):
-        """ Reroutes the netline of the given net_id using the algoritm specified in 
-        self.algoritm. After the new netline is drawn, it is also updated to the 
+        """ Reroutes the netline of the given net_id using the algorithm specified in 
+        self.algorithm. After the new netline is drawn, it is also updated to the 
         occupied_edges of the chip."""
 
         start_gate, end_gate = net_id
@@ -181,7 +243,7 @@ class hill_climber:
             print(f"Error: A* could not find a path for net {net_id}")
 
     def update_occupied_edges(self):
-        """ Updates the occupied_edges of the chip to al the existing netlines at that
+        """ Updates the occupied_edges of the chip to all the existing netlines at that
         moment."""
         self.chip.occupied_edges = []
 

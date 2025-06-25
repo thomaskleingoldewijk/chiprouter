@@ -1,3 +1,14 @@
+"""
+Random legal router
+
+Implements a random routing algorithm. This algorithm makes completely 
+random but legal netline from start to goal, without regard for optimality. 
+Useful as a naive baseline for testing or comparison.
+
+Classes:
+- full_random_legal
+"""
+
 from typing import List, Tuple
 import random
 from code.classes.chip import Chip
@@ -5,14 +16,17 @@ from code.classes.edge import Edge
 
 
 class full_random_legal():
-    """Implements a truly random routing algorithm over a Chip instance."""
-    def __init__(self, chip: Chip):
-        """
-        Initialize with a Chip to route on.
+    """
+    Implements a truly random routing algorithm over a Chip instance.
 
-        Args:
-            chip (Chip): the chip containing dimensions, gates, and netlist.
-        """
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
+    def __init__(self, chip: Chip):
         self.chip = chip
         self.name = "RandomLegal"
     
@@ -23,7 +37,6 @@ class full_random_legal():
     def run(self):
         """
         Route every net in the chip's netlist.
-
         For each pair of gate coordinates, attempt to build a path via make_netline.
         Successful paths are appended to chip.networks; failed ones are skipped.
         """
@@ -39,7 +52,7 @@ class full_random_legal():
             if netline is not None:
                 self.chip.networks[(gateA_id, gateB_id)] = netline
         
-    def make_netline(self, coordA: Tuple[int, int, int], coordB: Tuple[int, int, int]) -> List[Tuple[int, int, int]]:
+    def make_netline(self, coordA: Tuple[int, int, int], coordB: Tuple[int, int, int], max_random_steps: int = 50) -> List[Tuple[int, int, int]]:
         """
         Build a random legal path between two gate coordinates.
 
@@ -53,7 +66,7 @@ class full_random_legal():
         """
         coords = [coordA]
         n = 0
-        while coords[-1] != coordB and n < 50:
+        while coords[-1] != coordB and n < max_random_steps:
             neighbours = self.get_neighbours(coords[-1])
             if not neighbours:
                 return None
@@ -104,5 +117,8 @@ class full_random_legal():
             neighbours.append(edge)
         return neighbours
 
-    def is_valid(self, edge):
-        return edge in self.chip.occupied_edges
+    #def is_valid(self, edge):
+        #return edge in self.chip.occupied_edges
+
+    def is_valid(self, edge: Edge) -> bool:
+        return edge not in self.chip.occupied_edges

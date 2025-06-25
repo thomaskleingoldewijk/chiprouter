@@ -1,9 +1,36 @@
+"""
+Random router with directional fallback strategy
+
+Implements a basic random routing algorithm for connecting gates on a chip. 
+The router makes stepwise decisions based on random choices but includes a fallback
+system to handle blocked or invalid moves. It prefers to move in the x or y direction 
+towards the goal and uses z-layer movement when necessary.
+
+This algorithm avoids occupied edges and gates, but does not guarantee success 
+within a specified number of attempts.
+
+Class:
+- Random
+"""
+
 from typing import List, Dict, Tuple
 import random 
 from code.classes.chip import Chip 
 
 class Random:
-    "A class implementing a random algorithm on a Chip instance."
+    """
+    Random router for Chip with stepwise routing and fallback system.
+    The algorithm randomly selects directions to route each net, prioritizing 
+    Manhattan-aligned moves. If blocked, it attempts alternative directions or 
+    moves up/down layers. Paths are retried up to a maximum number of attempts.
+
+    Attributes
+    ----------
+    chip : Chip
+        The chip instance to be routed.
+    name : str
+        Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         self.chip = chip

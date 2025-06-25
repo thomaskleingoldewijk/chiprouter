@@ -1,3 +1,18 @@
+"""
+BFS routing variants for Chip grid
+
+This module implements several versions of the Breadth-First Search algorithm for routing
+net connections on a chip.
+All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
+
+Classes:
+- BreadthFirstSearch
+- BFS with landing zone preprocessing
+- BFS with density-based net prioritization
+- BFS with antennas (multi-edge landing extensions)
+- BFS with neighborhood density heuristics
+"""
+
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
@@ -5,21 +20,6 @@ from code.classes.edge import Edge
 from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
 from code.classes.density import Density, NeighborhoodDensity
 Coordinate = Tuple[int, int, int]
-4
-"""
-BFS Routing variants for 3D Chip Grid
-
-This module implements several versions of the Breadth-First Search algorithm for routing
-net connections on a chip:
-
-- Basic BFS routing
-- BFS with landing zone preprocessing
-- BFS with density-based net prioritization
-- BFS with antennas (multi-edge landing extensions)
-- BFS with neighborhood density heuristics
-
-All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
-"""
 
 # -------------------------------------------
 # Regular BFS 
@@ -29,10 +29,13 @@ All algorithms operate on a Chip instance and aim to route all gates with minima
 class BreadthFirstSearch:
     """
     Basic Breadth-First Search (BFS) router for a chip.
-    
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip) -> None:
@@ -128,9 +131,12 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
     BFS router with Landing Zone heuristic in preprocessing.
     Assigns landing zones to gates and modifies the netlist accordingly to simplify routing.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -243,9 +249,12 @@ class BFS_lz_density(BFS_lz): # inherits the BFS landing zones algorithm
     BFS router with Landing zones preprocessing combined with net ordering based on density.
     After assigning landing zones, it reorders the netlist to prioritize dense regions.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):
@@ -272,9 +281,12 @@ class BFS_lz_neighbourhood(BFS_lz): # inherits the BFS landing zones algorithm
     BFS router with Landing zone preprocessing combined with neighbourhood scoring Heuristic.
     Prioritizes nets based on how locally clustered their connections are.
     
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):
@@ -303,9 +315,12 @@ class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
     BFS router with multi-edge antenna extensions on landing zones.
     Enables gates to connect via longer landing lanes ("antennas"), useful for crowed areas in chips.
 
-    Attributes:
-        chip (Chip): The chip to be routed.
-        name (str): Name of the algorithm.
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
 
     def __init__(self, chip: Chip):

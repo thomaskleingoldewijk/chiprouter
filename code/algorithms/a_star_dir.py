@@ -1,5 +1,5 @@
-''' 
-A* Router with optinional Directional and Crossing Penalties for Chip Routing
+""" 
+A* router with optinional directional and crossing penalties for Chip routing
 
 This module implements a modified A* pathfinding algorithm for routing connections 
 (netlines) between gates on a chip. It supports optional penalties for non-preferred
@@ -8,14 +8,9 @@ It implements regular A* algorithm if directional_penalty=False
 
 Adapted from: breadth_first_search.py
 
-Features:
-- Chip instance
-- Penalty for edge crossings to reduce net overlap.
-- Optional directional penalty.
-
-Class:
-    A_Star_dir -- Main class implementing the routing algorithm.
-'''
+Classes:
+- A_Star_dir
+"""
 
 import heapq
 from typing import Dict, List, Optional, Tuple
@@ -24,7 +19,20 @@ from code.classes.edge import Edge
 Coordinate = Tuple[int, int, int]
 
 class A_Star_dir:
-    """A_star router for Chip with directional layers"""
+    """
+    A_star router for Chip with directional layers
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    directional_penalty : bool  
+        option to turn on penalties
+    crossing_penalty : int
+        penalty for crossings
+    """
 
     def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=False) -> None:
         self.chip = chip
