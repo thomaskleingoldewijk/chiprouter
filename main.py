@@ -12,6 +12,7 @@ import copy
 import itertools
 import random
 import math
+import pickle
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip import Chip 
@@ -62,11 +63,11 @@ def main():
         'Visualize Manhattan Boxes': CSVChipVisualizer.visualize_manhattan_boxes,
         'Analyze net complexity': refer_complexity_tochip,
         'AStarSet_Effect_crossing_penalty' : astarset_effect_crossing_penalty,
-        'AStarSet_Ordering_small_netlists' : astarset_ordering_small_netlists,
-        'AStarSet_Ordering_larger_netlists' : astarset_ordering_larger_netlists,
+        'AStarSet_Optimize_netlist_order' : astarset_optimize_netlist_order,
         'AStarSetOccupation_Finding_alpha' : astarsetoccupation_finding_alpha,
         'AStarSet_Compare_Variations' : astarset_compare_variations,
         'AStarSet_Random' : astarset_random_order_netlists,
+        'AStarSetConflictPrevention' : initiate_astarsetconflictprevention,
         'Quit': lambda: exit()
     }
     while True:
@@ -104,6 +105,153 @@ def visualize_known_file(output_path):
     # call visualization from file
     CSVChipVisualizer.visualize_csv(output_path)
 
+def initiate_astarsetconflictprevention():
+    ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
+    The dataframe contains funtions calls together forming an experiment.
+    This describes an experiment to compare effect of combinations of directional penalties en gris occupancy on cost
+    The netlist that resulted in the lowest cost in the sorted netlist approach of astarset_ordering_larger_netlists was used
+    '''
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+    "exp_name",
+    "netlist_number", 
+    "netlist",
+    "chip_call", 
+    "algo_call", 
+    "cost", 
+    "crossings", 
+    "trial_time", 
+    "pct_connected", 
+    "networks_found"
+    ])
+
+    exp_name = 'AStarSetConflictPrevention_Find_alpha_beta'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    netlist = pd.read_pickle('results/grid_occupation/preferred_netlists.pkl')
+
+    for netlist_number in range(1,10):
+        print('netlist: ',netlist[netlist_number])
+        for alpha in [0,0.1,0.25,0.5,0.75,1.0,1.5,2]:
+            for beta in [0,0.1,0.25,0.5,0.75,1.0,1.5,2]:
+                chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+                algo_call = f"AStarSetConflictPrevention(mychip, alpha={alpha}, beta={beta})"
+
+                evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist[netlist_number], chip_call, algo_call,0,0,0.0,0.0,0]
+
+        chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+        algo_call = f"AStarSet(mychip)"
+
+        evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist[netlist_number], chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
+    for netlist_number in range(1,10):
+        print('netlist_number',netlist_number)
+
+        for alpha in [0,0.1,0.25,0.5,0.75,1,2]:
+            for directional_penalty in [0,0.1,0.25,0.5,0.75,1,2,4,8,16,32]:
+                chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+                algo_call = f"AStarSetOccupation(mychip, directional_penalty={directional_penalty}, alpha={alpha})"
+
+                evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist[netlist_number], chip_call, algo_call,0,0,0.0,0.0,0]
+
+        chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+        algo_call = f"AStarSet(mychip)"
+
+        evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist[netlist_number], chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
+def astarsetoccupation_finding_alpha():
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSetOccupation_Finding_alpha'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,10):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+
+        for alpha in [0.001,0.01,0.25,0.5,1,1.5,2,4,7,10]:
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSetOccupation(mychip, alpha={alpha})"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
+def astarset_random_order_netlists():
+    ''' Runs Start on netlists randomly generated from the orignal netlist.
+    Applies optimal directional_penalty and alpha (From Compare_Variations).'''
+    
+    random.seed(42)
+
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSet_Random'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,10):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+    
+        for i in range(1000):
+            if 1 % 50 == 0:
+                print('netlist:',netlist_number,'   iteration: ',i)
+            
+            shuffled_netlist = netlist.copy()
+            random.shuffle(shuffled_netlist)
+            
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSetOccupation(mychip, directional_penalty=0.5, alpha=1)"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, shuffled_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
 def astarset_compare_variations():
     ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
     The dataframe contains funtions calls together forming an experiment.
@@ -130,36 +278,10 @@ def astarset_compare_variations():
     os.makedirs(results_dir, exist_ok=True)
     print(f"Created results directory: {results_dir}")
 
-    netlist = []
-    netlist.append([])
-    netlist.append([(1, 2), (1, 3), (3, 5), (4, 5), (4, 2)])
-    netlist.append([(1, 2), (2, 4), (1, 3), (3, 5), (3, 4), (1, 4), (5, 2)])
-    netlist.append([(1, 2), (1, 3), (1, 5), (2, 3), (2, 4), (3, 4), (3, 5), (4, 5), (1, 4), (2, 5)])
-    netlist.append([(6, 8), (2, 1), (16, 22), (8, 14), (14, 19), (11, 5), (4, 6), (7, 15), (16, 18), (12, 25), (23, 17), (23, 12), (10, 14), (4, 1), (17, 10),
-                (11, 8), (16, 9), (21, 11), (23, 14), (20, 6), (8, 10), (4, 5), (21, 20), (24, 5), (24, 9), (20, 3), (16, 6), (3, 21), (4, 16), (4, 24)])
-    netlist.append([(24, 21), (19, 14), (5, 1), (3, 6), (14, 20), (12, 8), (14, 12), (23, 19), (11, 5), (18, 12), (12, 13), (13, 14), (16, 11), (10, 24), (17, 22),
-                (23, 9), (15, 7), (11, 21), (9, 19), (16, 5), (1, 16), (15, 8), (6, 18), (15, 6), (25, 13), (23, 11), (19, 22), (11, 6), (20, 9), (12, 16),
-                (16, 14), (2, 23), (2, 22), (5, 4), (9, 24), (4, 1), (7, 10), (15, 2), (20, 10), (13, 21)])
-    netlist.append([(8, 6), (16, 22), (13, 15), (3, 4), (14, 20), (5, 2), (18, 16), (4, 20), (23, 19), (9, 11), (9, 8), (3, 7), (5, 10), (25, 24), (7, 5), (9, 2),
-                (21, 17), (12, 18), (11, 2), (19, 3), (13, 10), (9, 10), (5, 9), (23, 12), (11, 1), (6, 13), (19, 21), (18, 22), (12, 4), (14, 3), (25, 17),
-                (6, 15), (19, 11), (13, 25), (18, 10), (2, 16), (3, 17), (20, 22), (17, 8), (25, 16), (12, 1), (2, 14), (11, 4), (14, 5), (4, 10), (1, 23),
-                (1, 14), (8, 24), (21, 7), (1, 15)])
-    netlist.append([(3, 4), (29, 28), (47, 13), (18, 26), (49, 25), (15, 5), (13, 15), (32, 12), (33, 30), (30, 10), (27, 25), (21, 41), (23, 50), (37, 5), (13, 2),
-                (22, 7), (34, 31), (36, 15), (9, 43), (4, 49), (5, 24), (9, 29), (32, 26), (36, 27), (29, 44), (47, 36), (1, 13), (15, 7), (35, 46), (22, 8),
-                (38, 17), (36, 20), (44, 16), (48, 23), (40, 16), (5, 30), (1, 22), (44, 31), (11, 33), (37, 3), (5, 31), (40, 19), (15, 40), (6, 32), (42, 2),
-                (47, 1), (4, 32), (6, 45), (43, 4), (50, 14)])
-    netlist.append([(40, 49), (49, 48), (26, 50), (18, 4), (45, 43), (44, 45), (23, 31), (10, 6), (2, 4), (19, 12), (37, 38), (26, 25), (17, 2), (21, 30), (33, 12),
-                (35, 22), (3, 18), (32, 5), (1, 13), (31, 10), (5, 9), (46, 19), (1, 17), (19, 28), (1, 11), (5, 16), (29, 46), (27, 9), (29, 41), (8, 29), (9, 28),
-                (21, 48), (13, 26), (20, 34), (34, 37), (27, 2), (20, 31), (11, 20), (37, 30), (13, 25), (45, 35), (35, 6), (32, 42), (24, 44), (1, 22), (39, 17),
-                (13, 33), (34, 5), (41, 11), (28, 23), (45, 30), (48, 6), (42, 14), (5, 41), (25, 9), (25, 24), (14, 50), (16, 43), (4, 34), (36, 7)])
-    netlist.append([(26, 18), (4, 11), (38, 41), (25, 30), (38, 44), (41, 48), (9, 5), (40, 39), (49, 35), (13, 10), (13, 6), (17, 11), (16, 23), (17, 9),
-                (6, 18), (2, 12), (28, 37), (28, 39), (15, 17), (26, 7), (46, 39), (22, 34), (4, 22), (30, 38), (2, 14), (34, 32), (2, 21), (39, 50),
-                (31, 33), (48, 45), (47, 30), (44, 32), (19, 43), (35, 20), (28, 48), (31, 41), (15, 44), (40, 4), (37, 21), (27, 42), (2, 38), (6, 42),
-                (13, 37), (33, 3), (33, 26), (35, 3), (6, 40), (27, 40), (7, 34), (38, 3), (15, 35), (15, 47), (50, 29), (12, 11), (1, 4), (45, 29),
-                (45, 35), (34, 8), (14, 46), (4, 15), (12, 46), (22, 43), (49, 3), (39, 8), (50, 13), (31, 8), (18, 36), (47, 1), (23, 45), (1, 40)])
+    netlist = pd.read_pickle('results/grid_occupation/preferred_netlists.pkl')
 
     for netlist_number in range(1,10):
-        print('netlist_number',netlist_number)
+        print('netlist: ',netlist[netlist_number])
 
         for alpha in [0,0.1,0.25,0.5,0.75,1,2]:
             for directional_penalty in [0,0.1,0.25,0.5,0.75,1,2,4,8,16,32]:
@@ -263,7 +385,7 @@ def astarset_ordering_larger_netlists():
     The dataframe contains funtions calls together forming an experiment.
     the function ChipSet.net_complexity(chip_name,netlist_number), called in the menu under 'Analyze net complexity' prduced 
     among others a dataframe that produces different parameters that describe net complexity.
-    Here we use use these parameters to sort the netlists, and study whether which paramters influence final cost and how
+    Here we use use these parameters to sort the netlists, and study whether which parameters influence final cost and how
     '''
     # Construct the list
     evaluations = pd.DataFrame(columns=[
@@ -330,10 +452,9 @@ def astarset_ordering_larger_netlists():
 
     run_evaluations(exp_name,results_dir)
 
-def astarset_ordering_small_netlists():
+def astarset_optimize_netlist_order():
     ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
     The dataframe contains funtions calls together forming an experiment.
-    Here for small netlists, we analyse all permutations of the netlists to see which induce the lowest cost.
     '''
     # Construct the list
     evaluations = pd.DataFrame(columns=[
@@ -348,12 +469,15 @@ def astarset_ordering_small_netlists():
         "pct_connected", 
         "networks_found"
         ])
-    exp_name = 'AStarSet_Ordering_small_netlists'
+    exp_name = 'AStarSet_Optimize_netlist_order'
 
     project_dir  = os.path.dirname(os.path.abspath(__file__)) 
     results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
     os.makedirs(results_dir, exist_ok=True)
     print(f"Created results directory: {results_dir}")
+
+    # A FOR SMALL NETLISTS ANALYSE ALL PERMUTATIONS 
+    ''' Here for small netlists, we analyse all permutations of the netlists to see which induce the lowest cost. '''
 
     for netlist_number in range(1,3):
         print('netlist_number',netlist_number)
@@ -371,6 +495,54 @@ def astarset_ordering_small_netlists():
             algo_call = f"AStarSet(mychip)"
 
             evaluations.loc[len(evaluations)] = [exp_name, netlist_number, perm_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    # B FOR LARGER NETLISTS ORDER BY COMPLEXITY
+    ''' 
+    the function ChipSet.net_complexity(chip_name,netlist_number), called in the menu under 'Analyze net complexity' produced 
+    among others a dataframe that contains different parameters that describe net complexity.
+    Here we use use these parameters to sort larger netlists, and study which parameters are most influential regarding cost
+    '''
+    for netlist_number in range(3,10):
+        net_to_chip = [0,0,0,0,1,1,1,2,2,2]
+        filename = f"chip_{net_to_chip[netlist_number]}_netlist_{netlist_number}_complexity.csv"
+        print('netlist_number',netlist_number)
+
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+  
+        # Load the CSV file
+        load_path = os.path.join(project_dir, "results", "grid_occupation", filename)
+        df = pd.read_csv(load_path)
+        print(netlist)
+        df.info()
+        print(df[:5])
+
+        # Columns to sort by
+        sort_columns = ["manhattan_length", "rect_width", "rectangle_size", "aspect_ratio",
+            "gate_count_in_rect", "gate_density", "rect_net_occupancy", "number_crossing"]
+
+        for col in sort_columns:
+            print(f"\n=== Sorting by {col}  ===")
+
+            # Sort the df, create a list of sorted net_ids, and use it to reorder the original netlist
+            df_sorted_asc = df.sort_values(by=col, ascending=True)
+            sorted_net_ids = df_sorted_asc["net_id"].tolist()
+            asc_netlist = [netlist[i] for i in sorted_net_ids]
+
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip)"
+
+            exp_label = f"{exp_name}_sorted_asc_by_{col}"
+            evaluations.loc[len(evaluations)] = [exp_label, netlist_number, asc_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+            df_sorted_desc = df.sort_values(by=col, ascending=False)
+            sorted_net_ids = df_sorted_desc["net_id"].tolist()
+            desc_netlist = [netlist[i] for i in sorted_net_ids]
+
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSet(mychip)"
+
+            exp_label = f"{exp_name}_sorted_desc_by_{col}"
+            evaluations.loc[len(evaluations)] = [exp_label, netlist_number, desc_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
 
     evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
 
@@ -489,9 +661,32 @@ def run_evaluations(exp_name,results_dir):
     else:
         print(f"Only {most_nets} / {number_of_nets} nets implemented ({100 * most_nets} / {number_of_nets}%)")          
 
-    filename = f"{exp_name}_results__{ct}_{exp_name}"
-    evaluations.to_pickle(os.path.join(results_dir, filename+".pkl"))
-    evaluations.to_csv(os.path.join(results_dir, filename+".csv"), index=False)    
+    filename = f"{exp_name}_results_{ct}_{exp_name}.csv"
+    pickle_name = f"{exp_name}_results.pkl"
+    evaluations.to_pickle(os.path.join(results_dir, pickle_name))
+    evaluations.to_csv(os.path.join(results_dir, filename), index=False)    
+
+    if exp_name == 'AStarSet_Optimize_netlist_order':
+        # the code below creates files in results/gridpoint_occupation containing the netlists with cost-optimal order 
+
+        # Filter for pct_connected > 99 and sort by netlist_number, cost, and trial_time
+        filtered = evaluations[evaluations['pct_connected'] > 99]
+        filtered_sorted = filtered.sort_values(by=['netlist_number', 'cost', 'trial_time'])
+
+        # Get best row per netlist_number
+        best_per_netlist = (filtered_sorted.groupby('netlist_number', as_index=False).first())
+
+        # Build preferred_netlists with index = netlist_number (1-9)
+        preferred_netlists = [[]]
+        for _, row in best_per_netlist.iterrows():
+            preferred_netlists.append(row['netlist'])
+
+        # Save the result for later retrieval (preferred_netlists = pd.read_pickle('results/grid_occupation/preferred_netlists.pkl')))
+        os.makedirs('results/grid_occupation', exist_ok=True)
+        df_to_csv = pd.DataFrame({'netlist_number': list(range(len(preferred_netlists))),'netlist': preferred_netlists})
+        df_to_csv.to_csv("results/grid_occupation/preferred_netlists.csv", index=False)
+        with open('results/grid_occupation/preferred_netlists.pkl', 'wb') as f:
+            pickle.dump(preferred_netlists, f)
 
 def run_experiment():
     print("\n--- RUNNING EXPERIMENT ---")
@@ -564,7 +759,7 @@ def run_algorithm(algorithms,algorithm_name,netlist_number):
     ''' allows the user to adapt the parameters
     '''
     gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
-    on_chipset = ['AStarSet','AStarSetDirectional','AStarSetOccupation',
+    on_chipset = ['AStarSet','AStarSetDirectional','AStarSetOccupation', 'AStarSetConflictPrevention',
         'BFSSet', 'BFSSetLz', 'BFSSetLzDensity', 'BFSSetLzDensity', 'BFSSetLzPlus']
     if algorithm_name in on_chipset:
         print('Instance of ChipSet created')
