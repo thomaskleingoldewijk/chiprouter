@@ -52,7 +52,15 @@ class BFSSet:
         pass
 
     def run(self) -> bool:
-        """Route all nets in the chip using BFS."""
+        """
+        Route all nets in the chip using BFS.
+
+        Returns
+        -------
+        bool
+            True if all nets were successfully routed, False otherwise.
+        
+        """
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
@@ -68,7 +76,19 @@ class BFSSet:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
-        """Stores the edges of the new netline in occupied_edges"""
+        """
+        Stores the edges of the new netline in occupied_edges
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate of the netline (x, y, z).
+        end : tuple
+            Ending coordinate of the netline (x, y, z).
+        path : list of tuples
+            Full list of coordinates forming the routed path.
+        
+        """
         gateA_id = self.chip.gatedict_reversed[start]
         gateB_id = self.chip.gatedict_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
@@ -77,7 +97,24 @@ class BFSSet:
             self.chip.occupied_edges.add(Edge(b, a))
 
     def route(self, start: Coordinate, goal: Coordinate) -> Optional[List[Coordinate]]:
-        """Return shortest path between start and goal."""
+        """
+        Returns shortest path between start and goal.
+
+        Arguments
+        ---------
+        coord : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        path : list of tuples
+            List of coordinates forming the path from start to goal.
+        None
+            If no valid path is found.
+        
+        """
         queue: deque[Coordinate] = deque([start])
         parents: Dict[Coordinate, Optional[Coordinate]] = {start: None}
 
@@ -100,7 +137,22 @@ class BFSSet:
         return path
 
     def neighbours(self, coord: Coordinate, goal: Coordinate) -> List[Edge]:
-        """Generate all valid neighbouring edges from coord."""
+        """
+        Generate all valid neighbouring edges from coord.
+
+        Arguments
+        ---------
+        coord : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        neighbours : list of Edge instances 
+            list of all valid neighbouring edges
+    
+        """
         x, y, z = coord
         width, height, layers = self.chip.dimensions
         deltas = [
@@ -164,7 +216,20 @@ class BFSSetLz(BFSSet): # inherits the BFS algorithm
     #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
     # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
-        """Stores the edges of the new netline in occupied_edges"""
+        """
+        Stores the edges of the new netline in occupied_edges
+
+        Arguments
+        ---------
+        start : tuple
+            Starting landing zone coordinate (not the original gate).
+        end : tuple
+            Ending landing zone coordinate (not the original gate).
+        path : list of tuples
+            Path coordinates between start and end, excluding landing zone edges.
+
+        """
+
         gateA_id = self.chip.lz_info[start]['original_gateID']
         gateB_id = self.chip.lz_info[end]['original_gateID']
 
@@ -188,7 +253,15 @@ class BFSSetLz(BFSSet): # inherits the BFS algorithm
     
     # try it many times, because the landing zones are appointed at random to the gates 
     def run(self) -> bool:
-        """Route all nets in the chip using BFS."""
+        """
+        Route all nets in the chip using BFS.
+
+        Returns
+        -------
+        bool
+            True if all nets were successfully routed, False otherwise.
+        
+        """
         max_netlines_found = 0
         best_networks = None
         best_costs = None
@@ -341,7 +414,20 @@ class BFSSetLzPlus(BFSSetLz): # inherits the BFS landing zones algorithm
 
 
     def store_net(self, start, end, path):
-        """Override default storing of nets of BFS_lz, to handle combinations of edges, instead of only edge objects (single landing zones)."""
+        """
+        Override default storing of nets of BFS_lz, to handle combinations of edges, 
+        instead of only edge objects (single landing zones).
+
+        Arguments
+        ---------
+        start : tuple
+            Starting landing zone coordinate (not the original gate).
+        end : tuple
+            Ending landing zone coordinate (not the original gate).
+        path : list of tuples
+            Path coordinates between start and end, excluding landing zone edges.
+
+        """
         # dictionary with all the landing zone info 
         infoA = self.chip.lz_info[start]
         infoB = self.chip.lz_info[end]
