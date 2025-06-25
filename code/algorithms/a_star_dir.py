@@ -96,7 +96,7 @@ class A_Star_dir:
     def heuristic(self,coord: Coordinate, goal: Coordinate) -> int:
         """"Function to determine the heuristic for making the netline """
         # uses Manhattan distance not taking account of direction penalty to assure minimal cost
-        return self.manhattan_distance(current, goal)
+        return self.manhattan_distance(coord, goal)
 
     def manhattan_distance(self, a: Coordinate, b: Coordinate) -> int:
         return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])

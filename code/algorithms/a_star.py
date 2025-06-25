@@ -3,7 +3,8 @@ adapted from breath_first_search.py
 implements A star algorithm if directional_penalty=False
 included penalty calculation to allow for layer directionality and other adaptations later
 this has characteristics from the cost function but is used differently to influence the layer utilization
-and other decisions of the algorithm'''
+and other decisions of the algorithm
+'''
 
 import heapq
 from typing import Dict, List, Optional, Tuple

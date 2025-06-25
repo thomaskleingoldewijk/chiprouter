@@ -6,8 +6,6 @@ from code.classes.landingzonepreprocessor import *
 from code.classes.density import *
 Coordinate = Tuple[int, int, int]
 
-
-
 # -------------------------------------------
 # Regular BFS 
 # -------------------------------------------
@@ -209,9 +207,6 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         print(f"Cost: {self.chip.cost}")
 
         return True
-
-
-
 
 
 # -------------------------------------------
