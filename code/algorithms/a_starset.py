@@ -2,8 +2,11 @@
 File includes:
 - AStarSet: encodes A* algorithm, using sets to speed up.
 - StarSetDirectional(AStarSet): penalties for non-layer specific moves
-- AStarOccupation(AStarSet): penalties for busy global areas
-Note: penalties are used to steer the algorithm; This is not the same as cost.
+- AStarSetOccupation(AStarSet): penalties for busy global areas
+- AStarSetConflictPrevention: `AStarSet` variant that adds penalties based on iterative recalculation during 
+  wire spreading of global occupancy and local preference scores based on relative position to the end gate, 
+  regulated by alpha and beta parameters, respectively.
+  Note: penalties are used to steer the algorithm; This is not the same as cost.
 '''
 
 import heapq
@@ -21,6 +24,9 @@ class AStarSet:
     Variants are below: 
     - AStarSetDirectional: avoids movement in the non-preferential direction fo a layer to allows denser packing.
     - AStarOccupation: avoids areas that are expected to be overloaded.
+    - AStarSetConflictPrevention: `AStarSet` variant that adds penalties based on iterative recalculation during 
+        wire spreading of global occupancy and local preference scores based on relative position to the end gate, 
+        regulated by alpha and beta parameters, respectively.
 
     Major changes:
     - for the frequently used occupied_edges it works with a set rather than a list (O(n)--> O(1)). Consequently much faster.
@@ -28,6 +34,18 @@ class AStarSet:
     - gatelist in the previous version was a dictionary. For consistency the name was changed to gatedict. Same holds for gatedict_reversed.
        this needs correction if other classes/methods call this self.variable.
     - more annotations
+
+    A_star router for Chip where occupied_edges are encoded in a set.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    crossing_penalty : int
+        penalty for crossings
+
     '''
 
     def __init__(self, chip: ChipSet, crossing_penalty=300, **kwargs) -> None:
@@ -42,7 +60,14 @@ class AStarSet:
         self.conflict_prevention = False
 
     def run(self) -> bool:
-        """Route all nets in the chip using AStarSet."""
+        """
+        Route all nets in the chip using AStarSet.
+        
+        Returns
+        -------
+        bool
+            True if all netlines were successfully routed, False otherwise.
+        """
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
@@ -73,6 +98,19 @@ class AStarSet:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        """
+        Stores the edges of the new netline in occupied_edges
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate (x, y, z).
+        end : tuple
+            Target coordinate (x, y, z).
+        path : list of tuples
+            The full path between start and end as a list of coordinates (x, y, z).
+        """
+
         # update occupied edges with the new path
         gateA_id = self.chip.gatedict_reversed[start]
         gateB_id = self.chip.gatedict_reversed[end]
@@ -88,7 +126,23 @@ class AStarSet:
                 self.chip.net_occupancy[self.current_net_number, x, y, 1] = 1
 
     def route(self, start: Coordinate, goal: Coordinate) -> Optional[List[Coordinate]]:
-        """Return shortest path between start and goal."""
+        """
+        Return shortest path between start and goal.
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        path : list of tuples
+            Sequence of coordinates (x, y, z) forming the routed path if successful.
+        None
+            If no valid path was found.
+        """
         # Create a heapq for quickly identifying best score
         queue = []
         heapq.heappush(queue, (0, start))
@@ -127,11 +181,43 @@ class AStarSet:
         return path
 
     def heuristic(self,coord: Coordinate, goal: Coordinate) -> int:
+        """"
+        Function to determine the heuristic for making the netline
+
+        Arguments
+        ---------
+        coord : tuple
+            Current coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        Manhattan distance between coord and goal : int 
+            
+        """
         # uses Manhattan distance not taking account of direction penalty to assure minimal cost
         return abs(coord[0]-goal[0]) +  abs(coord[1]-goal[1]) +  abs(coord[2]-goal[2]) 
 
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        'returns movement cost between both coordinates'
+        """
+        returns movement cost between both coordinates
+
+        Arguments
+        ---------
+        current : tuple
+            Current coordinate (x, y, z).
+        neighbour : tuple
+            Neighbor coordinate being evaluated (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        penalty : int
+            Total movement cost including penalties
+
+        """
         penalty = 0
 
         # add penalty 300 if neighbour is in occupied edges list (indicates extra crossing)
@@ -155,7 +241,22 @@ class AStarSet:
         return penalty
 
     def neighbours(self, coord: Coordinate, goal: Coordinate) -> List[Edge]:
-        """Generate all valid neighbouring edges from coord."""
+        """
+        Generate all valid neighbouring edges from a given coordinate.
+
+        Arguments
+        ---------
+        coord : tuple
+            Current coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        neighbours : list of Edge instances 
+            List of Edge objects
+        
+        """        
         x, y, z = coord
         width, height, layers = self.chip.dimensions
         deltas = [
@@ -199,7 +300,24 @@ class AStarSetDirectional(AStarSet):
         self.directional_penalty = directional_penalty
  
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        'returns movement cost between both coordinates'
+        """
+        returns movement cost between both coordinates
+
+        Arguments
+        ---------
+        current : tuple
+            Current coordinate (x, y, z).
+        neighbour : tuple
+            Neighbor coordinate being evaluated (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        penalty : int
+            Total movement cost including penalties
+
+        """        
         penalty = 0
 
         # add penalty 300 if neighbour is in occupied edges list (indicates extra crossing)
@@ -239,7 +357,24 @@ class AStarSetOccupation(AStarSet):
         self.directional_penalty = directional_penalty
  
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        'returns movement cost between both coordinates'
+        """
+        returns movement cost between both coordinates
+
+        Arguments
+        ---------
+        current : tuple
+            Current coordinate (x, y, z).
+        neighbour : tuple
+            Neighbor coordinate being evaluated (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        penalty : int
+            Total movement cost including penalties
+
+        """        
         penalty = 0
 
         # add penalty 300 if neighbour is in occupied edges list (indicates extra crossing)
@@ -309,7 +444,24 @@ class AStarSetConflictPrevention(AStarSet):
         self.conflict_prevention = True
  
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        'returns movement cost between both coordinates'
+        """
+        returns movement cost between both coordinates
+
+        Arguments
+        ---------
+        current : tuple
+            Current coordinate (x, y, z).
+        neighbour : tuple
+            Neighbor coordinate being evaluated (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        penalty : int
+            Total movement cost including penalties
+
+        """        
         penalty = 0
 
         # add self.crossing penalty if neighbour is in occupied edges list (indicates extra crossing)

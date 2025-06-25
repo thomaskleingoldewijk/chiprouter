@@ -34,6 +34,7 @@ This directory contains all routing algorithms used in the project.  Each algori
 * **AStarSet** – Faster A* version that stores occupied edges in a set and works with the `ChipSet` class.
 * **AStarSetDirectional** – `AStarSet` with directional layer penalties.
 * **AStarSetOccupation** – `AStarSet` variant that adds penalties based on predicted global occupancy to spread wires.
+* **AStarSetConflictPrevention** – `AStarSet` variant that adds penalties based on iterative recalculation during wire spreading of global occupancy and local preference scores based on relative position to the end gate, regulated by alpha and beta parameters, respectively.
 
 ## Local optimisation
 
