@@ -213,8 +213,8 @@ def astarsetoccupation_finding_alpha():
     run_evaluations(exp_name,results_dir)
 
 def astarset_random_order_netlists():
-    ''' Runs Start on netlists randomly generated from the netlist.
-    Applies optimal directional_penalty and alpha.'''
+    ''' Runs Start on netlists randomly generated from the orignal netlist.
+    Applies optimal directional_penalty and alpha (From Compare_Variations).'''
     
     random.seed(42)
 
@@ -238,7 +238,7 @@ def astarset_random_order_netlists():
     os.makedirs(results_dir, exist_ok=True)
     print(f"Created results directory: {results_dir}")
 
-    for netlist_number in range(1,1000):
+    for netlist_number in range(1,10):
         print('netlist_number',netlist_number)
         gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
     
