@@ -72,9 +72,7 @@ Most of the other algorithms are variants on either one of these two main algori
 * __/data/gates&netlists:__ contains the input values for each chip in a folder
 
 ### Input values 
-For this project, we used three different chips, each organized into its own folder.
-
-Each chip folder contains the following files:
+For this project, we used three different chips, each organized into its own folder. Each chip folder contains the following files:
 * chip_size.csv: Defines the grid size of the chip.
 * Three versions of netlist.csv: Each file lists the netlines (connections) between the gates for that chip.
 * print.csv: Specifies the coordinates of the gates on the chip’s grid.
