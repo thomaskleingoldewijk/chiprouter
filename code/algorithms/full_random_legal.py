@@ -56,13 +56,19 @@ class full_random_legal():
         """
         Build a random legal path between two gate coordinates.
 
-        Args:
-            coordA (tuple): starting coordinate (x, y, z).
-            coordB (tuple): target coordinate (x, y, z).
+        Arguments
+        ---------
+        coordA : tuple
+            starting coordinate (x, y, z).
+        coordB : tuple
+            target coordinate (x, y, z).
 
-        Returns:
-            List[tuple]: sequence of coordinates from coordA to coordB, if found.
-            None: if no valid path is found within the step limit.
+        Returns
+        -------
+        coords : list of tuples
+            sequence of coordinates from coordA to coordB, if found.
+        None: 
+            if no valid path is found within the step limit.
         """
         coords = [coordA]
         n = 0
@@ -80,17 +86,22 @@ class full_random_legal():
         return coords
     
     def choose_neighbour(self, neighbours):
+        """Randomly picks a neighbour."""
         return random.choice(neighbours)
     
     def get_neighbours(self, coordA: Tuple[int, int, int]) -> List[Edge]:
         """
         Compute all legal next edges from a given coordinate.
 
-        Args:
-            coordA (tuple): current coordinate (x, y, z).
+        Arguments
+        ---------
+        coordA : tuple
+            current coordinate (x, y, z).
 
-        Returns:
-            List[Edge]: list of Edge objects representing valid moves.
+        Returns
+        -------
+        neighbours : list of Edge instances 
+            list of Edge objects representing valid moves.
         """
         x, y, z = coordA
         W, H, L = self.chip.dimensions

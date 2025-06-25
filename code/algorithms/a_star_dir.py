@@ -41,7 +41,14 @@ class A_Star_dir:
         self.crossing_penalty = crossing_penalty
 
     def run(self) -> bool:
-        """Route all nets in the chip using AStar."""
+        """
+        Route all nets in the chip using AStar.
+
+        Returns
+        -------
+        bool
+            True if all netlines were successfully routed, False otherwise.
+        """
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
@@ -56,7 +63,18 @@ class A_Star_dir:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
-        """Stores the edges of the new netline in occupied_edges"""
+        """
+        Stores the edges of the new netline in occupied_edges
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate (x, y, z).
+        end : tuple
+            Target coordinate (x, y, z).
+        path : list of tuples
+            The full path between start and end as a list of coordinates (x, y, z).
+        """
         gateA_id = self.chip.gatedict_reversed[start]
         gateB_id = self.chip.gatedict_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
@@ -64,7 +82,23 @@ class A_Star_dir:
             self.chip.occupied_edges.append(Edge(a, b))
 
     def route(self, start: Coordinate, goal: Coordinate) -> Optional[List[Coordinate]]:
-        """Return shortest path between start and goal."""
+        """
+        Return shortest path between start and goal.
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        path : list of tuples
+            Sequence of coordinates (x, y, z) forming the routed path if successful.
+        None
+            If no valid path was found.
+        """
         # Create a heapq for quickly identifying best score
         queue = []
         heapq.heappush(queue, (0, start))
@@ -103,15 +137,61 @@ class A_Star_dir:
         return path
 
     def heuristic(self,coord: Coordinate, goal: Coordinate) -> int:
-        """"Function to determine the heuristic for making the netline """
+        """"
+        Function to determine the heuristic for making the netline
+
+        Arguments
+        ---------
+        coord : tuple
+            Current coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        Manhattan distance between coord and goal : int 
+            
+        """
         # uses Manhattan distance not taking account of direction penalty to assure minimal cost
         return self.manhattan_distance(coord, goal)
 
     def manhattan_distance(self, a: Coordinate, b: Coordinate) -> int:
+        """
+        Compute the Manhattan distance between two coordinates.
+
+        Arguments
+        ---------
+        a : tuple
+            First coordinate (x, y, z).
+        b : tuple
+            Second coordinate (x, y, z).
+
+        Returns
+        -------
+        Manhattan distance : int
+
+        """
         return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
 
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        """returns movement cost between both coordinates"""
+        """
+        returns movement cost between both coordinates
+
+        Arguments
+        ---------
+        current : tuple
+            Current coordinate (x, y, z).
+        neighbour : tuple
+            Neighbor coordinate being evaluated (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        penalty : int
+            Total movement cost including penalties
+
+        """
         dx, dy, dz = neighbour[0] - current[0], neighbour[1] - current[1], neighbour[2] - current[2]
         penalty = 1
 
@@ -129,12 +209,25 @@ class A_Star_dir:
                     penalty += 300
                     break
 
-        # PLACEHOLDER here we can add code to avoid busy areas by introducing extra penalties.
-
         return penalty
 
     def neighbours(self, coord: Coordinate, goal: Coordinate) -> List[Edge]:
-        """Generate all valid neighbouring edges from coord."""
+        """
+        Generate all valid neighbouring edges from a given coordinate.
+
+        Arguments
+        ---------
+        coord : tuple
+            Current coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        neighbours : list of Edge instances 
+            List of Edge objects
+        
+        """
         x, y, z = coord
         width, height, layers = self.chip.dimensions
         deltas = [
