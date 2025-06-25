@@ -84,7 +84,7 @@ For this project we have used three different chips, these chips are all organiz
 * __/results/grid_occupation:__ contains the calculation about the occupancy for each chip-netlist combination 
 * __/results/final_results:__ contains the results of our final experiments   
 
-### Experiments
+### Final experiments
 
 To start an experiment use the following command:
 
