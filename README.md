@@ -4,10 +4,13 @@ Chips are found in electrical devices and consist of a silicon plate. On this pl
 A chip exists on a grid in manhattan style, with a base-layer and 7 layers of the same size on top of this base-layer. All the gates are located on the base-layer. 
 There are a few hard constraints that determine if a solution is valid and some soft constraints that calculate the cost of a chip. To make a valid chip, all gates in the netlist of a chip have to be connected. Another hard constraint is that collisions are not allowed, so only one netline can occupy an edge in the chip. Lastly, netlines cannot go through gates. While the soft constraints are allowed, we want to keep them as low as possible. So, we want to avoid crossings, netlines crossing eachother perpendicular, and make netlines as short as possible. 
 
-Costs
+__Costs__
 * one step costs 1 unit length of wire.
 * penalty per crossing 300, so crossing of 3 nets in a gridpoint costs 600
-* formula: 
+* formula: Cost = n + 300 * k 
+  - Cost = total costs
+  - n = number of unit length wires that are used
+  - k = number of crossings
 
 ## Getting Started
 
