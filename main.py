@@ -66,6 +66,7 @@ def main():
         'AStarSet_Ordering_larger_netlists' : astarset_ordering_larger_netlists,
         'AStarSetOccupation_Finding_alpha' : astarsetoccupation_finding_alpha,
         'AStarSet_Compare_Variations' : astarset_compare_variations,
+        'AStarSet_Random' : astarset_random_order_netlists,
         'Quit': lambda: exit()
     }
     while True:
@@ -211,9 +212,52 @@ def astarsetoccupation_finding_alpha():
 
     run_evaluations(exp_name,results_dir)
 
-# def astarset_random_order_netlists():
-    random.shuffle(self.chip.netlist)
-       
+def astarset_random_order_netlists():
+    ''' Runs Start on netlists randomly generated from the netlist.
+    Applies optimal directional_penalty and alpha.'''
+    
+    random.seed(42)
+
+    # Construct the list
+    evaluations = pd.DataFrame(columns=[
+        "exp_name",
+        "netlist_number", 
+        "netlist",
+        "chip_call", 
+        "algo_call", 
+        "cost", 
+        "crossings", 
+        "trial_time", 
+        "pct_connected", 
+        "networks_found"
+        ])
+    exp_name = 'AStarSet_Random'
+
+    project_dir  = os.path.dirname(os.path.abspath(__file__)) 
+    results_dir = os.path.join(project_dir, "results", "Experiments", exp_name)
+    os.makedirs(results_dir, exist_ok=True)
+    print(f"Created results directory: {results_dir}")
+
+    for netlist_number in range(1,1000):
+        print('netlist_number',netlist_number)
+        gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
+    
+        for i in range(1000):
+            if 1 % 50 == 0:
+                print('netlist:',netlist_number,'   iteration: ',i)
+            
+            shuffled_netlist = netlist.copy()
+            random.shuffle(shuffled_netlist)
+            
+            chip_call = f"ChipSet(dimensions, netlist, gatedict, netlist_number={netlist_number})"
+            algo_call = f"AStarSetOccupation(mychip, directional_penalty=0.5, alpha=1)"
+
+            evaluations.loc[len(evaluations)] = [exp_name, netlist_number, shuffled_netlist, chip_call, algo_call,0,0,0.0,0.0,0]
+
+    evaluations.to_pickle(os.path.join(results_dir, exp_name+".pkl"))
+
+    run_evaluations(exp_name,results_dir)
+
 def astarset_ordering_larger_netlists():
     ''' produces a dataframe feeding into def run_evaluations(exp_name,results_dir).
     The dataframe contains funtions calls together forming an experiment.
