@@ -2,9 +2,24 @@ from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
 from code.classes.edge import Edge
-from code.classes.landingzonepreprocessor import *
-from code.classes.density import *
+from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
+from code.classes.density import Density, NeighborhoodDensity
 Coordinate = Tuple[int, int, int]
+4
+"""
+BFS Routing variants for 3D Chip Grid
+
+This module implements several versions of the Breadth-First Search algorithm for routing
+net connections on a chip:
+
+- Basic BFS routing
+- BFS with landing zone preprocessing
+- BFS with density-based net prioritization
+- BFS with antennas (multi-edge landing extensions)
+- BFS with neighborhood density heuristics
+
+All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
+"""
 
 # -------------------------------------------
 # Regular BFS 
@@ -12,7 +27,13 @@ Coordinate = Tuple[int, int, int]
 
 
 class BreadthFirstSearch:
-    """Breadth-first router for Chip."""
+    """
+    Basic Breadth-First Search (BFS) router for a chip.
+    
+    Attributes:
+        chip (Chip): The chip to be routed.
+        name (str): Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip) -> None:
         self.chip = chip
@@ -38,6 +59,7 @@ class BreadthFirstSearch:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        """Stores the edges of the new netline in occupied_edges"""
         gateA_id = self.chip.gatelist_reversed[start]
         gateB_id = self.chip.gatelist_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
@@ -102,7 +124,14 @@ class BreadthFirstSearch:
 
 
 class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
-    """Adds landing zones heuristics, improving performance of BFS."""
+    """
+    BFS router with Landing Zone heuristic in preprocessing.
+    Assigns landing zones to gates and modifies the netlist accordingly to simplify routing.
+
+    Attributes:
+        chip (Chip): The chip to be routed.
+        name (str): Name of the algorithm.
+    """
     def __init__(self, chip: Chip):
         super().__init__(chip)
         self.name = "BFS_lz"
@@ -185,12 +214,6 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
                 best_networks = dict(self.chip.networks)
                 best_costs    = list(self.chip.cost)
 
-            ### ---------------------------------------------------
-            ### Need to search for the least costly option? Then change the code below. 
-            ### can be commented out later (if we want to search for the least costly option:)
-            ###
-            ###
-            ### ---------------------------------------------------
             if max_netlines_found > (len(self.chip.netlist) - 4):
                 print("We found all gates!")
                 print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}\n")
@@ -214,8 +237,15 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
 # -------------------------------------------
 
 
-class BFS_lz_density(BFS_lz):
-    """Landing zone preprocessing combined with net ordering based on density."""
+class BFS_lz_density(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with Landing zones preprocessing combined with net ordering based on density.
+    After assigning landing zones, it reorders the netlist to prioritize dense regions.
+
+    Attributes:
+        chip (Chip): The chip to be routed.
+        name (str): Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -236,8 +266,15 @@ class BFS_lz_density(BFS_lz):
 # -------------------------------------------
 
 
-class BFS_lz_neighbourhood(BFS_lz):
-    """Landing zone preprocessing combined with neighbourhood scoring."""
+class BFS_lz_neighbourhood(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with Landing zone preprocessing combined with neighbourhood scoring Heuristic.
+    Prioritizes nets based on how locally clustered their connections are.
+    
+    Attributes:
+        chip (Chip): The chip to be routed.
+        name (str): Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -261,6 +298,15 @@ class BFS_lz_neighbourhood(BFS_lz):
 
 
 class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with multi-edge antenna extensions on landing zones.
+    Enables gates to connect via longer landing lanes ("antennas"), useful for crowed areas in chips.
+
+    Attributes:
+        chip (Chip): The chip to be routed.
+        name (str): Name of the algorithm.
+    """
+
     def __init__(self, chip: Chip):
         super().__init__(chip)
         self.name = f"BFS_lz_plus"

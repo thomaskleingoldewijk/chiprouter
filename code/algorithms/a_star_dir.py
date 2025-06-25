@@ -21,6 +21,7 @@ import heapq
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
 from code.classes.edge import Edge
+Coordinate = Tuple[int, int, int]
 
 class A_Star_dir:
     """A_star router for Chip with directional layers"""
