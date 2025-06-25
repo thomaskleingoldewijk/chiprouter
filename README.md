@@ -48,6 +48,22 @@ To run the code with the default configuration, use the following command:
 python main.py
 ```
 
+## Algorithms 
+This codebase implements several algorithms to connect the gates on a chip. The most significant of these are listed below. For a full overview of the algorithms, please consult the README.md file in the 'algorithms' folder. 
+
+1. __Breadth First Search (BFS).__  BFS loops through the gate-couples in the netlist. Per gate-couple, it searches for the shortest path between start-gate and end-gate, in terms of the amount of nets laid between them. 
+
+2. __A*.__ A* (A-star) is a path-finding algorithm that, like BFS, explores possible routes from a start point to a goal, but it uses a “best guess” to guide its search. 
+
+3. __Hillclimber__. Hillclimber takes an existing routing and iteratively reroutes batches of nets using one of the other algorithms.  New routings are kept if they lower the total cost.  
+
+Most of the other algorithms are variants on either one of these two main algorithms. Several of the most prominent variations are: 
+1. Whether the algorithm uses a set or a list to check for whether edges are occupied. Set-based versions help speed up look-up time and hence overall running time. 
+2. Whether some nets are already laid in advance, before running the algorithm. A landing zone preprocessor can assign dedicated edges to start- and endgates that are 'reserved' for that specific connection. This can be one edge (as a 'landing zone'), or multiple (as an 'antenna'). 
+3. Whether the algorithm goes through the netlist in a specific order. Some algorithms first re-order the netlist by first laying the nets in the busiest areas (or based on some other heuristic), and saving the nets in the less busy areas for later. 
+
+
+
 ## Authors
 
 * Niek de Vries
