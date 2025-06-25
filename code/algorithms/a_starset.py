@@ -201,10 +201,11 @@ class AStarSetDirectional(AStarSet):
 class AStarSetOccupation(AStarSet):
     ''' initialize AStarOccupation as child of class AStar
     it implements a penalty based on the predicted occupancy of gridpoints'''
-    def __init__(self, chip: ChipSet, crossing_penalty=300, alpha=0.1, **kwargs) -> None:
+    def __init__(self, chip: ChipSet, crossing_penalty=300, directional_penalty=0, alpha=0.1, **kwargs) -> None:
         super().__init__(chip, crossing_penalty=crossing_penalty, **kwargs)
         self.name = "AStarSetOccupation"
         self.alpha = alpha
+        self.directional_penalty = directional_penalty
  
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
         'returns movement cost between both coordinates'
@@ -224,6 +225,13 @@ class AStarSetOccupation(AStarSet):
 
             # since in occupied_edges each edge is also entered in reverse, the penalty for crossing should be halved
             penalty = penalty // 2
+
+        # self.directional_penalty is added to the cost if moving in the non-layer direction
+        dx, dy = neighbour[0] - current[0], neighbour[1] - current[1]
+        if dx != 0 and current[2] % 2 == 0:
+            penalty += self.directional_penalty
+        if dy != 0 and current[2] % 2 ==1:
+            penalty += self.directional_penalty
 
         # add global_grid_penalty for grid_usage based on global_occupancy
         x, y, z = neighbour
