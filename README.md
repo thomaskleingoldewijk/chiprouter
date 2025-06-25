@@ -22,6 +22,7 @@ All Python scripts are located in the Code folder. The Data folder contains all 
 * __/code/algorithms:__ contains the code for the algorithms
 * __/code/classes:__ contains all the classes for this project
 * __/code/visualisation:__ contains the code for visulazation
+* __/code/work_docs:__ contains documents for internal use but can be disregared 
 * __/data:__ conatins all the input values for this project
 * __/results:__ contains all the results of our experiments 
 
@@ -58,7 +59,7 @@ Most of the other algorithms are variants on either one of these two main algori
 * __/results/Single_Runs:__ contains the results of single test runs 
 * __/results/grid_occupation:__ contains the calculation about the occupancy for each chip-netlist combination 
 * __/results/final_results:__ contains the results of our final experiments
-* __/results/experiments.md:__ lists all the experiments we have done    
+* __/results/experiments.md:__ lists all the final experiments we have done    
 
 ### Testing
 
