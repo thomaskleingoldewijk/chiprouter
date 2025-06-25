@@ -68,37 +68,17 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFSS
 
 Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_lz_HC(n)_2025-06-24_15-46-17
 
-### Experiment 8: Breath first search with antennas+ Hillclimber
+### Experiment 8: A* neighbourhood + Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
 * How many trials do you want to run: 10.000
-* Choose algorithm: BFS with Antennas
+* Choose algorithm: AStar neighbourhood
 * Do you want to optimize the result using hill climber: y
 
-Result path: 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStar_lz_neighbourhood_HC(y)_2025-06-24_16-41-49
 
-### Experiment 9: Breath first search with landing zones + Hillclimber
-#### path in terminal:
-* MAIN MENU: 1. Run Experiment
-* RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 10.000
-* Choose algorithm: BFS with Landing Zones
-* Do you want to optimize the result using hill climber: y
-
-Result path: 
-
-### Experiment 10: Breath first search shuffling
-#### path in terminal:
-* MAIN MENU: 1. Run Experiment
-* RUNNING EXPERIMENT: netlist_number 5
-* How many trials do you want to run: 1
-* Choose algorithm: BFS + shuffle=y
-* Do you want to optimize the result using hill climber: y
-
-Result path: 
-
-### Experiment 11: Breath first search with Density shuffling + Breath first search
+### Experiment 9: Breath first search with Density shuffling + Breath first search
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -108,7 +88,7 @@ Result path:
 
 Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_lz_density_HC(y)_2025-06-24_16-35-44
 
-### Experiment 12: A* shuffeling + Hillclimber
+### Experiment 10: A* shuffeling + Hillclimber
 #### path in terminal:
 * MAIN MENU: 1. Run Experiment
 * RUNNING EXPERIMENT: netlist_number 5
@@ -116,7 +96,6 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_
 * Choose algorithm: AstarSet + shuffle = y
 * Do you want to optimize the result using hill climber: y 
 
-Result path: 
-
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStarSet_HC(y)_2025-06-24_16-28-13
 
 

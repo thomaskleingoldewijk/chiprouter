@@ -1,10 +1,12 @@
 import os, sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import datetime
 import numpy as np
 import copy 
 import matplotlib.pyplot as plt
 import pandas as pd
 import time 
+import random 
 
 from visualization.visualization2 import ShowChip, CSVChipVisualizer
 from code.classes.chip import Chip 
@@ -20,7 +22,6 @@ from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
 from code.classes.chipset import ChipSet
 from code.export import output_check50
-
 
 class Experiment():
     """
