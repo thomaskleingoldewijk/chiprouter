@@ -95,11 +95,15 @@ class hill_climber:
         """ This function runs the algorithm. It selects a batch of netlines that has to removed and rerouted. 
         Then it decides to either keep the old chip with the old netlines, or change to the new chip.  
 
-        Returns: 
-        tuple: (Chip, List[Tuple[int, int]], List[int])
-            - self.chip: The updated chip after hill climbing
-            - self.netlist_order: The final order of the netlist
-            - self.cost_iterations: The cost at each iteration 
+        Returns
+        -------
+        tuple:
+            - chip : Chip
+                The updated chip instance with optimized routing.
+            - netlist_order : list of tuples
+                The final netlist order after optimization.
+            - cost_iterations : list of int
+                Total cost (length + intersections) at each iteration.
         """
         random_mutation = False 
 
@@ -176,7 +180,19 @@ class hill_climber:
         return self.chip, self.netlist_order, self.cost_iterations
 
     def select_random_batch(self, batchpercentage):
-        """ Returns a random batch of netlines according to the batchpercentage."""
+        """
+        Selects a random batch of netlines according to the batchpercentage.
+
+        Arguments
+        ---------
+        batchpercentage : float
+            Percentage of netlines to select randomly.
+
+        Returns
+        -------
+        net_ids : list of tuple
+            List of net_id (gateA, gateB) to be rerouted.
+        """
         found_netlist = []
 
         # Don't pick empty netlines 
@@ -190,7 +206,15 @@ class hill_climber:
         return net_ids
 
     def select_worst_nets(self):
-        """ Returns the batch of most expensive netlines according to the percentage."""
+        """ 
+        Selects the batch of most expensive netlines according to the percentage.
+
+        Returns
+        -------
+        net_ids : list of tuple
+            List of net_id (gateA, gateB) to be rerouted.
+        
+        """
         
         dict_cost = self.chip.get_cost_path() 
         sorted_dict_cost = sorted(dict_cost.items(), key=lambda x:x[1], reverse=True)
@@ -206,7 +230,13 @@ class hill_climber:
 
     def reroute_nets(self, net_ids): 
         """ Removes the given netlines, updates the occupied_edges to the netlines that 
-        are still left and reroutes the given netlines again"""
+        are still left and reroutes the given netlines again
+        
+        Arguments
+        ---------
+        net_ids : list of tuple
+            List of net_id (gateA, gateB) to be rerouted.
+        """
         
         for net_id in net_ids:
             self.remove_net(net_id)
@@ -215,15 +245,30 @@ class hill_climber:
             self.route_net(net_id)
 
     def remove_net(self, net_id):
-        """ Removes the given netline from the networks dictionary of the chip and 
-        replaces it with an empty list."""
+        """ 
+        Removes the given netline from the networks dictionary of the chip and 
+        replaces it with an empty list.
+        
+        Arguments
+        ---------
+        net_id : tuple
+            Tuple (gateA, gateB) of gates between netline.
+        """
         if net_id in self.chip.networks:
             self.chip.networks[net_id] = []
 
     def route_net(self, net_id):
-        """ Reroutes the netline of the given net_id using the algorithm specified in 
+        """ 
+        Reroutes the netline of the given net_id using the algorithm specified in 
         self.algorithm. After the new netline is drawn, it is also updated to the 
-        occupied_edges of the chip."""
+        occupied_edges of the chip.
+
+        Arguments
+        ---------
+        net_id : tuple
+            Tuple (gateA, gateB) of gates between netline.
+        
+        """
 
         start_gate, end_gate = net_id
         start_coord = self.chip.gatedict[start_gate]
@@ -256,8 +301,14 @@ class hill_climber:
                 self.chip.occupied_edges.append(edge_reversed)  
 
     def get_collisions(self):
-        """ Can check for every step in a netline if there is a collision 
-        happening.""" 
+        """ 
+        Can check for every step in a netline if there is a collision happening.
+
+        Returns
+        -------
+        collisions : int
+            Number of edge collisions found in current netlines.
+        """ 
         collisions = 0 
 
         for path in self.chip.networks.values(): 
@@ -273,11 +324,12 @@ class hill_climber:
 
     def plot_cost_vs_iterations(self, save_path=None):
         """
-        Plots the cost as a function of the iteration.
+        Plot cost over each iteration and optionally save the plot.
 
-        Args:
-            save_path (str, optional): If provided, saves the plot to this path.
-                                       Otherwise, displays the plot.
+        Arguments
+        ---------
+        save_path : str or None
+            If provided, the plot is saved to this file path. Otherwise, displays the plot.
         """
         plt.figure(figsize=(12, 7))
         plt.plot(self.cost_iterations, marker='.', linestyle='-', markersize=4)
