@@ -116,7 +116,7 @@ Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_BFS_
 * Choose algorithm: AstarSet + shuffle = y
 * Do you want to optimize the result using hill climber: y 
 
-Result path: 
+Result path: ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStarSet_HC(y)_2025-06-24_16-28-13
 
-
+ah2025z-connecting_the_dots/results/final_results/Exp_Netlist5_AStar_lz_neighbourhood_HC(y)_2025-06-24_16-41-49
 
