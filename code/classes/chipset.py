@@ -1,8 +1,13 @@
+"""Alternative chip implementation using sets for performance.
+
+Classes: 
+- ChipSet
+"""
+
 from typing import List, Dict, Tuple, Set
-import random 
 import numpy as np
 import pandas as pd
-import os, sys
+import os
 import matplotlib.pyplot as plt
 from math import comb
 import subprocess
@@ -13,7 +18,39 @@ Coordinate = Tuple[int, int, int]
 Edge = Tuple[Coordinate, Coordinate]
 
 class ChipSet: 
-    ''' A class representing a chip. This version of Chip uses sets instead of lists and is much faster'''
+    """Chip variant that stores edges as sets for performance.
+
+    Attributes
+    ----------
+    dimensions : tuple[int, int, int]
+        Width, height and layer count of the chip.
+    width : int
+        Shortcut to ``dimensions[0]``.
+    height : int
+        Shortcut to ``dimensions[1]``.
+    layers : int
+        Number of layers available for routing.
+    gatedict : dict[int, Coordinate]
+        Mapping of gate IDs to their coordinates.
+    gatedict_reversed : dict[Coordinate, int]
+        Reverse lookup from coordinates to gate IDs.
+    lz_info : dict
+        Landing zone information populated by preprocessors.
+    netlist : list[tuple[Coordinate, Coordinate]]
+        Netlist translated to coordinate pairs.
+    networks : dict
+        Routes laid on the chip keyed by connection.
+    net_occupancy : numpy.ndarray | None
+        Pre-computed occupancy per net if a netlist number is given.
+    global_occupancy : numpy.ndarray | None
+        Aggregated occupancy probabilities across all nets.
+    occupied_edges : set[Edge]
+        Edges currently used by routed nets.
+    non_occupied_edges : set[Edge]
+        Edges that are free to use.
+    cost : list
+        Running cost after each routed net.
+    """
 
     def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatedict: Dict[int, Coordinate], netlist_number=None):
         """
@@ -64,7 +101,12 @@ class ChipSet:
 
     def count_coordinate_occupancy(self):
         """
-        Returns a dictionary occupancy {key=coordinates(x,y,z) : value=number of times each coordinate is occupied}
+        Count how often each coordinate is occupied by routed nets.
+
+        Returns
+        -------
+        occupancy : dict
+            Keys are coordinate tuples (x, y, z), values are counts of occupancy.
         """
         occupancy = {}
         for route in self.networks.values():
@@ -73,9 +115,14 @@ class ChipSet:
         return occupancy
     
     def check_cost(self) -> int:
-        "Calculates the total cost of routing all nets in the netlist. "
-        "Use this method to check the cost after routing between two gates in the netlist."
-        "Use this to see when the routing algorithm is succesfull or not."
+        """
+        Calculate total routing cost including crossings.
+
+        Returns
+        -------
+        total_cost : int
+            Sum of path lengths plus 300 per crossing at non-gate points.
+        """
 
         total_cost = 0
         # Iterate through each network in the networks list
@@ -95,6 +142,14 @@ class ChipSet:
         return total_cost
 
     def get_cost_path(self):
+        """
+        Compute individual path cost for each routed net.
+
+        Returns
+        -------
+        dict_cost : dict
+            Mapping from gate ID pairs to their path cost.
+        """
         
         dict_cost = {}
 
@@ -138,6 +193,17 @@ class ChipSet:
         These variables will be used:
         -   to rank nets for complexity, more complex go first
         -   but will also be used for steering the A-star algorithm away from busy areas.
+
+        Arguments
+        ---------
+        chip_name : str
+            Name of the chip used for result files.
+        netlist_number : int
+            Identifier of the netlist for occupancy computations.
+
+        Returns
+        -------
+        None
         '''
             
         # create a dictionary with gate position
@@ -211,9 +277,44 @@ class ChipSet:
         return
 
     def global_weight(self, x: int, y: int, occupancy_type: int = 0) -> float:
+        """
+        Retrieve global occupancy probability at a grid point.
+
+        Arguments
+        ---------
+        x : int
+            X-coordinate of the grid point.
+        y : int
+            Y-coordinate of the grid point.
+        occupancy_type : int, optional
+            Index of occupancy layer (default is 0).
+
+        Returns
+        -------
+        float
+            Probability of occupancy at (x, y).
+        """
         return self.global_occupancy[x, y]
 
     def save_occupation_results(self,global_occupancy,chip,netlist_number,df):
+        """
+        Save occupancy DataFrame and numpy array, and generate heatmap.
+
+        Arguments
+        ---------
+        global_occupancy : array-like
+            Aggregated occupancy probabilities for the grid.
+        chip : str
+            Name of the chip for file naming.
+        netlist_number : int
+            Identifier of the netlist.
+        df : pandas.DataFrame
+            DataFrame containing complexity metrics for each net.
+
+        Returns
+        -------
+        None
+        """
         # Ensure directory exists
         folder = "results/grid_occupation"
         os.makedirs(folder, exist_ok=True)
@@ -241,9 +342,24 @@ class ChipSet:
         return
 
     def heatmap_global(self,global_occupancy, save_path_prefix=None, show_in_preview=False):
-        ''' you can set show_preview=False if you want to run on windows.
+        """
+        You can set show_preview=False if you want to run on windows.
         This function calculates the global heatmap for occupation probability
-        Note arr is transposed for proper x/y orientation when visualizing'''
+        Note arr is transposed for proper x/y orientation when visualizing
+
+        Arguments
+        ---------
+        global_occupancy : array-like
+            Probability grid for occupancy.
+        save_path_prefix : str, optional
+            File path prefix for saving the heatmap image.
+        show_in_preview : bool, optional
+            If True, attempt to open the image on macOS preview.
+
+        Returns
+        -------
+        None
+        """
         arr = np.array(global_occupancy).T
 
         # plot fig
@@ -279,7 +395,27 @@ class ChipSet:
         return
 
     def count_crossing_netlines(self, gatedict, netlist, current_net, start, end):
-        ''' counts the number of crossing netlines'''
+        """
+        Count how many other nets cross the specified segment.
+
+        Arguments
+        ---------
+        gatedict : dict
+            Mapping of gate IDs to coordinates.
+        netlist : list of tuple
+            List of gate-coordinate pairs for all nets.
+        current_net : int
+            Index of the net being checked.
+        start : tuple
+            Start coordinate (x, y) of the segment.
+        end : tuple
+            End coordinate (x, y) of the segment.
+
+        Returns
+        -------
+        number_crossing : int
+            Count of crossing segments.
+        """
         number_crossing = 0
         for i, (g1,g2) in enumerate(netlist):
             if i != current_net:
@@ -290,8 +426,21 @@ class ChipSet:
         return number_crossing
 
     def segments_intersect(self,p1,q1,p2,q2):
-        ''' returns True when segments p1-q1 and p2-q2 intersect using the orientation method 
-        (including collinearity)'''
+        """
+        Determine if two line segments intersect (including collinearity).
+
+        Arguments
+        ---------
+        p1, q1 : tuple
+            Endpoints of the first segment.
+        p2, q2 : tuple
+            Endpoints of the second segment.
+
+        Returns
+        -------
+        bool
+            True if the segments intersect, False otherwise.
+        """
         o1 = self.orientation(p1,q1,p2)    
         o2 = self.orientation(p1,q1,q2)    
         o3 = self.orientation(p2,q2,p1)    
@@ -308,28 +457,56 @@ class ChipSet:
         return False
 
     def orientation(self,p,q,r):
-        '''calculates orientation:
+        """"
+        calculates orientation:
         0 = collinear
         1 = clockwise
-        2 = counterclockwise'''
+        2 = counterclockwise
+        
+        Arguments
+        ---------
+        p, q, r : tuple
+            Three points to test.
+
+        Returns
+        -------
+        int
+            0 if collinear, 1 if clockwise, 2 if counterclockwise.
+        """
         val = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1])
         if val == 0:
             return 0
         return 1 if val > 0 else 2
 
     def on_segment(self,p,q,r):
-        '''Check if point q lies on segment pr (inclusive)'''
+        """Check if point q lies on segment pr (inclusive)
+        
+        Arguments
+        ---------
+        p, q, r : tuple
+            Points defining the segment and the test point.
+
+        Returns
+        -------
+        bool
+            True if q lies on the segment pr, False otherwise.
+        """
         return (min(p[0], r[0]) <= q[0] <= max(p[0], r[0]) and
                 min(p[1],r[1]) <= q[1] <= max(p[1],r[1]))
 
     def fill_net_occupancy(self,netlist_number):
-        ''' Starting from netlist_number fill the numpy array net_occupancy with probability of occupancy of a grid point.
+        """ Starting from netlist_number fill the numpy array net_occupancy with probability of occupancy of a grid point.
         
-        Parameter: 
-            netlist_number : number (1-9) of the netlist
+        Arguments
+        ---------
+        netlist_number : int
+            Netlist identifier for parsing input data.
 
-        Returns: numpy array 'net_occupancy' : 4D array of shape(num_net, X, Y, occupancy_type) of grid_points (NOT edges)
-        '''
+        Returns
+        -------
+        numpy.ndarray
+            4D array of shape (num_nets, X, Y, types) with occupancy probabilities.
+        """
         gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
         
         net_occupancy = np.zeros((len(netlist), dimensions[0], dimensions[1], 3))
@@ -345,13 +522,17 @@ class ChipSet:
     def fill_netlayer_occupancy(self,net_occupancy, net_id, x1,y1,x2,y2, occupancy_type=0):
         '''Fill the net_layer with the probabilities of occupancy of a gridpoint
 
-        Parameters:
-            net_occupancy   : 4D array of shape(num_net, X, Y, occupancy_type) : representing the grid_points (NOT edges)
-            net_id          : index of the net
-            x1,y1,x2,y2     : coordinates of start and end (= gates)
-            occupancy_type  : 0 = expected, 1 = actual 2 = constrained
+        Arguments
+        ---------
+        net_occupancy   : 4D array of shape(num_net, X, Y, occupancy_type) : representing the grid_points (NOT edges)
+        net_id          : index of the net
+        x1,y1,x2,y2     : coordinates of start and end (= gates)
+        occupancy_type  : 0 = expected, 1 = actual 2 = constrained}
 
-        returns net_occupancy with layer net_id filled with predicted occupancy probability
+        Returns
+        -------
+        net_occupancy
+            returns net_occupancy with layer net_id filled with predicted occupancy probability
         '''
         rect_occupancy, (x_start, x_end), (y_start, y_end) = self.get_directional_occupancy(x1,y1,x2,y2)
 
@@ -361,7 +542,24 @@ class ChipSet:
         return net_occupancy
 
     def get_directional_occupancy(self,x1,y1,x2,y2):
-        ''' use occupation_probability to get correctly oriented occupation matrix'''
+        ''' use occupation_probability to get correctly oriented occupation matrix
+        
+        Arguments
+        ---------
+        x1, y1 : int
+            Start gate coordinates.
+        x2, y2 : int
+            End gate coordinates.
+
+        Returns
+        -------
+        rect_occupancy : numpy.ndarray
+            2D occupancy probability matrix for the rectangle.
+        (int, int)
+            Min and max X indices of the rectangle.
+        (int, int)
+            Min and max Y indices of the rectangle.
+        '''
         # Now calculate the rectangle occupancy probability
         # accomplish x1 < x2 and y1 < y2
         x_start, x_end = sorted([x1, x2])
@@ -382,6 +580,16 @@ class ChipSet:
         ''' uses a combined lattice path and combinatorial approach to estimate the probability 
         that within a certain grid the grid nodes are occupied. Each value is the probability of occupation 
         by a random walk from one corner to the opposite corner.
+
+        Arguments
+        ---------
+        dx, dy : int
+            Width and height of the rectangular subgrid.
+
+        Returns
+        -------
+        list of list of float
+            Grid of occupation probabilities from one corner to the opposite.
         '''
         total_paths = comb(dx + dy,dx)
         grid = []

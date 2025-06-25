@@ -86,13 +86,18 @@ class CSVChipVisualizer:
 		
 		nets = []
 		# loop over the lines, skipping the first and last line
-		for i,line in enumerate(lines[1:], start=2):
+		for i, line in enumerate(lines[1:], start=2):
 			if line[:4].lower() == 'chip':
 				chip_info = line.strip().split(',')[0]
 				break
 
 			try:
-				_, coords_str =  line.strip().split('", "')
+				parts = line.strip().split('", "')
+				if len(parts) != 2:
+					parts = line.strip().split('","')
+				if len(parts) != 2:
+					raise ValueError("Unexpected format")
+				_, coords_str = parts
 				coords_str = coords_str.strip().rstrip('"').lstrip('"')
 				coord_list = ast.literal_eval(coords_str)
 				nets.append(coord_list)

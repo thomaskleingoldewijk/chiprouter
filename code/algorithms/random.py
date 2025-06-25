@@ -1,9 +1,36 @@
+"""
+Random router with directional fallback strategy
+
+Implements a basic random routing algorithm for connecting gates on a chip. 
+The router makes stepwise decisions based on random choices but includes a fallback
+system to handle blocked or invalid moves. It prefers to move in the x or y direction 
+towards the goal and uses z-layer movement when necessary.
+
+This algorithm avoids occupied edges and gates, but does not guarantee success 
+within a specified number of attempts.
+
+Class:
+- Random
+"""
+
 from typing import List, Dict, Tuple
 import random 
 from code.classes.chip import Chip 
 
 class Random:
-    "A class implementing a random algorithm on a Chip instance."
+    """
+    Random router for Chip with stepwise routing and fallback system.
+    The algorithm randomly selects directions to route each net, prioritizing 
+    Manhattan-aligned moves. If blocked, it attempts alternative directions or 
+    moves up/down layers. Paths are retried up to a maximum number of attempts.
+
+    Attributes
+    ----------
+    chip : Chip
+        The chip instance to be routed.
+    name : str
+        Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         self.chip = chip
@@ -18,6 +45,16 @@ class Random:
         Function that loops over al the netlines that have to be made. It applies the make_netline 
         function to make the line and saves the netline in the network list. Next, it calculates the 
         cost function after each new line that is made and append this cost to cost list. 
+
+        Arguments
+        ---------
+        max_attempts : int
+            Maximum number of routing retries allowed if not all netlines are found.
+
+        Returns
+        -------
+        bool :
+            True if all netlines were successfully routed within max_attempts, False otherwise.
         """
         # optional preprocessing 
         self.preprocessing()
@@ -75,6 +112,22 @@ class Random:
         untill the start position is the same as the end position. n is set by default, and decides 
         how many times we try to make this step, untill we find a step that is valid and not None. 
         Returns every step as a complete netline from start to end, with the coords of each step in a list. 
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate (x, y, z).
+        end : tuple
+            Target coordinate (x, y, z).
+        n : int
+            Maximum of retries allowed.
+
+        Returns
+        -------
+        list of tuples : 
+            List of coordinates (x, y, z) forming the routed netline.
+        None : 
+            If no valid path could be found within n retries.
         """
         # Sets an empy list to save all the steps as a list containing list with coords [x, y, z]
         netline = [start]
@@ -132,6 +185,20 @@ class Random:
         """
         This fucntion gets the correct direction the current_coord has to move in to go to the 
         end gate. Returns the direction. 
+
+        Arguments
+        ---------
+        current_coord : tuple
+            Current coordinate (x, y, z).
+        end : tuple
+            Target coordinate (x, y, z).
+        dimension : int
+            Axis index (0 for x, 1 for y, 2 for z).
+
+        Returns
+        -------
+        direction : int
+            Direction of movement: -1, 0, or 1.
         """
         if current_coord[dimension] < end[dimension]: 
             direction = 1 
@@ -143,6 +210,19 @@ class Random:
         return direction
 
     def is_within_bounds(self, coord):
+        """
+        Checks whether a coordinate is within the chip boundaries.
+
+        Arguments
+        ---------
+        coord : tuple
+            Coordinate to check (x, y, z).
+
+        Returns
+        -------
+        bool : 
+            True if the coordinate lies within Chip grid bounds, False otherwise.
+        """
         x, y, z = coord
         width, height, layers = self.chip.dimensions
         return 0 <= x < width and 0 <= y < height and 0 <= z < layers
@@ -151,6 +231,22 @@ class Random:
         """
         This function checks if the edge between the current_coord and step, is already ocuupied. 
         If not, it returns True, otherwise it returns False. 
+
+        Arguments
+        ---------
+        current_coord : tuple
+            Current position (x, y, z).
+        step : list
+            Next step to validate [x, y, z].
+        end : tuple
+            Target gate coordinate (x, y, z).
+        netline_edges : list of tuples
+            Already-used edges in the current netline to avoid re-use.
+
+        Returns
+        -------
+        bool : 
+            True if the step is valid, False otherwise.
         """
 
         step_tuple = (current_coord, tuple(step))
@@ -172,7 +268,23 @@ class Random:
         has to move down to the gate. if this is not the case, it will try to make a step in 
         the x or y dimension, if that is not posible it tries to move up in the z dimension. 
         if no there is no possible step in all of the 3 dimensions, the function will return step = None 
-        Otherwise it returns the coords of the next step in a list of coords [x, y, z].  
+        Otherwise it returns the coords of the next step in a list of coords [x, y, z]. 
+        
+        Arguments
+        ---------
+        current_coord : tuple
+            Current position (x, y, z).
+        end : tuple
+            Target gate coordinate (x, y, z).
+        netline_edges : list of tuples
+            Already-used edges in the current netline to avoid re-use.
+
+        Returns
+        -------
+        step : list
+            Next coordinate as [x, y, z] if a valid step is found.
+        None
+            If no valid step can be made.
         """
     
         step = None

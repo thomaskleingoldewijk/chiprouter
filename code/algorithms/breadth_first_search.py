@@ -1,12 +1,25 @@
+"""
+BFS routing variants for Chip grid
+
+This module implements several versions of the Breadth-First Search algorithm for routing
+net connections on a chip.
+All algorithms operate on a Chip instance and aim to route all gates with minimal interference.
+
+Classes:
+- BreadthFirstSearch
+- BFS_lz
+- BFS_lz_density
+- BFS_lz_neighbourhood
+- BFS_lz_plus
+"""
+
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
 from code.classes.edge import Edge
-from code.classes.landingzonepreprocessor import *
-from code.classes.density import *
+from code.classes.landingzonepreprocessor import LandingZonePreprocessor, LandingZonePreprocessor_Plus
+from code.classes.density import Density, NeighborhoodDensity
 Coordinate = Tuple[int, int, int]
-
-
 
 # -------------------------------------------
 # Regular BFS 
@@ -14,7 +27,16 @@ Coordinate = Tuple[int, int, int]
 
 
 class BreadthFirstSearch:
-    """Breadth-first router for Chip."""
+    """
+    Basic Breadth-First Search (BFS) router for a chip.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip) -> None:
         self.chip = chip
@@ -25,7 +47,15 @@ class BreadthFirstSearch:
         pass
 
     def run(self) -> bool:
-        """Route all nets in the chip using BFS."""
+        """
+        Route all nets in the chip using BFS.
+
+        Returns
+        -------
+        bool
+            True if all nets were successfully routed, False otherwise.
+        
+        """
         self.chip.networks.clear()
         self.chip.cost.clear()
         self.chip.occupied_edges.clear()
@@ -40,6 +70,19 @@ class BreadthFirstSearch:
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        """
+        Stores the edges of the new netline in occupied_edges
+
+        Arguments
+        ---------
+        start : tuple
+            Starting coordinate of the netline (x, y, z).
+        end : tuple
+            Ending coordinate of the netline (x, y, z).
+        path : list of tuples
+            Full list of coordinates forming the routed path.
+        
+        """
         gateA_id = self.chip.gatelist_reversed[start]
         gateB_id = self.chip.gatelist_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
@@ -47,7 +90,24 @@ class BreadthFirstSearch:
             self.chip.occupied_edges.append(Edge(a, b))
 
     def route(self, start: Coordinate, goal: Coordinate) -> Optional[List[Coordinate]]:
-        """Return shortest path between start and goal."""
+        """
+        Return shortest path between start and goal.
+
+        Arguments
+        ---------
+        coord : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        path : list of tuples
+            List of coordinates forming the path from start to goal.
+        None
+            If no valid path is found.
+        
+        """
         queue: deque[Coordinate] = deque([start])
         parents: Dict[Coordinate, Optional[Coordinate]] = {start: None}
 
@@ -70,7 +130,22 @@ class BreadthFirstSearch:
         return path
 
     def neighbours(self, coord: Coordinate, goal: Coordinate) -> List[Edge]:
-        """Generate all valid neighbouring edges from coord."""
+        """
+        Generate all valid neighbouring edges from coord.
+
+        Arguments
+        ---------
+        coord : tuple
+            Starting coordinate (x, y, z).
+        goal : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        neighbours : list of Edge instances 
+            list of all valid neighbouring edges
+    
+        """
         x, y, z = coord
         width, height, layers = self.chip.dimensions
         deltas = [
@@ -104,7 +179,17 @@ class BreadthFirstSearch:
 
 
 class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
-    """Adds landing zones heuristics, improving performance of BFS."""
+    """
+    BFS router with Landing Zone heuristic in preprocessing.
+    Assigns landing zones to gates and modifies the netlist accordingly to simplify routing.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
     def __init__(self, chip: Chip):
         super().__init__(chip)
         self.name = "BFS_lz"
@@ -118,9 +203,22 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         new_nl = pre.assign_landing_zones()
         self.chip.netlist = new_nl
 
-    #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
-    # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        """
+        Stores the edges of the new netline in occupied_edges.
+        This function needs to be manually overriden, since algorithms, by default, store the networks in a networks dictionary with gate id's as keys and 
+        coordinate paths as values. However, with preprocessing, we want to acquire the gate ID's based on the coordinates, so we need to apply a reversed logic. 
+
+        Arguments
+        ---------
+        start : tuple
+            Starting landing zone coordinate (not the original gate).
+        end : tuple
+            Ending landing zone coordinate (not the original gate).
+        path : list of tuples
+            Path coordinates between start and end, excluding landing zone edges.
+
+        """
         gateA_id = self.chip.lz_info[start]['original_gateID']
         gateB_id = self.chip.lz_info[end]['original_gateID']
 
@@ -143,7 +241,15 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
     
     # try it many times, because the landing zones are appointed at random to the gates 
     def run(self) -> bool:
-        """Route all nets in the chip using BFS."""
+        """
+        Route all nets in the chip using BFS.
+
+        Returns
+        -------
+        bool
+            True if a valid routing was found, False if no completely valid routing was found.
+        
+        """
         max_netlines_found = 0
         best_networks = None
         best_costs = None
@@ -187,12 +293,6 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
                 best_networks = dict(self.chip.networks)
                 best_costs    = list(self.chip.cost)
 
-            ### ---------------------------------------------------
-            ### Need to search for the least costly option? Then change the code below. 
-            ### can be commented out later (if we want to search for the least costly option:)
-            ###
-            ###
-            ### ---------------------------------------------------
             if max_netlines_found > (len(self.chip.netlist) - 4):
                 print("We found all gates!")
                 print(f"The amount of netlines found is {len(self.chip.networks)} of the total of {len(self.chip.netlist)}\n")
@@ -211,16 +311,23 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         return True
 
 
-
-
-
 # -------------------------------------------
 # BFS with Landing Zones + Density heuristic
 # -------------------------------------------
 
 
-class BFS_lz_density(BFS_lz):
-    """Landing zone preprocessing combined with net ordering based on density."""
+class BFS_lz_density(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with Landing zones preprocessing combined with net ordering based on density.
+    After assigning landing zones, it reorders the netlist to prioritize dense regions.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -241,8 +348,18 @@ class BFS_lz_density(BFS_lz):
 # -------------------------------------------
 
 
-class BFS_lz_neighbourhood(BFS_lz):
-    """Landing zone preprocessing combined with neighbourhood scoring."""
+class BFS_lz_neighbourhood(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with Landing zone preprocessing combined with neighbourhood scoring Heuristic.
+    Prioritizes nets based on how locally clustered their connections are.
+    
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
 
     def __init__(self, chip: Chip):
         super().__init__(chip)
@@ -266,6 +383,18 @@ class BFS_lz_neighbourhood(BFS_lz):
 
 
 class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
+    """
+    BFS router with multi-edge antenna extensions on landing zones.
+    Enables gates to connect via longer landing lanes ("antennas"), useful for crowed areas in chips.
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
+    """
+
     def __init__(self, chip: Chip):
         super().__init__(chip)
         self.name = f"BFS_lz_plus"
@@ -282,7 +411,19 @@ class BFS_lz_plus(BFS_lz): # inherits the BFS landing zones algorithm
 
 
     def store_net(self, start, end, path):
-        """Override default storing of nets of BFS_lz, to handle combinations of edges, instead of only edge objects (single landing zones)."""
+        """
+        Override default storing of nets of BFS_lz, to handle combinations of edges, 
+        instead of only edge objects (single landing zones).
+
+        Arguments
+        ---------
+        start : tuple
+            Starting landing zone coordinate (not the original gate).
+        end : tuple
+            Ending landing zone coordinate (not the original gate).
+        path : list of tuples
+            Path coordinates between start and end, excluding landing zone edges.
+        """
         # dictionary with all the landing zone info 
         infoA = self.chip.lz_info[start]
         infoB = self.chip.lz_info[end]

@@ -1,32 +1,58 @@
-import os, sys
+"""Framework for running routing algorithms repeatedly and logging results.
+
+Classes
+-------
+Experiment
+    Running an entire experiment and saving the results properly. 
+"""
+
+
+import os
+import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import datetime
-import numpy as np
-import copy 
-import matplotlib.pyplot as plt
+import copy
 import pandas as pd
-import time 
-import random 
+import time
+import random
 
-from visualization.visualization2 import ShowChip, CSVChipVisualizer
-from code.classes.chip import Chip 
-from code.classes.chipparser import ChipParser
-from code.algorithms.random import Random
-from code.algorithms.full_random_illegal import full_random_illegal
-from code.algorithms.full_random_legal import full_random_legal
-from code.algorithms.random_within_manhattan import random_within_manhattan
-from code.algorithms.breadth_first_set_search import *
-from code.algorithms.breadth_first_search import *
-from code.algorithms.a_star import *
+from code.classes.chip import Chip
+from code.algorithms.a_star import AStar
 from code.algorithms.hill_climber import hill_climber
-from code.classes.density import Density
 from code.classes.chipset import ChipSet
-from code.export import output_check50
+from code.Export import output_check50
 
 class Experiment():
-    """
-    A class to set up and run chip routing experiments, handle data logging,
-    and optionally apply optimization algorithms like Hill Climber.
+    """Run routing experiments and optionally optimize results.
+
+    Attributes
+    ----------
+    netlist_number : int
+        Identifier for the chosen netlist.
+    dimensions : tuple[int, int, int]
+        Size of the chip grid.
+    netlist : list[tuple[int, int]]
+        Connections that must be routed.
+    gatedict : dict[int, tuple[int, int, int]]
+        Mapping of gate IDs to their coordinates.
+    algorithm_class : type
+        Routing algorithm class to instantiate.
+    shuffle_netlist : str
+        ``"y"`` if the netlist order should be randomized per trial.
+    algo_name : str
+        Human readable name of the routing algorithm.
+    hillclimb : str
+        ``"y"`` if hill climbing optimization should be executed.
+    trials : int
+        Number of trials to run.
+    hillclimb_info : dict
+        Extra information gathered from hill climber optimization.
+    experiment_folder_name : str
+        Name of the results directory for this experiment.
+    results_path : str
+        Absolute path to ``experiment_folder_name`` on disk.
+    df : pandas.DataFrame
+        DataFrame containing metrics for every trial.
     """
     def __init__(self,
                  netlist_number,
@@ -39,15 +65,6 @@ class Experiment():
                  shuffle_netlist='n'):
         """
         Initializes the Experiment object.
-
-        Args:
-            netlist_number (int): The identifier for the netlist being used.
-            dimensions (tuple): The dimensions of the chip grid.
-            netlist (list): The list of connections to be routed.
-            gatedict (dict): A dictionary mapping gate IDs to their coordinates.
-            algorithm_class (class): The routing algorithm class to be used.
-            trials (int): The number of times to run the algorithm.
-            hillclimb (str): 'y' or 'n' to indicate if hill climber optimization should be run.
         """
         # Store experiment details from the init
         self.netlist_number = netlist_number
@@ -92,7 +109,27 @@ class Experiment():
 
     def run(self):
         """
-        Runs the experiment for the specified number of trials (which were saved already).
+        Execute the full set of routing trials and collect results.
+
+        This method runs the chosen routing algorithm on copies of the chip
+        for the configured number of trials, optionally shuffling the netlist
+        each time. It records cost, crossings, runtime, and connectivity for
+        each trial, identifies the best result, and—if enabled—runs a
+        hill-climber optimization on that best chip. Finally it writes out
+        all metrics and returns them.
+
+        Returns
+        -------
+        self.df : pandas.DataFrame
+            A DataFrame with one row per trial (plus an optional hill-climber
+            summary), containing columns:
+            
+            - cost: total routing cost  
+            - crossings: number of edge crossings  
+            - time: trial runtime in seconds  
+            - connected_nets: count of successfully routed nets  
+            - pct_connected: percentage of nets routed  
+            - algorithm: name of the algorithm used  
         """
         best_chip = None
         # Initialize with worst-case scenario: 0 nets connected, infinite cost

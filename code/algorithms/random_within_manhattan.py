@@ -1,3 +1,15 @@
+"""
+Random Manhattan style router
+
+Random routing algorithm that uses Manhattan-aligned directions when connecting 
+two gates on a chip. Movement is prioritized toward the axis-aligned path from 
+start (coordA) to end (coordB), by randomly selecting neighbors that follow the correct direction.
+
+Class:
+- random_within_manhattan
+"""
+
+
 from typing import List, Tuple
 import random
 from code.classes.chip import Chip
@@ -7,11 +19,18 @@ class random_within_manhattan:
     """
     Random routing algorithm that prioritizes Manhattan-aligned directions 
     when connecting two gates on a chip.
+    At each routing step, this algorithm prefers moves that follow the axis-aligned
+    direction toward the end coordinate (coordB). If no such move is available, 
+    it falls back to any valid neighboring edge. 
+
+    Attributes
+    ----------
+    chip : Chip 
+        The chip to be routed.
+    name : str 
+        Name of the algorithm.
     """
     def __init__(self, chip: Chip):
-        """
-        Initialize the algorithm with a chip instance.
-        """
         self.chip = chip
         self.name = "random_manhattan"
     
@@ -31,6 +50,21 @@ class random_within_manhattan:
         """
         Constructs a netline (path) between coordA and coordB using a random walk 
         that prefers Manhattan directions 90% of the time.
+
+        Arguments
+        ---------
+        coordA : tuple
+            Starting coordinate (x, y, z).
+        coordB : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        coords : list of tuples
+            List of coordinates forming the netline if successful 
+            
+        None :
+            if no path found.
         """
         coords = [coordA]
         n = 0
@@ -56,6 +90,18 @@ class random_within_manhattan:
         """
         Computes the Manhattan direction vector between two coordinates, 
         normalized to -1, 0, or 1 on each axis.
+
+        Arguments
+        ---------
+        coordA : tuple
+            Starting coordinate (x, y, z).
+        coordB : tuple
+            Target coordinate (x, y, z).  
+
+        Returns
+        -------
+        direction : tuple
+            direction to move on.
         """
         xa, ya, za = coordA
         xb, yb, zb = coordB 
@@ -75,6 +121,20 @@ class random_within_manhattan:
         Returns two lists of valid neighboring edges:
         - preferred_edges: aligned with direction toward target
         - fallback_edges: all other directions
+
+        Arguments
+        ---------
+        coordA : tuple
+            Current coordinate (x, y, z).
+        coordB : tuple
+            Target coordinate (x, y, z).
+
+        Returns
+        -------
+        preferred_edges : list of Edge instances
+            List of valid edges in the direction of coordB.
+        fallback_edges : list of Edge instances
+            List of other valid neighboring edges.
         """
         x, y, z = coordA
         W, H, L = self.chip.dimensions

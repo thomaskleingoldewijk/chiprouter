@@ -126,6 +126,38 @@ het aantal crossings moet die ook meenemen
 - presentatie maken 
 - niek moet nog parameters optimaliseren 
 
+overige experimenten: 
+### Experiment 8: Breath first search with antennas+ Hillclimber
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: BFS with Antennas
+* Do you want to optimize the result using hill climber: y
+
+Result path: 
+
+### Experiment 9: Breath first search with landing zones + Hillclimber
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 10.000
+* Choose algorithm: BFS with Landing Zones
+* Do you want to optimize the result using hill climber: y
+
+Result path: 
+
+### Experiment 10: Breath first search shuffling
+#### path in terminal:
+* MAIN MENU: 1. Run Experiment
+* RUNNING EXPERIMENT: netlist_number 5
+* How many trials do you want to run: 1
+* Choose algorithm: BFS + shuffle=y
+* Do you want to optimize the result using hill climber: y
+
+Result path: 
+
+
 
 
 
