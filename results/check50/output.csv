@@ -1,3 +1,0 @@
-,cost,crossings,time,connected_nets,pct_connected,algorithm
-0,25210,83,3.9156,18,45.0,BFS_lz_density
-1,25210,83,2.2793,18,45.0,Hill Climber
