@@ -1,3 +1,12 @@
+"""Framework for running routing algorithms repeatedly and logging results.
+
+Classes
+-------
+Experiment
+    Running an entire experiment and saving the results properly. 
+"""
+
+
 import os, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import datetime
@@ -110,7 +119,27 @@ class Experiment():
 
     def run(self):
         """
-        Runs the experiment for the specified number of trials (which were saved already).
+        Execute the full set of routing trials and collect results.
+
+        This method runs the chosen routing algorithm on copies of the chip
+        for the configured number of trials, optionally shuffling the netlist
+        each time. It records cost, crossings, runtime, and connectivity for
+        each trial, identifies the best result, and—if enabled—runs a
+        hill-climber optimization on that best chip. Finally it writes out
+        all metrics and returns them.
+
+        Returns
+        -------
+        self.df : pandas.DataFrame
+            A DataFrame with one row per trial (plus an optional hill-climber
+            summary), containing columns:
+            
+            - cost: total routing cost  
+            - crossings: number of edge crossings  
+            - time: trial runtime in seconds  
+            - connected_nets: count of successfully routed nets  
+            - pct_connected: percentage of nets routed  
+            - algorithm: name of the algorithm used  
         """
         best_chip = None
         # Initialize with worst-case scenario: 0 nets connected, infinite cost

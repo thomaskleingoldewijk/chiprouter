@@ -1,3 +1,13 @@
+"""Preprocessing utilities for assigning landing zones to nets.
+
+Classes
+-------
+LandingZonePreprocessor
+    Processing normal landing zones. 
+LandingZonePreprocessorPlus
+    Able to handle series of edges (antennas).
+"""
+
 from typing import List, Tuple, Dict, Set
 import random
 from code.classes.chip import Chip
@@ -26,8 +36,12 @@ class LandingZonePreprocessor():
 
     def count_connections(self) -> Dict[Tuple[int, int, int], int]:
         """
-        Count total number of netlist connections per gate (incoming + outgoing).
-        Returns a dictionary mapping gate coordinates to connection counts.
+        Count total number of netlist connections per gate.
+
+        Returns
+        -------
+        number_of_connections : dict
+            Mapping from gate coordinate (x, y, z) to its connection count.
         """
         self.number_of_connections: Dict[Tuple[int, int, int], int] = {}
 
@@ -43,8 +57,16 @@ class LandingZonePreprocessor():
 
     def count_available_edges(self) -> Dict[Tuple[int, int, int], Dict[str, object]]:
         """
-        Count all free (non-gate) adjacent edges per gate.
-        Returns a dictionary mapping each gate coordinate to its available neighbor edges.
+        Count all free adjacent edges for each gate.
+
+        Returns
+        -------
+        lz_info : dict
+            Mapping from gate coordinate to a dict with keys:
+            - 'coordinates': set of Edge objects
+            - 'count': number of available edges
+            - 'shared_neighbours_count', 'shared_neighbours_coords',
+              'original_gateID', 'assigned_lane'
         """
         W, H, L = self.chip.dimensions
 
@@ -81,7 +103,14 @@ class LandingZonePreprocessor():
         return lz_info
 
     def choose_landing_zones(self):
-        """Pick a unique landing zone edge for every connection."""
+        """
+        Pick a unique landing zone edge pair for each net.
+
+        Returns
+        -------
+        connection_lanes : dict
+            Mapping from (coordA, coordB) net to (landing_edge_A, landing_edge_B).
+        """
 
         # keep track of which edges have already been claimed per gate
         reserved: Dict[Tuple[int, int, int], Set[Edge]] = {
@@ -111,7 +140,14 @@ class LandingZonePreprocessor():
 
     
     def assign_landing_zones(self):
-        """Assign the landing zones chosen for each connection."""
+        """
+        Assign the chosen landing zones and update the chip netlist.
+
+        Returns
+        -------
+        new_netlist : list of tuple
+            Updated netlist of landing-zone-coordinates pairs.
+        """
 
         self.chip.lzcoord_to_lane: Dict[Tuple[int, int, int], Edge] = {}
 
@@ -175,8 +211,12 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
 
     def count_available_edges(self) -> Dict[Tuple[int, int, int], Dict[str, object]]:
         """
-        Count all free (non-gate) adjacent edges per gate.
-        Returns a dictionary mapping each gate coordinate to its available neighbor edges.
+        Count all antenna-based landing zones per gate.
+
+        Returns
+        -------
+        lz_info : dict
+            Mapping from gate coordinate to antenna sets and metadata.
         """
         W, H, L = self.chip.dimensions
 
@@ -232,7 +272,14 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
         return lz_info
 
     def assign_landing_zones(self):
-        """Actually assign the landing zones to each gate."""
+        """
+        Assign antenna landing zones and update netlist to final endpoints.
+
+        Returns
+        -------
+        new_netlist : list of tuple
+            Updated netlist of final landing-zone coordinates.
+        """
 
         self.chip.lzcoord_to_lane: Dict[Tuple[int, int, int], Tuple[Edge]] = {}
 

@@ -1,3 +1,9 @@
+"""Data structures representing a single routable chip.
+
+Classes: 
+- Chip
+"""
+
 from typing import List, Dict, Tuple
 import random 
 
@@ -80,6 +86,13 @@ class Chip:
 
 
     def count_coordinate_occupancy(self):
+        """
+        Determine coordnate occupancy.
+
+        Returns
+        ----------
+        occupancy : dict
+            Return a mapping of grid coordinates to occupation counts."""
         occupancy = {}
         for route in self.networks.values():
             for coord in route:
@@ -90,9 +103,13 @@ class Chip:
         return occupancy
     
     def check_cost(self) -> int:
-        "Calculates the total cost of routing all nets in the netlist. "
-        "Use this method to check the cost after routing between two gates in the netlist."
-        "Use this to see when the routing algorithm is succesfull or not."
+        """Calculate the total routing cost of the chip.
+
+        Returns
+        -------
+        total_cost : int
+            Total cost including crossing penalties.
+        """
 
         total_cost = 0
         # Iterate through each network in the networks list
@@ -112,7 +129,14 @@ class Chip:
         return total_cost
 
     def get_cost_path(self):
-        
+        """Return cost per routed net.
+
+        Returns
+        -------
+        dict_cost : Dict[int, int]
+            Mapping of connection ID to its individual cost.
+        """
+
         dict_cost = {}
 
         for gate_id, path in self.networks.items():

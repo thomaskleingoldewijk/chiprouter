@@ -1,4 +1,10 @@
-"""Helper functions for reading chip configuration CSV files."""
+"""Utilities for reading chip data from CSV files.
+
+Classes
+-------
+ChipParser
+    Provides static methods for parsing gate locations, netlists and dimensions.
+"""
 
 from typing import Dict, List, Tuple
 import csv
@@ -25,7 +31,7 @@ class ChipParser:
 
         Returns
         -------
-        Dict[int, Coordinate]
+        gates : Dict[int, Coordinate]
             Mapping of gate IDs to ``(x, y, z)`` coordinates. ``z`` is set to ``0``.
         """
 
@@ -55,7 +61,7 @@ class ChipParser:
 
         Returns
         -------
-        List[Tuple[int, int]]
+        netlist : List[Tuple[int, int]]
             List of ``(gate_a, gate_b)`` tuples describing all connections.
         """
 
@@ -83,7 +89,7 @@ class ChipParser:
 
         Returns
         -------
-        Tuple[int, int, int]
+        (x_dim, y_dim, z_dim) : Tuple[int, int, int]
             ``(width, height, layers)`` size of the chip. ``layers`` is fixed to ``8``.
         """
 
@@ -108,8 +114,14 @@ class ChipParser:
 
         Returns
         -------
-        Tuple[Dict[int, Coordinate], List[Tuple[int, int]], Tuple[int, int, int], str]
-            Gates dictionary, netlist, dimensions and chip name.
+        gatedict : Tuple[Dict[int, Coordinate], 
+            Gates dictionary,  and chip name.
+        netlist : List[Tuple[int, int]]
+            netlist
+        dimensions : Tuple[int, int, int], str]
+            dimensions of the chip
+        chip : string
+            chip name 
         """
         
         chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']

@@ -57,6 +57,7 @@ class Box:
         Returns
         ----------
         area : list of tuples
+        false : boolean
         """
         # Returns area of overlap, else False. 
         if self.z != other.z:
