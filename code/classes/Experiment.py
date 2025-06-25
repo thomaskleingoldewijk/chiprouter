@@ -20,7 +20,7 @@ from code.classes.chip import Chip
 from code.algorithms.a_star import AStar
 from code.algorithms.hill_climber import hill_climber
 from code.classes.chipset import ChipSet
-from code.Export import output_check50
+from code.export import output_check50
 
 class Experiment():
     """Run routing experiments and optionally optimize results.
