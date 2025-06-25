@@ -1,3 +1,5 @@
+"""Helper functions for reading chip configuration CSV files."""
+
 from typing import Dict, List, Tuple
 import csv
 
@@ -14,21 +16,17 @@ class ChipParser:
 
     @staticmethod
     def read_gates(filepath: str) -> Dict[int, Coordinate]:
-        """
-        Reads gate coordinates from a CSV file.
+        """Read gate coordinates from ``filepath``.
 
-        Each row in the CSV (excluding the header) must contain:
-        - gate_id (int)
-        - x coordinate (int)
-        - y coordinate (int)
+        Arguments
+        ---------
+        filepath : str
+            Path to the CSV file containing gate data.
 
-        The z-coordinate is set to 0 by default.
-
-        Parameters:
-            filepath (str): Path to the CSV file containing gate data.
-
-        Returns:
-            Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
+        Returns
+        -------
+        Dict[int, Coordinate]
+            Mapping of gate IDs to ``(x, y, z)`` coordinates. ``z`` is set to ``0``.
         """
 
         # Open the CSV file and read its content
@@ -48,19 +46,17 @@ class ChipParser:
 
     @staticmethod
     def read_netlist(filepath: str) -> List[Tuple[int, int]]:
-        """
-        Reads the netlist from a CSV file, specifying connections between gates.
+        """Read a netlist describing gate connections.
 
-        Each row in the CSV (excluding the header) must contain:
-        - gate_id_start (int)
-        - gate_id_end (int)
+        Arguments
+        ---------
+        filepath : str
+            Path to the CSV file containing the netlist.
 
-        Parameters:
-            filepath (str): Path to the CSV file containing the netlist.
-
-        Returns:
-            List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection
-                                   between two gate IDs.
+        Returns
+        -------
+        List[Tuple[int, int]]
+            List of ``(gate_a, gate_b)`` tuples describing all connections.
         """
 
         with open(filepath, 'r') as csvfile:
@@ -78,21 +74,17 @@ class ChipParser:
 
     @staticmethod
     def read_chip_dimensions(filepath: str) -> Tuple[int, int, int]:
-        """
-        Reads the chip's dimensions from a CSV file.
+        """Read chip grid dimensions from ``filepath``.
 
-        Assumes the first data row contains:
-        - width (int)
-        - height (int)
+        Arguments
+        ---------
+        filepath : str
+            Path to the CSV file containing chip dimensions.
 
-        The number of layers (z-dimension) is hardcoded to 7 on top of the base layer,
-        but can be adjusted depending on your use case.
-
-        Parameters:
-            filepath (str): Path to the CSV file containing chip dimensions.
-
-        Returns:
-            Tuple[int, int, int]: A tuple (width, height, layers) representing chip size.
+        Returns
+        -------
+        Tuple[int, int, int]
+            ``(width, height, layers)`` size of the chip. ``layers`` is fixed to ``8``.
         """
 
         with open(filepath, 'r') as csvfile:
@@ -107,14 +99,18 @@ class ChipParser:
         return (x_dim, y_dim, z_dim)
 
     def get_input(netlist_number):
-        ''' netlist_number is directly linked to a specific chip. 
-        therefore entering the netlist number is sufficient to select chip and netlist.
-        Function returns:
-        gate_dict   : Dict[int, Coordinate]: A dictionary mapping gate IDs to (x, y, z) coordinates.
-        netlist     : List[Tuple[int, int]]: A list of tuples, where each tuple represents a connection between two gate IDs.
-        dimensions  : Tuple[int, int, int]: A tuple (width, height, layers) representing chip size. (starts at 0,0)
-        chip        : string containing name of the chip: 'chip_0', 'chip_1', 'chip_2'
-        '''
+        """Return gates, netlist and dimensions for ``netlist_number``.
+
+        Arguments
+        ---------
+        netlist_number : int
+            Index specifying which chip/netlist combination to load.
+
+        Returns
+        -------
+        Tuple[Dict[int, Coordinate], List[Tuple[int, int]], Tuple[int, int, int], str]
+            Gates dictionary, netlist, dimensions and chip name.
+        """
         
         chiplist = ['chip_0','chip_0','chip_0','chip_0','chip_1','chip_1','chip_1','chip_2','chip_2','chip_2']
         chip = chiplist[netlist_number]

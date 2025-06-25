@@ -1,6 +1,18 @@
+"""
+A box-class that we later use for density calculations. 
+
+This module creates a box, and can calculate the area of overlap 
+with other boxes. We use this in later heuristics, such as to determine
+how 'busy' it is on the grid at a certain coordinate.
+
+Classes: 
+- Box
+"""
+
+
 from dataclasses import dataclass, field
 from typing import List, Tuple
-from code.classes.chip import Chip, Coordinate
+from code.classes.chip import Coordinate
 
 @dataclass
 class Box:
@@ -25,6 +37,7 @@ class Box:
     overlap_count: int = 0
 
     def __post_init__(self):
+        """Compute the integer boundaries of the box."""
         x0, y0, _ = self.start
         x1, y1, _ = self.end
         self.x_min = min(x0, x1)
@@ -33,6 +46,18 @@ class Box:
         self.y_max = max(y0, y1)
 
     def overlaps(self, other: 'Box'):
+        """
+        Function to determine the area of overlap between two boxes
+        
+        Arguments
+        ----------
+        other : Box
+            Box object 
+        
+        Returns
+        ----------
+        area : list of tuples
+        """
         # Returns area of overlap, else False. 
         if self.z != other.z:
             return False
@@ -45,4 +70,4 @@ class Box:
         area = [(x,y) for x in range(x_maxmin, x_minmax)
                 for y in range(y_maxmin, y_minmax)]
         
-        return area 
+        return area
