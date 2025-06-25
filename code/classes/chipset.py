@@ -65,6 +65,7 @@ class ChipSet:
         self.width = width
         self.height = height
         self.layers = layers
+        self.orginal_netlist = netlist
 
         # gatedict: (v=gate_id : k=coords(x,y,z)), gatedict_reversed (k=coords : v=gate_id)
         self.gatedict = gatedict
@@ -513,7 +514,7 @@ class ChipSet:
         EXPECTED = 0
         ACTUAL = 1
 
-        for i,net in enumerate(netlist):
+        for i,net in enumerate(self.orginal_netlist):
             net_occupancy = self.fill_netlayer_occupancy(net_occupancy,i,*gatedict[net[0]][:2],*gatedict[net[1]][:2],EXPECTED)
 
         return net_occupancy
