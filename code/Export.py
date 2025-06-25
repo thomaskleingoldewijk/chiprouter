@@ -39,7 +39,7 @@ def output_check50(chip, output_path, algo_name, netlist_number):
 
         # Write each connected net and its path
         for net, wire in chip.networks.items():
-            f.write(f"\"{net}\",\"{wire}\"\n")
+            f.write(f"\"{net}\", \"{wire}\"\n")
 
         # Write the final summary line with the algorithm name and total cost
         f.write(f"{chip_number}_net_{netlist_number},{chip.check_cost()}\n")

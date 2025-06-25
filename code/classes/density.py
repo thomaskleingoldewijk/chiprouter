@@ -1,6 +1,13 @@
+"""
+Analyzing overlap on the grid, as a way to compute heuristics. 
+
+Classes: 
+- Density
+- NeighbourhoodDensity
+"""
+
 from typing import List, Tuple
 from code.classes.chip import Chip, Coordinate
-from code.classes.edge import Edge
 from collections import defaultdict
 import matplotlib.pyplot as plt
 import numpy as np
@@ -104,13 +111,6 @@ class NeighborhoodDensity:
     def __init__(self, chip: Chip, regions: int = 14) -> None:
         """
         Initialize with a chip and number of regions.
-
-        Arguments
-        ---------
-        chip : Chip
-            Chip instance containing gate locations.
-        regions : int
-            How many subregions to divide the grid into.
         """
         self.chip = chip
         self.regions = regions

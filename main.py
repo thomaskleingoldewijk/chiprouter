@@ -27,8 +27,8 @@ from code.algorithms.a_star import *
 from code.algorithms.a_starset import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
-from code.classes.experiment import Experiment
-from code.export import output_check50
+from code.classes.Experiment import Experiment
+from code.Export import output_check50
 
 def main():
     '''

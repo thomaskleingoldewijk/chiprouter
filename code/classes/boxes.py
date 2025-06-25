@@ -10,8 +10,7 @@ Classes:
 """
 
 
-from dataclasses import dataclass, field
-from typing import List, Tuple
+from dataclasses import dataclass
 from code.classes.chip import Coordinate
 
 @dataclass

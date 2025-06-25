@@ -5,7 +5,6 @@ Classes:
 """
 
 from typing import List, Dict, Tuple
-import random 
 
 Coordinate = Tuple[int, int, int]
 Edge = Tuple[Coordinate, Coordinate]

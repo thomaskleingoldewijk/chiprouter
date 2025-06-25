@@ -8,7 +8,7 @@ LandingZonePreprocessorPlus
     Able to handle series of edges (antennas).
 """
 
-from typing import List, Tuple, Dict, Set
+from typing import Tuple, Dict, Set
 import random
 from code.classes.chip import Chip
 from code.classes.edge import Edge

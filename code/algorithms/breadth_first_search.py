@@ -203,11 +203,11 @@ class BFS_lz(BreadthFirstSearch): # inherits the BFS algorithm
         new_nl = pre.assign_landing_zones()
         self.chip.netlist = new_nl
 
-    #NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
-    # however, if you use lz-preprocessing, this needs to be manually overriden, by getting gate id's from self.chip.lzcoord_to_id, in order to avoid issues with missing gates. 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
         """
-        Stores the edges of the new netline in occupied_edges
+        Stores the edges of the new netline in occupied_edges.
+        This function needs to be manually overriden, since algorithms, by default, store the networks in a networks dictionary with gate id's as keys and 
+        coordinate paths as values. However, with preprocessing, we want to acquire the gate ID's based on the coordinates, so we need to apply a reversed logic. 
 
         Arguments
         ---------

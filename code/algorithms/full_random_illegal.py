@@ -24,17 +24,13 @@ class full_random_illegal(full_random_legal):
     any move.
     """
     def is_valid(self, edge):
-    """
-    Arguments
-    ---------
-    edge : Edge instance 
-    
-    Returns
-    -------
-    bool : Always returns True
-
-    """
-
+        """Arguments
+        ---------
+        edge : Edge instance 
+        
+        Returns
+        -------
+        bool : Always returns True"""
         return True #heuristic
     
     
