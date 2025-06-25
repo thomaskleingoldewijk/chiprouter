@@ -4,6 +4,21 @@ from code.classes.chip import Chip, Coordinate
 
 @dataclass
 class Box:
+    """Axis-aligned rectangle used for density calculations.
+
+    Attributes
+    ----------
+    start : Coordinate
+        Bottom-left coordinate of the box.
+    end : Coordinate
+        Top-right coordinate of the box.
+    z : int
+        Layer on which the box exists.
+    overlap_count : int
+        Number of other boxes that overlap with this one.
+    x_min, x_max, y_min, y_max : int
+        Boundaries of the box computed in ``__post_init__``.
+    """
     start: Coordinate
     end: Coordinate
     z: int = 0

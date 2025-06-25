@@ -15,7 +15,19 @@ import random
 # -------------------------------------
 
 class Density:
-    
+    """Analyze overlap density between nets.
+
+    Attributes
+    ----------
+    chip : Chip
+        Chip instance containing the netlist to analyze.
+    name : str
+        Human readable identifier of the heuristic.
+    boxes : list[Box]
+        Box objects built for each net in the netlist.
+    heatmap : dict
+        Mapping of coordinates to overlap counts (filled after ``compute_overlaps``).
+    """
     def __init__(self, chip: Chip):
         self.chip = chip
         self.name = "heuristics"
@@ -103,7 +115,21 @@ class Density:
 
 
 class NeighborhoodDensity:
-    """Score nets based on local gate density and distance."""
+    """Score nets based on local gate density and Manhattan distance.
+
+    Attributes
+    ----------
+    chip : Chip
+        Chip instance containing the netlist to analyze.
+    regions : int
+        Number of regions to divide the chip into for density calculations.
+    neighbourhoods : list[tuple[tuple[int, int], tuple[int, int]]]
+        Boundaries of the defined neighbourhoods.
+    counts : list[int]
+        Cached gate counts per neighbourhood.
+    max_distance : int
+        Largest Manhattan distance encountered between any two gates.
+    """
 
     def __init__(self, chip: Chip, regions: int = 14) -> None:
         self.chip = chip

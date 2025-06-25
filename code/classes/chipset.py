@@ -13,7 +13,39 @@ Coordinate = Tuple[int, int, int]
 Edge = Tuple[Coordinate, Coordinate]
 
 class ChipSet: 
-    ''' A class representing a chip. This version of Chip uses sets instead of lists and is much faster'''
+    """Chip variant that stores edges as sets for performance.
+
+    Attributes
+    ----------
+    dimensions : tuple[int, int, int]
+        Width, height and layer count of the chip.
+    width : int
+        Shortcut to ``dimensions[0]``.
+    height : int
+        Shortcut to ``dimensions[1]``.
+    layers : int
+        Number of layers available for routing.
+    gatedict : dict[int, Coordinate]
+        Mapping of gate IDs to their coordinates.
+    gatedict_reversed : dict[Coordinate, int]
+        Reverse lookup from coordinates to gate IDs.
+    lz_info : dict
+        Landing zone information populated by preprocessors.
+    netlist : list[tuple[Coordinate, Coordinate]]
+        Netlist translated to coordinate pairs.
+    networks : dict
+        Routes laid on the chip keyed by connection.
+    net_occupancy : numpy.ndarray | None
+        Pre-computed occupancy per net if a netlist number is given.
+    global_occupancy : numpy.ndarray | None
+        Aggregated occupancy probabilities across all nets.
+    occupied_edges : set[Edge]
+        Edges currently used by routed nets.
+    non_occupied_edges : set[Edge]
+        Edges that are free to use.
+    cost : list
+        Running cost after each routed net.
+    """
 
     def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatedict: Dict[int, Coordinate], netlist_number=None):
         """

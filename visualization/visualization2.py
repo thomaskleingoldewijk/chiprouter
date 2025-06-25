@@ -288,7 +288,7 @@ class ShowChip():
 			'lime', 'teal', 'indigo', 'maroon', 'olive', 'navy', 'coral', 'turquoise',
 			'plum', 'brown', 'orchid', 'gold', 'salmon', 'tomato', 'peru', 'khaki',
 			'lavender', 'aqua', 'crimson', 'darkblue', 'darkgreen', 'darkred', 'firebrick',
-			'seagreen', 'mediumblue', 'mediumvioletred', 'mediumorchid', 'mediumpurple',
+			'python -m venv testenvgreen', 'mediumblue', 'mediumvioletred', 'mediumorchid', 'mediumpurple',
 			'midnightblue', 'dodgerblue', 'deepskyblue', 'steelblue', 'royalblue',
 			'slateblue', 'springgreen', 'lawngreen', 'lightgreen', 'forestgreen',
 			'limegreen', 'palegreen', 'darkseagreen', 'lightseagreen', 'mediumseagreen',

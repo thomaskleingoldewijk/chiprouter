@@ -21,12 +21,39 @@ from code.algorithms.a_star import *
 from code.algorithms.hill_climber import hill_climber
 from code.classes.density import Density
 from code.classes.chipset import ChipSet
-from code.export import output_check50
+from code.Export import output_check50
 
 class Experiment():
-    """
-    A class to set up and run chip routing experiments, handle data logging,
-    and optionally apply optimization algorithms like Hill Climber.
+    """Run routing experiments and optionally optimize results.
+
+    Attributes
+    ----------
+    netlist_number : int
+        Identifier for the chosen netlist.
+    dimensions : tuple[int, int, int]
+        Size of the chip grid.
+    netlist : list[tuple[int, int]]
+        Connections that must be routed.
+    gatedict : dict[int, tuple[int, int, int]]
+        Mapping of gate IDs to their coordinates.
+    algorithm_class : type
+        Routing algorithm class to instantiate.
+    shuffle_netlist : str
+        ``"y"`` if the netlist order should be randomized per trial.
+    algo_name : str
+        Human readable name of the routing algorithm.
+    hillclimb : str
+        ``"y"`` if hill climbing optimization should be executed.
+    trials : int
+        Number of trials to run.
+    hillclimb_info : dict
+        Extra information gathered from hill climber optimization.
+    experiment_folder_name : str
+        Name of the results directory for this experiment.
+    results_path : str
+        Absolute path to ``experiment_folder_name`` on disk.
+    df : pandas.DataFrame
+        DataFrame containing metrics for every trial.
     """
     def __init__(self,
                  netlist_number,
@@ -39,15 +66,6 @@ class Experiment():
                  shuffle_netlist='n'):
         """
         Initializes the Experiment object.
-
-        Args:
-            netlist_number (int): The identifier for the netlist being used.
-            dimensions (tuple): The dimensions of the chip grid.
-            netlist (list): The list of connections to be routed.
-            gatedict (dict): A dictionary mapping gate IDs to their coordinates.
-            algorithm_class (class): The routing algorithm class to be used.
-            trials (int): The number of times to run the algorithm.
-            hillclimb (str): 'y' or 'n' to indicate if hill climber optimization should be run.
         """
         # Store experiment details from the init
         self.netlist_number = netlist_number

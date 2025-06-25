@@ -8,22 +8,17 @@ from code.classes.edge import Edge
 # -------------------------------------------------------------
 
 class LandingZonePreprocessor():
-    """
-    Routing strategy that assigns random 'landing zones' near gates and ignores occupied edges.
-    Intended to reduce congestion by rerouting nets to adjacent free tiles.
-    This preprocesses a chip's netlist. 
+    """Assign landing zones to nets prior to routing.
 
-    ------------------------------------------------
-    NB: Algorithms, by default, store networks in a networks dict, with k: gate id's, v: coordinate paths. 
-    however, if you use lz-preprocessing, this needs to be manually overriden, 
-    by getting gate id's from self.chip.lz_info, in order to avoid issues with missing gates. 
-
-    Also, hooks need to be created in the algorithms: 
-        - see the BFS with landing zones variant (in the same BFS document) as an example for how to do this. 
-        - inherit all the rest of the algorithm's methods and attributes as a subclass
-        - define separate preprocessing empty module
-        - call it in run() BEFORE looping through the netlist
-        - don't call it in the init 
+    Attributes
+    ----------
+    chip : Chip
+        Chip instance whose netlist will be preprocessed.
+    name : str
+        Name used when reporting the preprocessing step.
+    number_of_connections : dict
+        Mapping of gate coordinates to the number of connected nets. Created by
+        :meth:`count_connections`.
     """
     def __init__(self, chip: Chip): 
         self.chip = chip 
@@ -172,7 +167,7 @@ class LandingZonePreprocessor():
 
 
 class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the normal LZ preprocessor 
-    
+    """Extended preprocessor that creates antenna-like landing zones."""
     def __init__(self, chip: Chip):
         super().__init__(chip)
         self.name = 'LandingZonePreprocessor_plus'

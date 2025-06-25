@@ -5,7 +5,39 @@ Coordinate = Tuple[int, int, int]
 Edge = Tuple[Coordinate, Coordinate]
 
 class Chip: 
-    "A class representing a chip."
+    """Representation of a routable chip grid.
+
+    Attributes
+    ----------
+    dimensions : tuple[int, int, int]
+        Width, height and layer count of the chip.
+    width : int
+        Shortcut to ``dimensions[0]``.
+    height : int
+        Shortcut to ``dimensions[1]``.
+    layers : int
+        Number of layers available for routing.
+    gatedict : dict[int, Coordinate]
+        Mapping of gate IDs to their coordinates.
+    gatelist : dict[int, Coordinate]
+        Alias to ``gatedict`` kept for backwards compatibility.
+    gatedict_reversed : dict[Coordinate, int]
+        Reverse lookup from coordinates to gate IDs.
+    gatelist_reversed : dict[Coordinate, int]
+        Alias to ``gatedict_reversed``.
+    lz_info : dict
+        Landing zone information populated by preprocessors.
+    netlist : list[tuple[Coordinate, Coordinate]]
+        Netlist translated to coordinate pairs.
+    networks : dict
+        Routes laid on the chip keyed by connection.
+    occupied_edges : list
+        Edges currently used by routed nets.
+    non_occupied_edges : list
+        Edges that are free to use.
+    cost : list
+        Running cost after each routed net.
+    """
 
     def __init__(self, dimensions, netlist: List[Tuple[int, int]], gatedict: Dict[int, Coordinate]):
         """
