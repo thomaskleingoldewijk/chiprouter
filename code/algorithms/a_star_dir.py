@@ -1,18 +1,29 @@
 ''' 
-adapted from breath_first_search.py
-implements A star algorithm if directional_penalty=False
-included penalty calculation to allow for layer directionality and other adaptations later
-this has characteristics from the cost function but is used differently to influence the layer utilization
-and other decisions of the algorithm'''
+A* Router with optinional Directional and Crossing Penalties for Chip Routing
+
+This module implements a modified A* pathfinding algorithm for routing connections 
+(netlines) between gates on a chip. It supports optional penalties for non-preferred
+movement directions or penalties for crossing previously routed paths.
+It implements regular A* algorithm if directional_penalty=False
+
+Adapted from: breadth_first_search.py
+
+Features:
+- Chip instance
+- Penalty for edge crossings to reduce net overlap.
+- Optional directional penalty.
+
+Class:
+    A_Star_dir -- Main class implementing the routing algorithm.
+'''
 
 import heapq
 from typing import Dict, List, Optional, Tuple
 from code.classes.chip import Chip, Coordinate
 from code.classes.edge import Edge
-Coordinate = Tuple[int, int, int]
 
 class A_Star_dir:
-    '''A_star router for Chip with directional layers'''
+    """A_star router for Chip with directional layers"""
 
     def __init__(self, chip: Chip, crossing_penalty=300, directional_penalty=False) -> None:
         self.chip = chip
@@ -29,13 +40,14 @@ class A_Star_dir:
         for start, end in self.chip.netlist:
             path = self.route(start, end)
             if path is None:
-                # PLACEHOLDER consider implementing plotting the partial final path in visualize3 in red
+                print(f"Routing failed between {start} and {end}")
                 return False
             self.store_net(start, end, path)
             self.chip.cost.append(self.chip.check_cost())
         return True
 
     def store_net(self, start: Coordinate, end: Coordinate, path: List[Coordinate]) -> None:
+        """Stores the edges of the new netline in occupied_edges"""
         gateA_id = self.chip.gatedict_reversed[start]
         gateB_id = self.chip.gatedict_reversed[end]
         self.chip.networks[(gateA_id, gateB_id)] = path
@@ -82,11 +94,15 @@ class A_Star_dir:
         return path
 
     def heuristic(self,coord: Coordinate, goal: Coordinate) -> int:
+        """"Function to determine the heuristic for making the netline """
         # uses Manhattan distance not taking account of direction penalty to assure minimal cost
-        return abs(coord[0]-goal[0]) +  abs(coord[1]-goal[1]) +  abs(coord[2]-goal[2]) 
+        return self.manhattan_distance(current, goal)
+
+    def manhattan_distance(self, a: Coordinate, b: Coordinate) -> int:
+        return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
 
     def edge_penalty(self, current: Coordinate, neighbour: Coordinate, goal: Coordinate) -> int:
-        'returns movement cost between both coordinates'
+        """returns movement cost between both coordinates"""
         dx, dy, dz = neighbour[0] - current[0], neighbour[1] - current[1], neighbour[2] - current[2]
         penalty = 1
 
