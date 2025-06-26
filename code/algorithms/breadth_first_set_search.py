@@ -238,8 +238,7 @@ class BFSSetLz(BFSSet): # inherits the BFS algorithm
         ending_lane = self.chip.lzcoord_to_lane[end]
 
         # when adding a path, we need to add the extra landing-zone edges as well 
-        ext_path = [starting_lane.start] + [starting_lane.end] + path + [ending_lane.end] + [ending_lane.start]
-
+        ext_path = [starting_lane.start] + path + [ending_lane.start]
         # strictly, this is not necessary, because the preprocessor already stores the occupied edges of landing zones
         for a, b in zip(path, path[1:]):
             self.chip.occupied_edges.add(Edge(a, b))
