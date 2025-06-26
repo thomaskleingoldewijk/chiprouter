@@ -74,6 +74,8 @@ class LandingZonePreprocessor():
                   (0, -1, 0), (0, 1, 0),
                   (0, 0, 1)]
 
+        self.chip.lz_info.clear()
+
         for gate_coord in self.chip.gatedict_reversed:
             x, y, z = gate_coord
             neighbours: Set[Edge] = set()
@@ -157,8 +159,12 @@ class LandingZonePreprocessor():
 
                 landing_lane_A, landing_lane_B = self.chip.connection_lanes[(coordA, coordB)]
 
-                self.chip.occupied_edges.append(landing_lane_A)
-                self.chip.occupied_edges.append(landing_lane_B)
+                if isinstance(self.chip.occupied_edges, list):
+                    self.chip.occupied_edges.append(landing_lane_A)
+                    self.chip.occupied_edges.append(landing_lane_B)
+                else:
+                    self.chip.occupied_edges.add(landing_lane_A)
+                    self.chip.occupied_edges.add(landing_lane_B)
 
                 new_coordA = landing_lane_A.end
                 new_coordB = landing_lane_B.end
@@ -223,6 +229,8 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
         deltas = [(-1, 0, 0), (1, 0, 0),
                   (0, -1, 0), (0, 1, 0),
                   (0, 0, 1)]
+        
+        self.chip.lz_info.clear()
 
         for gate_coord in self.chip.gatedict_reversed:
             x, y, z = gate_coord
@@ -290,9 +298,15 @@ class LandingZonePreprocessor_Plus(LandingZonePreprocessor): # inherits the norm
                 landing_lane_A, landing_lane_B = self.chip.connection_lanes[(coordA, coordB)]
 
                 for e in landing_lane_A:
-                    self.chip.occupied_edges.append(e)
+                    if isinstance(self.chip.occupied_edges, list):
+                        self.chip.occupied_edges.append(e)
+                    else:
+                        self.chip.occupied_edges.add(e)
                 for e in landing_lane_B:
-                    self.chip.occupied_edges.append(e)
+                    if isinstance(self.chip.occupied_edges, list):
+                        self.chip.occupied_edges.append(e)
+                    else:
+                        self.chip.occupied_edges.add(e)
 
                 # change the target destinations in the netlist
                 new_coordA = landing_lane_A[-1].end
