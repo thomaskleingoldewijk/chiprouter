@@ -1,0 +1,4 @@
+,cost,crossings,time,connected_nets,pct_connected,algorithm
+0,686,2,0.2252,5,100.0,BFS_lz_plus
+1,994,3,0.2631,5,100.0,BFS_lz_plus
+2,984,3,0.1598,5,100.0,BFS_lz_plus
