@@ -94,7 +94,8 @@ To start an experiment use the following command:
 ```
 python main.py
 ```
-from here you can pick 'run experiment' in the terminal to start a new experiment for each algorithm. All our final experiments are listed in experiments.md, this contains an description of the experiment and how to reproduce it. 
+from here you can: 
+A. pick 'run experiment' in the terminal to start a new experiment for each algorithm. All our final experiments are listed in experiments.md, this contains an description of the experiment and how to reproduce it. 
 
 Once you have completed an experiment, a new folder is created in '/Results/Experiments'. 
 This folder contains all the relevant information about the experiment in separate files. 
@@ -113,9 +114,12 @@ This folder contains information about the experiment in separate files:
 5. A file that contains the check50-compatible output of the hillclimber optimization.   
 Running the experiment with hillclimber optimization results in a folder with 5 files, and running it without hillclimber results in a folder with 2 files.
 
+B. select specific AStarSet experiments, where different specifically defined experiments are done to answer questions like: (Option7) What is the effect of varying the crossing penalty? (Option 8) What is the best netlist order cost-wise for different chip/netlist combinations and what are the determinants? (Option 9) What is the best alpha parameter to regulate the effect of global occupancy, (Option10) How effective are different implementations of AStarSet. (Option 11) How good / bed does Random implementation work? (Option12) Can we improve by continuously informing on the expected occupancy?
+
 ## Visualization
 
-****
+Output files can be visualized through the menu to show in 3D. Option (3) needs hard coding of the file name in the program. A friendlier option is to do this through the file dialogue box option 4. The visualization shows all nets in different colors. The base layer is shown in yellow, with square boxes indicating the gates. During the visualization the object can be rotated, zooomed in/out. Pressing a number 0-8 will slice off the top layers, with the number representing the last layer shown (8 = R = complete grid). 
+0 is the base layer with the gates. H gives a help function. Q=quit. Individual file representations for visualization are stored in the map 'results/Single_Runs'.
 
 ## Authors
 

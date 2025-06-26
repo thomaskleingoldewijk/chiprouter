@@ -30,6 +30,8 @@ class ChipSet:
         Shortcut to ``dimensions[1]``.
     layers : int
         Number of layers available for routing.
+    orginal_netlist: list[tuple[int, int]]
+        Netlist containing gate IDs.
     gatedict : dict[int, Coordinate]
         Mapping of gate IDs to their coordinates.
     gatedict_reversed : dict[Coordinate, int]
@@ -40,9 +42,9 @@ class ChipSet:
         Netlist translated to coordinate pairs.
     networks : dict
         Routes laid on the chip keyed by connection.
-    net_occupancy : numpy.ndarray | None
+    net_occupancy : numpy.ndarray[netlist_number,X,Y,occupancy_type] | None
         Pre-computed occupancy per net if a netlist number is given.
-    global_occupancy : numpy.ndarray | None
+    global_occupancy : numpy.ndarray[X,Y] | None
         Aggregated occupancy probabilities across all nets.
     occupied_edges : set[Edge]
         Edges currently used by routed nets.
@@ -505,7 +507,7 @@ class ChipSet:
         Returns
         -------
         numpy.ndarray
-            4D array of shape (num_nets, X, Y, types) with occupancy probabilities.
+            4D array of shape (num_nets, X, Y, occupancy_type) with occupancy probabilities.
         """
         gatedict,netlist,dimensions,chip = ChipParser.get_input(netlist_number)
         
